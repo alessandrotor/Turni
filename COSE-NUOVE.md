@@ -548,6 +548,22 @@ Trovate in una revisione completa del codice; il testo resta perché spiega il d
 
 Piccoli, chiusi insieme: cifra delle buste coi punti delle migliaia nel conguaglio, backup partito dal salvato invece che da quello a schermo, conti fermi a ieri dopo mezzanotte, «Salva» muto con una maggiorazione oltre il 200%, chiavi dell'IA sospesa ancora passate alla build della CI.
 
+# M. Hardening del 29/11/2026 — chiuse
+
+Dalla ricognizione su sicurezza e solidità. Il testo resta perché spiega il danno.
+
+| # | Problema | Riscontro |
+|---|---|---|
+| M1 | **`matomo.js` caricato da `statistiche.segnaturni.it`**: un Matomo compromesso sul server avrebbe fatto girare codice nelle pagine che leggono i turni. Ora lo serve il sito, e Matomo resta solo in `connect-src` | `check-dati-in-uscita.mjs` |
+| M2 | **Matomo caricato sul server senza verificarne la firma** | `scripts/scarica-matomo.sh` |
+| M3 | **vite 5 con sei vulnerabilità** (server di sviluppo e strumenti di build, non l'app): vite 7, `npm audit` a zero | — |
+| M4 | **Azioni GitHub agganciate a `@v4`**, un'etichetta spostabile, coi segreti di IONOS e Cloudflare a portata: fissate al commit, aggiornate da Dependabot | — |
+| M5 | **Nessun tetto sui file scelti**: un video al posto del PDF bloccava la pagina; un flusso compresso senza fine riempiva la memoria | `check-limiti-file.mjs` |
+| M6 | **Un file solo da 1 MB**, metà contratti: ogni aggiornamento riscaricava tutto. Contratti e React in pezzi a parte | `check-pacchetto.mjs` |
+| M7 | **Il giorno del backup era quello di Greenwich** (fra mezzanotte e l'una, la data di ieri), e un `esportatoIl` non testuale faceva saltare la schermata del ripristino | `check-backup.mjs` |
+
+Aperto: il proxy IA (`worker/`) è sospeso nell'app ma, se ancora pubblicato su Cloudflare con la chiave Gemini, è una porta aperta che non serve. Si spegne da chi ha l'accesso a Cloudflare.
+
 ---
 
 ## Dove mettere questo elenco
