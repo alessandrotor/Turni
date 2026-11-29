@@ -15,6 +15,24 @@ export const KEY_SHIFTS = 'turni_shifts';
 export const KEY_SETTINGS = 'turni_settings';
 export const KEY_CAL_LAYOUT = 'turni_cal_layout';
 
+/**
+ * Il giorno del backup, «AAAA-MM-GG» nell'ora di CHI LO GUARDA, oppure `null`.
+ *
+ * `esportatoIl` è un istante in UTC: tagliarlo ai primi dieci caratteri dava il giorno di
+ * Greenwich, e un backup fatto in Italia fra mezzanotte e l'una (le due d'estate) portava nel
+ * nome e a schermo la data di ieri. E il campo viene dal file: un backup scritto a mano con un
+ * numero lì dentro faceva saltare la schermata del ripristino (`.slice` di un numero).
+ * → check-backup.mjs
+ * @param {unknown} esportatoIl
+ */
+export function giornoDelBackup(esportatoIl) {
+  if (typeof esportatoIl !== 'string') return null;
+  const d = new Date(esportatoIl);
+  if (Number.isNaN(d.getTime())) return null;
+  const due = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
+}
+
 export const LAYOUT_AMMESSI = new Set(['grid', 'timeline']);
 
 // Le copie dei dati che non si leggevano (`leggiSalvato` in hooks/useLocalStorage.js): vanno

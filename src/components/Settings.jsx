@@ -3,6 +3,7 @@ import { formatCurrency, parseNum } from '../motore/pay';
 import { getContratto } from '../utils/ccnl-elenco';
 import { FASCE_DIPENDENTI, FASCIA_DEFAULT, contributiDiLegge } from '../motore/contributi-legge';
 import { esportaBackup, leggiBackup, applicaBackup, contaTurniSalvati } from '../services/backup';
+import { giornoDelBackup } from '../utils/backup-contenuto';
 import { ESITO } from '../services/export';
 import CcnlPicker from './CcnlPicker';
 import SezionePrevidenza, { formPrevidenza, salvaPrevidenza, PremioRisultato } from './SezionePrevidenza';
@@ -1246,8 +1247,8 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
             <div className="ripristino-riepilogo" role="group" aria-label="Conferma ripristino">
               <p className="ripristino-file">
                 {daRipristinare.nomeFile}
-                {daRipristinare.dati.esportatoIl && (
-                  <span className="form-hint"> · del {daRipristinare.dati.esportatoIl.slice(0, 10).split('-').reverse().join('/')}</span>
+                {giornoDelBackup(daRipristinare.dati.esportatoIl) && (
+                  <span className="form-hint"> · del {giornoDelBackup(daRipristinare.dati.esportatoIl).split('-').reverse().join('/')}</span>
                 )}
               </p>
 

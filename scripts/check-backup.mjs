@@ -20,7 +20,7 @@
 
 import {
   controllaBusta, vagliaTurni, pianoRipristino, scriviConRitorno, perche, datiDelBackup,
-  KEY_SHIFTS, KEY_SETTINGS, KEY_CAL_LAYOUT, FORMATO, illeggibiliPresenti,
+  KEY_SHIFTS, KEY_SETTINGS, KEY_CAL_LAYOUT, FORMATO, illeggibiliPresenti, giornoDelBackup,
 } from '../src/utils/backup-contenuto.js';
 
 let falliti = 0;
@@ -247,6 +247,20 @@ verifica('  e solo nelle chiavi previste', pianoRotta.some(p => p.chiave === 'al
 verifica('  senza sovrascrivere quella già sul telefono',
   pianoRipristino(conRotta, vagliaTurni(BACKUP.turni).buoni, (k) => k === CHIAVE_ROTTA)
     .some(p => p.chiave === CHIAVE_ROTTA), false);
+
+// Il giorno del backup è quello di chi lo fa, non di Greenwich: alle 00:30 di Roma del
+// 29 novembre, in UTC è ancora il 28. Il fuso si fissa qui sotto, in un processo figlio,
+// perché `TZ` va deciso prima che il processo legga l'ora.
+import { spawnSync } from 'node:child_process';
+const giornoA = (tz, istante) => spawnSync(process.execPath, ['--input-type=module', '-e',
+  `import { giornoDelBackup } from ${JSON.stringify(new URL('../src/utils/backup-contenuto.js', import.meta.url).href)};
+   process.stdout.write(String(giornoDelBackup(${JSON.stringify(istante)})));`],
+{ env: { ...process.env, TZ: tz }, encoding: 'utf8' }).stdout;
+verifica('backup alle 00:30 di Roma: il giorno è quello di Roma', giornoA('Europe/Rome', '2026-11-28T23:30:00.000Z'), '2026-11-29');
+verifica('  e d\'estate, alle 01:30', giornoA('Europe/Rome', '2026-07-14T23:30:00.000Z'), '2026-07-15');
+verifica('un esportatoIl che non è testo non fa saltare niente', giornoDelBackup(20261129), null);
+verifica('  né uno che non è una data', giornoDelBackup('ieri'), null);
+verifica('  né uno che manca', giornoDelBackup(undefined), null);
 
 console.log(falliti === 0
   ? `\n${totale} controlli: o tutto, o niente — e comunque lo si dice.\n`
