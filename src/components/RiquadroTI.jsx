@@ -31,7 +31,7 @@ function Sospendi({ settings, onUpdateSettings }) {
         checked={tiSospeso(settings)}
         onChange={(e) => onUpdateSettings(patchTiSospeso(e.target.checked))}
       />
-      <span>Chiedi al datore di sospenderlo, poi spunta qui</span>
+      <span>Se in busta non compare più, spunta qui</span>
     </label>
   );
 }

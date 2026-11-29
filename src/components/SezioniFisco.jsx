@@ -329,9 +329,9 @@ export function SezioneAddizionali({ form, set, setCheck, settings }) {
         <strong>Non contarlo mai</strong>: vedi ~100 € in meno al mese, ma a dicembre
         nessuna trattenuta. Conviene a chi ha <strong>più datori nello stesso anno</strong>,
         contratti a termine o un reddito che cambia molto: sono i casi in cui il datore lo
-        accredita credendo di essere l'unico, e poi si torna indietro. Va chiesto
-        <strong> anche al datore</strong>, per iscritto: questa scelta dice all'app di non
-        contarlo, non ferma la busta paga.
+        accredita credendo di essere l'unico, e poi si torna indietro. Questa scelta dice
+        all'app di non contarlo, non cambia la busta paga: <strong>controlla in busta</strong> se
+        la voce c'è ancora.
       </p>
     </details>
   );

@@ -253,10 +253,12 @@ quanto costa scoprire a dicembre che non spettava.
   Da qui i tre casi dell'avviso — sotto, dentro la buca, oltre — invece di un
   allarme unico che gridava anche a chi non stava più perdendo niente.
   → `check-costo-soglia.mjs`, `costoSoglia()`
-- **Il rimedio sta accanto al numero.** L'unica azione che evita il conguaglio —
-  chiedere al datore di non erogarlo — viveva in Impostazioni come «Forza
-  esclusione TI (override, va a conguaglio)», in gergo delle paghe. Ora si legge,
-  e la casella è dentro il riquadro rosso: mandare a cercare un interruttore chi
+- **Il rimedio sta accanto al numero.** La casella che toglie il tratt.
+  integrativo dai conti viveva in Impostazioni come «Forza esclusione TI
+  (override, va a conguaglio)», in gergo delle paghe. Ora si legge («Se in busta
+  non compare più, spunta qui»: l'app invita a controllare la busta, non dice di
+  fare richieste al datore, per regola di chi mantiene il progetto), e la
+  casella è dentro il riquadro rosso: mandare a cercare un interruttore chi
   ha appena letto di dover restituire dei soldi significa che non lo troverà.
   Per la stessa ragione la domanda «e se lo prendessi tutti i mesi?» è una
   casella dentro quel riquadro, sotto il previsto di fine anno: non tocca i
