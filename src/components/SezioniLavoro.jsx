@@ -1,4 +1,7 @@
 import Icona from './Icona';
+import ValoreSezione from './ValoreSezione';
+import { riassuntoOrario, riassuntoMaggiorazioni } from '../utils/riassunto-impostazioni';
+
 import { parseNum } from '../motore/pay';
 
 // Sezioni di Impostazioni sul lavoro: orario e maggiorazioni. I campi sono del <form> di
@@ -8,7 +11,7 @@ import { parseNum } from '../motore/pay';
 export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, mensilizzato, oreMensili, fullTimeWeeklyHours, settings }) {
   return (
     <details className="settings-section">
-      <summary className="settings-section-title"><Icona nome="appunti" /> Orario di lavoro</summary>
+      <summary className="settings-section-title"><Icona nome="appunti" /> Orario di lavoro <ValoreSezione testo={riassuntoOrario(form)} /></summary>
 
       <label className="check-row">
         <input
@@ -141,7 +144,7 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
 export function SezioneMaggiorazioni({ form, set, setForm, controllaMagg, avvisoMagg, ccnlPreset, weeklyHours, mensilizzato, oreMensili, fasciaCcnl, fasciaDiversaDalCcnl, fullTimeWeeklyHours, haStraordinari, settings, setSaved }) {
   return (
     <details className="settings-section">
-      <summary className="settings-section-title"><Icona nome="crescita" /> Maggiorazioni</summary>
+      <summary className="settings-section-title"><Icona nome="crescita" /> Maggiorazioni <ValoreSezione testo={riassuntoMaggiorazioni(form)} /></summary>
       <p className="settings-section-desc">
         Domenicale e festivo vengono applicate <strong>automaticamente</strong> ai turni di
         domenica e nelle festività nazionali (incluse Pasqua e Pasquetta). Gli straordinari

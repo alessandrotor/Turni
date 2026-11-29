@@ -1,5 +1,8 @@
 import { ENABLE_NET_CALC } from '../config/features';
 import Icona from './Icona';
+import ValoreSezione from './ValoreSezione';
+import { riassuntoReddito } from '../utils/riassunto-impostazioni';
+
 import { modoTrattamentoIntegrativo } from '../motore/net';
 import { parseNum } from '../motore/pay';
 
@@ -123,7 +126,7 @@ export function SezioneAssenze({ form, set, weeklyHours, oreAssenzaCalcolate, se
 export function SezioneReddito({ form, set, settings }) {
   return (
     <details className="settings-section">
-      <summary className="settings-section-title"><Icona nome="euro" /> Reddito e trattamento integrativo (ex bonus Renzi)</summary>
+      <summary className="settings-section-title"><Icona nome="euro" /> Guadagnato finora <ValoreSezione testo={riassuntoReddito(form)} /></summary>
       <p className="settings-section-desc">
         Nel calendario vedi il tuo <strong>reddito totale</strong> dell'anno e quanto puoi
         ancora guadagnare prima di superare le soglie del trattamento integrativo (ex bonus

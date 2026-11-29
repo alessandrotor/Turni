@@ -447,7 +447,7 @@ export default function App() {
                 di installazione fuori da iOS tace davanti a tutti. */}
             <SetupPrompt
               settings={settings}
-              parla={inAlto === 'promemoria'}
+              parla={inAlto === 'promemoria' && view !== 'settings' /* là c'è già «Cosa manca» */}
               onSistema={() => setSistemaAperto(true)}
               onChiudi={chiudiPromemoria}
             />
