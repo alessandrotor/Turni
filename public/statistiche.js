@@ -29,6 +29,8 @@
   _paq.push(['setSiteId', String(id)]);
   var s = document.createElement('script');
   s.async = true;
-  s.src = MATOMO + 'matomo.js';
+  // matomo.js dal sito stesso (lo copia pubblica-produzione.yml): la CSP non
+  // ammette script da fuori. A statistiche.segnaturni.it vanno solo i dati.
+  s.src = '/matomo.js';
   document.head.appendChild(s);
 })();

@@ -81,6 +81,7 @@ jobs:
             scripts/genera-htaccess.mjs
             scripts/apri-ai-motori.mjs
             scripts/verifica-sito.mjs
+            scripts/scarica-matomo.sh
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4
@@ -115,6 +116,16 @@ jobs:
           fi
           # `_headers` qui non serve a niente: non lo si pubblica.
           rm -f dist/_headers
+
+      # matomo.js servito dal sito stesso, non da statistiche.segnaturni.it:
+      # così la CSP non ammette nessuno script esterno, e un Matomo
+      # compromesso sul server non può far girare codice nelle pagine che
+      # leggono i turni. Stessa versione del pacchetto ufficiale, firma
+      # verificata (public/statistiche.js lo carica).
+      - name: matomo.js nel sito
+        run: |
+          bash .strumenti/scripts/scarica-matomo.sh "$RUNNER_TEMP/m" | tee -a "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/m/matomo/matomo.js" dist/matomo.js
 
       - name: Caricamento via SFTP
         env:

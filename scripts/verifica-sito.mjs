@@ -68,6 +68,12 @@ const { r: img } = await prendi('/apple-touch-icon.png');
 check(/max-age=[1-9]/.test(img.headers.get('cache-control') ?? ''), 'immagini fuori da /assets/ con una durata in cache',
   img.headers.get('cache-control') ?? 'assente');
 
+// 3c. matomo.js dal sito stesso: la CSP non ammette script esterni, e senza
+//     questo file il contatore visite tace senza un errore.
+const { r: mjs } = await prendi('/matomo.js');
+check(mjs.status === 200 && /javascript/.test(mjs.headers.get('content-type') ?? ''), 'matomo.js servito dal sito',
+  `${mjs.status} ${mjs.headers.get('content-type')}`);
+
 // 4. Il manifest col suo tipo (senza, l'app non si installa bene).
 const { r: man } = await prendi('/manifest.webmanifest');
 check(man.status === 200 && /manifest\+json|json/.test(man.headers.get('content-type') ?? ''), 'manifest servito come JSON',

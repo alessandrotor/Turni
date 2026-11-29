@@ -151,7 +151,6 @@ for (const v of Object.keys(CONNETTE).filter((k) => !connect.includes(k))) {
 // non lo è mai.
 console.log('\nOgni altra via verso fuori, direttiva per direttiva\n');
 const ESTERNI = {
-  'script-src https://statistiche.segnaturni.it': 'matomo.js, il file del contatore visite (nostro, in UE)',
 };
 for (const direttiva of cspRiga.split(';').map((d) => d.trim()).filter(Boolean)) {
   const [nome, ...fonti] = direttiva.split(/\s+/);

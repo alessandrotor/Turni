@@ -2,7 +2,8 @@
 # IONOS, nella cartella `statistiche`, via SFTP. Parte quando cambia
 # matomo/LEGGIMI.md su experimental, oppure a mano.
 #
-# Il pacchetto viene dal sito ufficiale (builds.matomo.org, ultima versione).
+# Il pacchetto viene dal sito ufficiale (builds.matomo.org, ultima versione),
+# e si carica solo se la firma GPG di Matomo torna (scripts/scarica-matomo.sh).
 # NIENTE --delete: sul server Matomo scrive config/config.ini.php (con la
 # password del database), tmp/ e i plugin installati dal pannello. Un
 # caricamento che cancellasse ciò che non è nel pacchetto li perderebbe.
@@ -13,7 +14,7 @@ name: Installa Matomo (SFTP)
 on:
   push:
     branches: [experimental]
-    paths: [matomo/LEGGIMI.md, .github/workflows/installa-matomo.yml]
+    paths: [matomo/LEGGIMI.md]
   workflow_dispatch:
 
 permissions:
@@ -27,12 +28,13 @@ jobs:
   installa:
     runs-on: ubuntu-latest
     steps:
-      - name: Scarica Matomo dal sito ufficiale
-        run: |
-          curl -fsSL -o matomo.zip https://builds.matomo.org/matomo.zip
-          unzip -q matomo.zip
-          test -f matomo/index.php
-          grep -m1 "VERSION = " matomo/core/Version.php | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/scarica-matomo.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Scarica Matomo e verifica la firma
+        run: bash scripts/scarica-matomo.sh . | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Caricamento via SFTP (senza cancellare niente)
         env:
