@@ -46,3 +46,15 @@ export function saldoConSegno(c) {
   if (c.direzione === 'credito') return forchetta('+', giù10(-c.max), su10(-c.min));
   return `+${numeroIt(su10(-c.min))} / −${euroCella(su10(c.max))}`;
 }
+
+/** «37,25»: una percentuale col decimale all'italiana, senza zeri in coda. */
+export const fmtPct = (pct) => String(Number(pct.toFixed(3))).replace('.', ',');
+
+/** «7h 30m», «8h»: le ore di un turno o di un mese, in breve. I minuti non sono sempre
+ * interi (24 × 4,3 = 103,19999…): senza arrotondare uscirebbe «6h 30.00000000000091m». */
+export function formatMinutesShort(mins) {
+  const total = Math.round(mins);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
