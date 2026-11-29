@@ -10,7 +10,7 @@
 //     (inizio anno, dicembre con la 13ª, l'anno dopo). Un riscontro che legge
 //     la data senza dirlo passa oggi e fallisce fra un mese.
 //
-// `check-dati-in-uscita` ispeziona `dist/`, quindi gira solo dopo la build e
+// `check-dati-in-uscita` e `check-pacchetto` ispezionano `dist/`, quindi gira solo dopo la build e
 // solo con l'orologio vero: il pacchetto non dipende dalla data.
 // Con `--senza-dist` lo si salta (in locale `.env.local` lo rende un falso
 // allarme, vedi CLAUDE.md).
@@ -31,6 +31,8 @@ const senzaDist = process.argv.includes('--senza-dist');
 const DEL_MOTORE = join(QUI, '..', 'src', 'motore', 'riscontri');
 const elenca = (dir) => readdirSync(dir).filter((f) => /^check-.*\.mjs$/.test(f)).map((f) => join(dir, f));
 const riscontri = [...elenca(QUI), ...elenca(DEL_MOTORE)].sort((a, b) => basename(a).localeCompare(basename(b)));
+// Questi guardano il pacchetto costruito, non il codice: girano dopo la build.
+const DI_DIST = new Set(['check-dati-in-uscita.mjs', 'check-pacchetto.mjs']);
 const falliti = [];
 
 const gira = (file, data) => {
@@ -44,7 +46,7 @@ const gira = (file, data) => {
 };
 
 for (const file of riscontri) {
-  const dist = basename(file) === 'check-dati-in-uscita.mjs';
+  const dist = DI_DIST.has(basename(file));
   if (dist && senzaDist) continue;
   gira(file, null);
   if (!dist) for (const d of DATE) gira(file, d);

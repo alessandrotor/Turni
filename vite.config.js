@@ -134,6 +134,17 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: { index: 'index.html', ciPerdo: 'ci-perdo/index.html' },
+      // Due pezzi fuori dal file dell'app, perché cambiano di rado: l'archivio dei
+      // contratti (ccnl.json, ~750 KB, metà del pacchetto) e React. Si caricano
+      // all'avvio come prima, ma a ogni versione nuova il telefono riscarica solo
+      // il codice cambiato: prima ogni aggiornamento ritirava giù tutto, contratti
+      // compresi. → check-pacchetto.mjs
+      output: {
+        manualChunks(id) {
+          if (id.includes('/src/data/ccnl.json')) return 'contratti';
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+        },
+      },
     },
   },
   define: {
