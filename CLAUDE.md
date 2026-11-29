@@ -291,7 +291,9 @@ quanto costa scoprire a dicembre che non spettava.
   settimana. Novembre 2026: un aggiornamento la spostò di 910 € e il riquadro
   passò da «ancora ~55 ore» a «oltre la soglia» senza una parola.
   `confrontaStima()`, → `check-salto-stima.mjs`
-  **Il fondo pensione** (`FondoPensione.jsx`): una riga nel riquadro, «ogni
+  **Il fondo pensione** (`FondoPensione.jsx`, NASCOSTO dal 29/11/2026: funzione
+  futura, flag `ENABLE_FONDO_PENSIONE`; il campo in Impostazioni resta solo a chi
+  l'aveva compilato, perché il motore lo conta): una riga nel riquadro, «ogni
   100 € versati, ~23 € tornano», e un cursore «quanto versi, quanto torna col
   730» che parte da 500 €: chi guadagna 15.000 l'anno non ne versa 5.300. La deduzione
   abbassa l'imposta, non il reddito: la soglia non si sposta, ma sotto i 15.000
