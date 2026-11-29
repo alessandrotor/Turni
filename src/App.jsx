@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import useLocalStorage from './hooks/useLocalStorage';
 import { getMonthStart, parseDate, payrollMonthKey, formatDate } from './utils/dates';
 import { computePayByShift } from './motore/pay';
@@ -9,7 +9,7 @@ import { genId } from './utils/id';
 import CalendarView from './components/CalendarView';
 import StatsView from './components/StatsView';
 import Settings from './components/Settings';
-import VerificaBusta from './components/VerificaBusta';
+const VerificaBusta = lazy(() => import('./components/VerificaBusta')); // solo per chi ci va; è nel precache, si apre anche senza rete
 import ShiftForm from './components/ShiftForm';
 import NavBar from './components/NavBar';
 import InstallPrompt, { isIOS, isStandalone } from './components/InstallPrompt';
@@ -514,14 +514,14 @@ export default function App() {
         )}
 
         {view === 'verifica' && (
-          <VerificaBusta
+          <Suspense fallback={null}><VerificaBusta
             allShifts={allShifts}
             settings={settings}
             onChiudi={() => {
               try { window.history.replaceState({}, '', window.location.pathname); } catch { /* niente */ }
               setView('calendar');
             }}
-          />
+          /></Suspense>
         )}
 
         <footer className="app-footer">v{__APP_VERSION__}</footer>
