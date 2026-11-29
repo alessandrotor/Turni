@@ -27,7 +27,7 @@ const QUI = dirname(fileURLToPath(import.meta.url));
 // stesso <form>, quindi i passi si cercano in tutti.
 const leggi = (nome) => readFileSync(join(QUI, '..', 'src', 'components', nome), 'utf8');
 const sorgente = leggi('Settings.jsx');
-const SEZIONI = ['SezioneBackup.jsx', 'SezioniVoci.jsx', 'SezionePrevidenza.jsx'];
+const SEZIONI = ['SezioniLavoro.jsx', 'SezioniFisco.jsx', 'SezioneBackup.jsx', 'SezioniVoci.jsx', 'SezionePrevidenza.jsx'];
 const tutteLeSezioni = [sorgente, ...SEZIONI.map(leggi)].join('\n');
 
 let falliti = 0;
@@ -93,9 +93,9 @@ verifica('nemmeno nel modulo del turno', strettiTurno, [],
 // di una giornata di ferie.
 console.log('\nLo zero invisibile nelle ore settimanali\n');
 
-const campo = sorgente.slice(
-  sorgente.indexOf('id="expected-hours"'),
-  sorgente.indexOf('id="expected-hours"') + 900,
+const campo = tutteLeSezioni.slice(
+  tutteLeSezioni.indexOf('id="expected-hours"'),
+  tutteLeSezioni.indexOf('id="expected-hours"') + 900,
 );
 
 verifica('il campo esiste', campo.length > 0, true);
