@@ -414,7 +414,7 @@ trova nessuna opzione.
 | E6 | Chi ha l'APK non è raggiungibile | asset impacchettati, SW disattivo sul nativo (`main.jsx:22-27`) | Se dopo il rilascio si scopre un errore nel netto, chi ha l'APK continua a vederlo. Manca un controllo di «versione minima» o un avviso in app |
 | E7 | Nessuna verifica che il worker in rete sia quello del repo | `check-proxy-difese.mjs:14` prova il codice, non il deploy | È l'incidente del 18 agosto (`RILASCIO.md:9-11`), e può ripetersi identico |
 | E8 | `check-dati-in-uscita` verde senza aver controllato | `scripts/check-dati-in-uscita.mjs:110-112` *(verificato)* | Senza `dist/` stampa una riga e **non** fallisce: nel giro «tutti gli script verdi» il controllo più importante per la privacy può risultare superato senza essere stato fatto |
-| E9 | Il beacon Cloudflare finisce nell'APK | `index.html:36`, non condizionato | Contatta `static.cloudflareinsights.com` a ogni avvio, non è nel Data Safety e l'informativa lo colloca fra i servizi *del sito*. **Corollario**: `public/_headers` non si applica dentro l'APK — il punto 3 di RILASCIO protegge metà utenti |
+| E9 | ~~Il beacon Cloudflare finisce nell'APK~~ **Chiuso il 29/11/2026: il beacon è tolto da tutte le pagine e dalla CSP, → `check-dati-in-uscita.mjs`.** | `index.html:36`, non condizionato | Contatta `static.cloudflareinsights.com` a ogni avvio, non è nel Data Safety e l'informativa lo colloca fra i servizi *del sito*. **Corollario**: `public/_headers` non si applica dentro l'APK — il punto 3 di RILASCIO protegge metà utenti |
 
 ---
 

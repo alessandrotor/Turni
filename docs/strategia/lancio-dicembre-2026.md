@@ -111,10 +111,11 @@ dicembre e le novità per il 2027» è stato tolto: non è detto che arrivi.
 ## 4. Misurare l'interesse senza chiedere dati
 
 «Mi interessa» porta a `/benvenuto/grazie/`: ogni visita lì è un interessato,
-e la conta il contatore visite che c'era già (Cloudflare Web Analytics, lo
-snippet è messo a mano in ogni pagina). Si legge nella dashboard Cloudflare,
-visite a `/benvenuto/grazie/` contro quelle a `/benvenuto/`. Nessun dato nuovo,
-nessun cambio all'informativa.
+e la contano le statistiche del server europeo che ospita il sito (IONOS).
+Fino al 28/11/2026 lo faceva Cloudflare Web Analytics, tolto il 29/11 perché
+mandava le visite negli USA e perché l'app ora mostra a chi la usa l'elenco dei
+siti contattati, che deve dire «solo segnaturni.it». Si confrontano le visite a
+`/benvenuto/grazie/` con quelle a `/benvenuto/`. Nessun dato nuovo.
 
 I canali WhatsApp e Telegram sono segnati «presto»: chi mantiene il progetto
 deve crearli e dare i link.
@@ -147,8 +148,8 @@ che rispondono alle ricerche, annunci Meta solo nella fase del picco
 **Regole del messaggio** (dalla sezione 1 di `docs/piano-per-agenti.md`): mai
 «recupera i tuoi soldi»; sempre accanto stima beta, un solo datore, verificato
 su cedolini generati con Zucchetti; la privacy detta in modo verificabile («la
-busta e i turni non escono dal telefono», non «non esce nessun dato»: c'è il
-contatore visite).
+busta e i turni non escono dal telefono», non «non esce nessun dato»: il
+server vede comunque le visite, come per qualunque sito).
 
 **SEO:** «calcolo stipendio netto» è affollatissimo (giornali, patronati,
 calcolatori); sul conguaglio con restituzione ci sono solo articoli, nessuno
