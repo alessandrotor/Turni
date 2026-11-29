@@ -1,17 +1,9 @@
 /* ── Carattere ─────────────────────────────────────────────────────
-   Rubik: stessa impostazione neutra del carattere di sistema, ma con le
-   aste smussate agli angoli — più morbido a parità di leggibilità, e le
-   cifre restano incolonnate nelle celle del calendario.
-   Sottoinsieme ai soli caratteri che l'app usa (italiano, cifre, simboli):
-   19,8 kB invece dei 34,5 della famiglia intera. È VARIABILE sull'asse del
-   peso, quindi copre da 300 a 700 con un file solo.
-   Autoprodotto e non da CDN: il service worker lo mette in cache e l'app
-   resta identica offline. Licenza SIL OFL 1.1, vedi assets/fonts/OFL.txt. */
-@font-face {
-  font-family: 'Rubik';
-  src: url('./assets/fonts/rubik.woff2') format('woff2-variations');
-  font-weight: 300 700; font-style: normal; font-display: swap;
-}
+   Il carattere di sistema, come la vetrina /benvenuto (novembre 2026). Rubik
+   (assets/fonts/rubik.woff2, licenza in OFL.txt) è rimasto nel progetto ma
+   non nel CSS: dichiararlo senza usarlo lo metteva comunque nel precache,
+   20 kB scaricati all'installazione per niente. Per riaccenderlo si rimette
+   qui il suo @font-face e il nome in testa a --font-sans. */
 
 /* ── Design system ─────────────────────────────────────────────── */
 :root {
@@ -222,6 +214,7 @@ input, select, textarea { font: inherit; }
    riga del mese anche a 360 px. L'area di tocco resta grande (::after). */
 .cal-header .week-nav-btn {
   position: relative;
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   font-size: 1.2rem; background: #fff;
@@ -267,9 +260,13 @@ input, select, textarea { font: inherit; }
 
 .cal-month-name {
   font-size: 1.35rem;
+  /* Rete di sicurezza: un nome troppo lungo si accorcia, non finisce sotto la freccia. */
   font-weight: 800; letter-spacing: -.4px;
   color: var(--c-text);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cal-header-right {
@@ -778,7 +775,6 @@ input, select, textarea { font: inherit; }
   font-weight: 700;
   color: var(--c-text);
   line-height: 1;
-  display: inline-block;
   width: 22px;
   height: 22px;
   display: flex;
@@ -3525,7 +3521,8 @@ input, select, textarea { font: inherit; }
   }
   .nav-icon { font-size: 1.15rem; }
 }
-@media (max-width: 400px) { .cal-month-name { font-size: 1.1rem; } .cal-header-soldi-eti { white-space: nowrap; } }
+/* Su 320 px «Settembre 2026» a 1,1rem passava sotto la freccia di destra: scende con lo schermo. */
+@media (max-width: 400px) { .cal-month-name { font-size: clamp(.9rem, 4.6vw, 1.1rem); } .cal-header-soldi-eti { white-space: nowrap; } }
 
 /* ── «Cosa manca», in cima a Impostazioni ────────────────────────────
    Non è un avviso: è un indice di quello che resta, nella pagina dove si va
@@ -3664,6 +3661,6 @@ input, select, textarea { font: inherit; }
 
 /* La soglia in lordo accanto ai 15.000 di legge: dice la stessa cosa, più
    piccola, perché la cifra che si conosce è l'altra. */
-.soglia-lorda { font-size: .85em; color: var(--c-text-2); white-space: nowrap; }
+.soglia-lorda { font-size: .85em; color: var(--c-text-2); }
 /* Zoom libero (index.html): su iPhone un campo sotto i 16px ingrandisce la pagina al tocco. */
 @media (pointer: coarse) { .form-input, input, select, textarea { font-size: max(16px, 1em); } }
