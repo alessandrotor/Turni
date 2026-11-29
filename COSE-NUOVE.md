@@ -554,7 +554,7 @@ Dalla ricognizione su sicurezza e solidità. Il testo resta perché spiega il da
 
 | # | Problema | Riscontro |
 |---|---|---|
-| M1 | **`matomo.js` caricato da `statistiche.segnaturni.it`**: un Matomo compromesso sul server avrebbe fatto girare codice nelle pagine che leggono i turni. Ora lo serve il sito, e Matomo resta solo in `connect-src` | `check-dati-in-uscita.mjs` |
+| M1 | **matomo.js caricato da `statistiche.segnaturni.it`**: un Matomo compromesso sul server avrebbe fatto girare codice nelle pagine che leggono i turni. Ora lo serve il sito, e Matomo resta solo in `connect-src` | `check-dati-in-uscita.mjs` |
 | M2 | **Matomo caricato sul server senza verificarne la firma** | `scripts/scarica-matomo.sh` |
 | M3 | **vite 5 con sei vulnerabilità** (server di sviluppo e strumenti di build, non l'app): vite 7, `npm audit` a zero | — |
 | M4 | **Azioni GitHub agganciate a `@v4`**, un'etichetta spostabile, coi segreti di IONOS e Cloudflare a portata: fissate al commit, aggiornate da Dependabot | — |
