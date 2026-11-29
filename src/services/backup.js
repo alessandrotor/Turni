@@ -3,6 +3,7 @@
 // non contengono le impostazioni.
 
 import { deliver } from './export';
+import { fileTroppoGrande } from '../utils/limiti-file';
 import {
   APP_TAG, FORMATO,
   KEY_SHIFTS, KEY_SETTINGS, KEY_CAL_LAYOUT,
@@ -98,6 +99,8 @@ export async function esportaBackup(inMemoria = null) {
  * @throws {Error} con un messaggio in italiano, se il file non è un backup
  */
 export async function leggiBackup(file) {
+  const grande = fileTroppoGrande(file, 'backup');
+  if (grande) throw new Error(grande);
   const testo = await file.text();
 
   let dati;

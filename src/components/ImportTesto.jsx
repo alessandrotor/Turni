@@ -8,6 +8,7 @@ import { minutesDiff, formatMinutes } from '../utils/dates';
 import { ShiftPreviewRow } from './ImportModal';
 import Righello from './Righello';
 import Icona from './Icona';
+import { fileTroppoGrande } from '../utils/limiti-file';
 
 // «Incolla i turni da un messaggio»: il testo si legge sul telefono, non va a nessun servizio
 // (utils/testo-turni.js), per questo non ha l'avviso della foto. Il modulo è uno solo: si incolla e
@@ -64,6 +65,8 @@ export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome })
     if (!file) return;
     setAperto(true);
     setOrigine(null);
+    const grande = fileTroppoGrande(file, 'immagine');
+    if (grande) { setImmagine({ errore: grande }); return; }
     try {
       const { apriTabellone } = await import('../services/lettore-immagine');
       const tab = /** @type {any} */ (await apriTabellone(file, { oggi: new Date(), nome, avanza }));

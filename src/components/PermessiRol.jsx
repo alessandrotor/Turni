@@ -12,6 +12,7 @@ import { useMemo, useRef, useState } from 'react';
 import { lottiPermessi, regolePermessi, valorePermessi } from '../motore/permessi';
 import { euroCella } from '../utils/formato';
 import useModalDismiss from '../hooks/useModalDismiss';
+import { fileTroppoGrande } from '../utils/limiti-file';
 import useOccupato from '../hooks/useOccupato';
 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
@@ -28,6 +29,8 @@ function Busta({ busta, onSalva }) {
   const file = useRef(null);
   const leggi = async (f) => {
     setErrore('');
+    const grande = fileTroppoGrande(f, 'cedolino');
+    if (grande) { setErrore(grande); return; }
     try {
       const [{ righeDaByte, inflateBrowser }, { leggiCedolinoDaRighe }] = await Promise.all([import('../utils/cedolino'), import('../utils/leggi-cedolino')]);
       const fx = leggiCedolinoDaRighe(await righeDaByte(new Uint8Array(await f.arrayBuffer()), inflateBrowser));

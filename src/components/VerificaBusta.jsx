@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { righeDaByte, inflateBrowser } from '../utils/cedolino';
 import { leggiCedolinoDaRighe } from '../utils/leggi-cedolino';
+import { fileTroppoGrande } from '../utils/limiti-file';
 import {
   confronta, confrontaAMano, testoDaCondividere, scartoScritto, spiegaScarto,
 } from '../utils/verifica-busta';
@@ -32,6 +33,7 @@ const meseScorso = () => {
 
 export default function VerificaBusta({ allShifts, settings, onChiudi }) {
   const [stato, setStato] = useState('attesa'); // attesa | lettura | fatto | illeggibile
+  const [troppoGrande, setTroppoGrande] = useState('');
   const [esito, setEsito] = useState(null);
   const [partTime, setPartTime] = useState(null);
   const [copiato, setCopiato] = useState(false);
@@ -43,8 +45,11 @@ export default function VerificaBusta({ allShifts, settings, onChiudi }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    setStato('lettura');
     setEsito(null);
+    const grande = fileTroppoGrande(file, 'cedolino');
+    setTroppoGrande(grande || '');
+    if (grande) { setStato('illeggibile'); return; }
+    setStato('lettura');
     try {
       const byte = new Uint8Array(await file.arrayBuffer());
       const fx = leggiCedolinoDaRighe(await righeDaByte(byte, inflateBrowser));
@@ -104,7 +109,7 @@ export default function VerificaBusta({ allShifts, settings, onChiudi }) {
       {stato === 'illeggibile' && (
         <form className="verifica-mano" onSubmit={confrontaScritti}>
           <p className="form-hint">
-            Questa busta non riesco a leggerla (scansione o formato diverso). Scrivi tre numeri:
+            {troppoGrande || 'Questa busta non riesco a leggerla (scansione o formato diverso).'} Scrivi tre numeri:
           </p>
           <div className="verifica-mano-campi">
             <label>Mese<input className="form-input" type="month" value={aMano.mese} onChange={campo('mese')} required /></label>
