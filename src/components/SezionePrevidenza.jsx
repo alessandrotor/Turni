@@ -7,6 +7,7 @@
 import { parseNum } from '../motore/pay';
 import { TETTO_FONDO_PENSIONE } from '../motore/previdenza';
 import Icona from './Icona';
+import { ENABLE_FONDO_PENSIONE } from '../config/features';
 
 const comeTesto = (n) => (Number(n) ? String(Number(n)).replace('.', ',') : '');
 
@@ -37,16 +38,20 @@ export function PremioRisultato({ form, setCheck }) {
 }
 
 export default function SezionePrevidenza({ form, set }) {
+  // Il fondo pensione è una funzione futura (flag spento). Il campo resta solo
+  // per chi l'aveva già compilato: il motore lo conta, e una cifra che cambia le
+  // tasse non può stare dove non si vede né si cancella.
+  const fondo = ENABLE_FONDO_PENSIONE || !!Number(String(form.fondoPensionePct).replace(',', '.'));
   return (
     <details className="settings-section">
-      <summary className="settings-section-title"><Icona nome="banca" /> Fondo pensione e cassa sanitaria</summary>
+      <summary className="settings-section-title"><Icona nome="banca" /> {fondo ? 'Fondo pensione e cassa sanitaria' : 'Cassa sanitaria'}</summary>
       <p className="settings-section-desc">
-        Solo se te li <strong>trattengono in busta</strong>. Escono dal reddito come i contributi
-        INPS: paghi meno IRPEF e la tua soglia lorda dei 15.000 € sale. Non metterli fra le
+        Solo se {fondo ? 'te li' : 'te la'} <strong>trattengono in busta</strong>. {fondo ? 'Escono' : 'Esce'} dal reddito come i contributi
+        INPS: paghi meno IRPEF e la tua soglia lorda dei 15.000 € sale. Non {fondo ? 'metterli' : 'metterla'} fra le
         trattenute fisse, che non toccano le tasse.
       </p>
       <div className="form-row">
-        <div className="form-group">
+        {fondo && <div className="form-group">
           <label className="form-label" htmlFor="fondo-pensione">Fondo pensione, quota tua</label>
           <div className="input-with-symbol">
             <span className="input-symbol">%</span>
@@ -60,7 +65,7 @@ export default function SezionePrevidenza({ form, set }) {
               onChange={set('fondoPensionePct')}
             />
           </div>
-        </div>
+        </div>}
         <div className="form-group">
           <label className="form-label" htmlFor="cassa-sanitaria">Cassa sanitaria, quota tua</label>
           <div className="input-with-symbol">
@@ -78,9 +83,9 @@ export default function SezionePrevidenza({ form, set }) {
         </div>
       </div>
       <p className="form-hint">
-        Fondo pensione: la percentuale a tuo carico (la trovi nel modulo di adesione o in busta),
+        {fondo && <>Fondo pensione: la percentuale a tuo carico (la trovi nel modulo di adesione o in busta),
         fino a {TETTO_FONDO_PENSIONE.toLocaleString('it-IT')} € l'anno. Il TFR versato al fondo
-        non conta. Cassa sanitaria (es. Fondo Est): la quota al mese.
+        non conta. </>}Cassa sanitaria (es. Fondo Est): la quota al mese.
       </p>
       <p className="form-hint">
         <Icona nome="avviso" /> Dalla norma (art. 51 TUIR), <strong>non ancora riscontrato su una busta</strong>.
