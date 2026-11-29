@@ -562,6 +562,10 @@ Dalla ricognizione su sicurezza e solidità. Il testo resta perché spiega il da
 | M6 | **Un file solo da 1 MB**, metà contratti: ogni aggiornamento riscaricava tutto. Contratti e React in pezzi a parte | `check-pacchetto.mjs` |
 | M7 | **Il giorno del backup era quello di Greenwich** (fra mezzanotte e l'una, la data di ieri), e un `esportatoIl` non testuale faceva saltare la schermata del ripristino | `check-backup.mjs` |
 
+| M8 | **«Dom 24-6» da un messaggio** finiva su domenica 00:00, la notte prima, con la domenicale su ore di lunedì | `check-testo-turni.mjs` |
+
+Aperte, da decidere con una busta (il motore non si tocca senza): un turno si attribuisce TUTTO al giorno in cui comincia, quindi (1) sabato 22-06 non prende la domenicale sulle ore di domenica e domenica 22-06 la prende su quelle di lunedì; (2) il 31 del mese 22-06 va tutto nel mese che finisce; (3) la notte del cambio d'ora un 22-06 conta 8 ore, che sono 9 vere a ottobre e 7 a marzo (`minutesDiff()` fa la differenza degli orari scritti).
+
 Aperto: il proxy IA (`worker/`) è sospeso nell'app ma, se ancora pubblicato su Cloudflare con la chiave Gemini, è una porta aperta che non serve. Si spegne da chi ha l'accesso a Cloudflare.
 
 ---
