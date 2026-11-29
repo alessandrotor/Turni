@@ -198,8 +198,9 @@ Tre riscontri non parlano di buste ma di come il codice resta leggibile:
 
 `check-dati-in-uscita.mjs` tiene ferma la `connect-src` della CSP
 (`public/_headers`): gli unici indirizzi a cui il browser lascia mandare dati,
-oggi il solo sito (il contatore visite di Cloudflare è uscito il 29/11/2026:
-mandava le visite negli USA). È la garanzia che l'informativa invita a
+oggi il sito e Matomo su `statistiche.segnaturni.it` (il contatore visite,
+sul nostro hosting in UE; Cloudflare Web Analytics è uscito il 29/11/2026
+perché mandava le visite negli USA). È la garanzia che l'informativa invita a
 verificare con uno strumento terzo, quindi non si allarga senza riscriverla.
 La telemetria non c'è più (12/10/2026): nessun dato d'uso esce dall'app.
 

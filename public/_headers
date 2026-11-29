@@ -20,7 +20,7 @@
 # intero. **Zero violazioni**, e le sole risorse esterne caricate erano
 # `static.cloudflareinsights.com` e `challenges.cloudflare.com`. Oggi nessuna:
 # il contatore visite di Cloudflare è uscito il 29/11/2026 (dati negli USA), e
-# le visite si leggono sul server europeo che ospita il sito.
+# le visite le conta Matomo sul nostro hosting IONOS (UE), statistiche.segnaturni.it.
 #
 # Chi tocca questa policy rifaccia quel giro prima di pubblicare, tornando in
 # sola segnalazione se il cambiamento non è banale.
@@ -28,8 +28,8 @@
 # ── connect-src: GLI INDIRIZZI A CUI LA PAGINA PUÒ MANDARE DATI ───────────
 # È la garanzia che l'informativa offre da verificare con uno strumento terzo
 # (securityheaders.com, Mozilla Observatory): il browser blocca ogni invio
-# verso un indirizzo fuori lista, qualunque cosa faccia il codice. Oggi è il
-# solo sito stesso. → check-dati-in-uscita.mjs la tiene così.
+# verso un indirizzo fuori lista, qualunque cosa faccia il codice. Oggi sono il
+# sito stesso e Matomo (statistiche.segnaturni.it, le visite, server in UE). → check-dati-in-uscita.mjs la tiene così.
 # La lettura delle foto con l'IA è SOSPESA (`hasImportAI` in CalendarView.jsx)
 # e da novembre 2026 è fuori anche da qui: i due proxy IA
 # (turni-ai-proxy[-test].magnaopa.workers.dev) e Turnstile
@@ -52,7 +52,7 @@
 #   qui sotto dice la stessa cosa ai browser che non leggono la CSP.
 #
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://statistiche.segnaturni.it; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://statistiche.segnaturni.it; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff

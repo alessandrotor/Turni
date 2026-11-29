@@ -111,10 +111,9 @@ dicembre e le novità per il 2027» è stato tolto: non è detto che arrivi.
 ## 4. Misurare l'interesse senza chiedere dati
 
 «Mi interessa» porta a `/benvenuto/grazie/`: ogni visita lì è un interessato,
-e la contano le statistiche del server europeo che ospita il sito (IONOS).
+e la conta Matomo, installato sul nostro hosting IONOS (statistiche.segnaturni.it).
 Fino al 28/11/2026 lo faceva Cloudflare Web Analytics, tolto il 29/11 perché
-mandava le visite negli USA e perché l'app ora mostra a chi la usa l'elenco dei
-siti contattati, che deve dire «solo segnaturni.it». Si confrontano le visite a
+mandava le visite negli USA: il requisito è che i dati restino in UE. Si confrontano le visite a
 `/benvenuto/grazie/` con quelle a `/benvenuto/`. Nessun dato nuovo.
 
 I canali WhatsApp e Telegram sono segnati «presto»: chi mantiene il progetto

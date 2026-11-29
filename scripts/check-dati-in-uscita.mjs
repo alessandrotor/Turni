@@ -32,6 +32,8 @@ import { join } from 'node:path';
 // Ogni voce dice A COSA SERVE: se non si riesce a scriverlo, probabilmente non
 // dovrebbe esserci.
 const AMMESSI = {
+  'statistiche.segnaturni.it':
+    'Matomo: conteggio delle visite, sul nostro hosting in UE, senza cookie',
   'turni-ai-proxy.magnaopa.workers.dev':
     'proxy AI di produzione: riceve la foto del foglio turni e il nome del lavoratore',
   'turni-ai-proxy-test.magnaopa.workers.dev':
@@ -122,12 +124,14 @@ if (!existsSync('dist')) {
 // pagina può mandare dati. È la garanzia che l'informativa invita a verificare
 // con uno strumento terzo, quindi si tiene ferma qui. Novembre 2026: la lettura
 // con l'IA è sospesa e i suoi indirizzi sono usciti dalla lista. 29/11/2026:
-// è uscito anche il contatore visite di Cloudflare (dati negli USA). Prima qui si
+// è uscito anche il contatore visite di Cloudflare (dati negli USA); al suo
+// posto Matomo su statistiche.segnaturni.it, sul nostro hosting IONOS in UE. Prima qui si
 // pretendeva il proxy AI nel pacchetto, e una build locale senza
 // VITE_AI_PROXY_URL falliva senza niente di rotto.
 console.log('\nDove il browser lascia andare i dati (connect-src)\n');
 const CONNETTE = {
   "'self'": 'il sito stesso: aggiornamenti dell app',
+  'https://statistiche.segnaturni.it': 'Matomo: conteggio delle visite, sul nostro hosting in UE, senza cookie',
 };
 const cspRiga = readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy:\s*(.+)/)?.[1] ?? '';
 const connect = (cspRiga.match(/connect-src([^;]*)/)?.[1] ?? '').trim().split(/\s+/).filter(Boolean);
@@ -147,6 +151,7 @@ for (const v of Object.keys(CONNETTE).filter((k) => !connect.includes(k))) {
 // non lo è mai.
 console.log('\nOgni altra via verso fuori, direttiva per direttiva\n');
 const ESTERNI = {
+  'script-src https://statistiche.segnaturni.it': 'matomo.js, il file del contatore visite (nostro, in UE)',
 };
 for (const direttiva of cspRiga.split(';').map((d) => d.trim()).filter(Boolean)) {
   const [nome, ...fonti] = direttiva.split(/\s+/);
