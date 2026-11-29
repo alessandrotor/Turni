@@ -66,7 +66,7 @@ for (const [file, tipo, lettura] of LETTORI) {
 // prima di spedirla: resta fuori finché resta spento.
 const SOSPESI = ['src/components/CalendarView.jsx'];
 // Chi ha l'input ma passa il file a uno dei lettori qui sopra, senza leggerlo da sé.
-const DELEGANO = [['src/components/Settings.jsx', 'leggiBackup(file)']];
+const DELEGANO = [['src/components/SezioneBackup.jsx', 'leggiBackup(file)']];
 for (const [file, chiamata] of DELEGANO) {
   const s = readFileSync(join(RADICE, file), 'utf8');
   verifica(`${file}: passa il file a ${chiamata}`, s.includes(chiamata));

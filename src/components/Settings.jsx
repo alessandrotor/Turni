@@ -2,21 +2,18 @@ import { useState, useEffect, useRef } from 'react';
 import { formatCurrency, parseNum } from '../motore/pay';
 import { getContratto } from '../utils/ccnl-elenco';
 import { FASCE_DIPENDENTI, FASCIA_DEFAULT, contributiDiLegge } from '../motore/contributi-legge';
-import { esportaBackup, leggiBackup, applicaBackup, contaTurniSalvati } from '../services/backup';
-import { giornoDelBackup } from '../utils/backup-contenuto';
-import { ESITO } from '../services/export';
 import CcnlPicker from './CcnlPicker';
-import SezionePrevidenza, { formPrevidenza, salvaPrevidenza, PremioRisultato } from './SezionePrevidenza';
+import SezionePrevidenza, { formPrevidenza, salvaPrevidenza } from './SezionePrevidenza';
 import { statoConfigurazione } from '../utils/configurazione';
 import { modoTrattamentoIntegrativo } from '../motore/net';
-import { elencoOrariDaCorreggere, applicaCorrezioneOrari } from '../services/correzioni';
 import { ENABLE_NET_CALC } from '../config/features';
 import { genId } from '../utils/id';
 import useOccupato from '../hooks/useOccupato';
 import { minutiGiornoAssenza } from '../motore/assenze';
 import { fasciaNotturnaRisolta, CUMULO_DEFAULT } from '../motore/notturno';
 import { normalizzaMaggiorazione, messaggioMaggiorazione } from '../utils/maggiorazioni';
-import EliminaDati from './EliminaDati';
+import SezioneBackup from './SezioneBackup';
+import { PagheFisse, VociFisse, TrattenuteFisse } from './SezioniVoci';
 import Icona from './Icona';
 
 // Mostra un numero salvato come stringa con la virgola (vuoto se 0/assente).
@@ -93,21 +90,6 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
     ...formPrevidenza(settings),
   });
   const [saved, setSaved] = useState(false);
-  // Backup: stato locale alla sezione, non passa da onSave. I turni contati sono quelli in memoria.
-  const [backupBusy, setBackupBusy] = useState(false);
-  const [backupMsg, setBackupMsg] = useState(null);
-  // Il backup in chiaro, mostrato SOLO quando la consegna non è verificabile:
-  // è la via di riserva, non un'opzione da tenere sempre a schermo.
-  const [backupTesto, setBackupTesto] = useState(null);
-  // Il backup LETTO ma non ancora applicato: finché sta qui non è stato scritto niente, e
-  // permette di mostrare le due cifre a confronto.
-  const [daRipristinare, setDaRipristinare] = useState(null);
-  const backupInputRef = useRef(null);
-  const [turniSulDisco] = useState(contaTurniSalvati);
-  const turniSalvati = datiInMemoria?.turni ? Object.keys(datiInMemoria.turni).length : turniSulDisco;
-  // Turni con l'orario a :50 da correggere: letti una volta sola all'apertura,
-  // come turniSalvati. Lista vuota = il blocco non compare proprio.
-  const [daCorreggere] = useState(elencoOrariDaCorreggere);
   // Il timer del messaggio "Salvato!" va annullato allo smontaggio: cambiando
   // vista entro 2 secondi si aggiornerebbe lo stato di un componente sparito.
   const savedTimer = useRef(null);
@@ -120,6 +102,12 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
 
   const setCheck = (field) => (e) => {
     setForm(f => ({ ...f, [field]: e.target.checked }));
+    setSaved(false);
+  };
+
+  // Per le sezioni a righe (SezioniVoci.jsx): cambia il modulo e lo segna come non salvato.
+  const aggiorna = (fn) => {
+    setForm(fn);
     setSaved(false);
   };
 
@@ -138,180 +126,6 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
     ? <p className="form-hint form-hint--attenzione"><Icona nome="avviso" /> {avvisiMagg[field]}</p>
     : null);
 
-  const addPreviousRate = () => {
-    setForm(f => ({ ...f, previousRates: [...f.previousRates, { id: genId(), until: '', rate: '' }] }));
-    setSaved(false);
-  };
-
-  const updatePreviousRate = (id, field) => (e) => {
-    const value = e.target.value;
-    setForm(f => ({
-      ...f,
-      previousRates: f.previousRates.map(c => (c.id === id ? { ...c, [field]: value } : c)),
-    }));
-    setSaved(false);
-  };
-
-  const removePreviousRate = (id) => {
-    setForm(f => ({ ...f, previousRates: f.previousRates.filter(c => c.id !== id) }));
-    setSaved(false);
-  };
-
-  const addFixedItem = () => {
-    setForm(f => ({ ...f, fixedMonthlyItems: [...f.fixedMonthlyItems, { id: genId(), label: '', amount: '' }] }));
-    setSaved(false);
-  };
-
-  const updateFixedItem = (id, field) => (e) => {
-    const value = e.target.value;
-    setForm(f => ({
-      ...f,
-      fixedMonthlyItems: f.fixedMonthlyItems.map(v => (v.id === id ? { ...v, [field]: value } : v)),
-    }));
-    setSaved(false);
-  };
-
-  const removeFixedItem = (id) => {
-    setForm(f => ({ ...f, fixedMonthlyItems: f.fixedMonthlyItems.filter(v => v.id !== id) }));
-    setSaved(false);
-  };
-
-  const addFixedDeduction = () => {
-    setForm(f => ({ ...f, fixedMonthlyDeductions: [...f.fixedMonthlyDeductions, { id: genId(), label: '', amount: '' }] }));
-    setSaved(false);
-  };
-
-  const updateFixedDeduction = (id, field) => (e) => {
-    const value = e.target.value;
-    setForm(f => ({
-      ...f,
-      fixedMonthlyDeductions: f.fixedMonthlyDeductions.map(v => (v.id === id ? { ...v, [field]: value } : v)),
-    }));
-    setSaved(false);
-  };
-
-  const removeFixedDeduction = (id) => {
-    setForm(f => ({ ...f, fixedMonthlyDeductions: f.fixedMonthlyDeductions.filter(v => v.id !== id) }));
-    setSaved(false);
-  };
-
-  // Le parole seguono quello che è successo DAVVERO: «Backup creato» solo se il file è stato
-  // scritto sotto i nostri occhi.
-  async function handleEsportaBackup() {
-    setBackupBusy(true);
-    setBackupMsg(null);
-    setBackupTesto(null);
-    try {
-      const { turni, esito, testo } = await esportaBackup(datiInMemoria);
-
-      if (esito === ESITO.SALVATO) {
-        setBackupMsg({ testo: `Backup salvato: ${turni} turni.` });
-      } else if (esito === ESITO.ANNULLATO) {
-        setBackupMsg({ testo: 'Backup annullato: non è stato salvato nessun file.' });
-      } else {
-        // NON_VERIFICABILE: il download è partito ma il browser non dice se è arrivato. Si chiede
-        // di guardare e si offre la seconda via.
-        setBackupMsg({
-          attenzione: true,
-          testo: `Backup di ${turni} turni avviato. Controlla che il file sia davvero fra i download: alcuni browser (Safari in modalità app, quelli dentro Instagram o Facebook) li bloccano senza dirlo. Se non lo trovi, copia il testo qui sotto e incollalo in una nota o in una mail.`,
-        });
-        setBackupTesto(testo);
-      }
-    } catch (err) {
-      setBackupMsg({ errore: true, testo: err.message || 'Impossibile creare il backup.' });
-    } finally {
-      setBackupBusy(false);
-    }
-  }
-
-  async function copiaBackup() {
-    try {
-      await navigator.clipboard.writeText(backupTesto);
-      setBackupMsg({ testo: 'Backup copiato: incollalo subito da qualche parte.' });
-    } catch {
-      // Gli appunti possono essere negati: il riquadro di testo resta visibile e selezionabile.
-      setBackupMsg({ attenzione: true, testo: 'Non riesco a copiare da solo: seleziona il testo qui sotto e copialo a mano.' });
-    }
-  }
-
-  // IL RIPRISTINO IN DUE TEMPI: il file si legge SENZA scrivere niente (`leggiBackup`) e lo
-  // stesso tocco di prima serve a decidere sapendo (due cifre a confronto, data del backup,
-  // voci illeggibili). Accanto, la copia dei dati attuali da portare via: dopo il ripristino
-  // l'app si ricarica e non c'è annulla.
-  async function handleImportaBackup(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    setBackupBusy(true);
-    setBackupMsg(null);
-    setDaRipristinare(null);
-    try {
-      const letto = await leggiBackup(file);
-      setDaRipristinare({ ...letto, nomeFile: file.name });
-    } catch (err) {
-      setBackupMsg({ errore: true, testo: err.message || 'Ripristino non riuscito.' });
-    } finally {
-      setBackupBusy(false);
-    }
-  }
-
-  function confermaRipristino() {
-    setBackupBusy(true);
-    setBackupMsg(null);
-    try {
-      const { turni, scartati } = applicaBackup(daRipristinare);
-      setDaRipristinare(null);
-      const coda = scartati.length
-        ? ` ${scartati.length} vo${scartati.length === 1 ? 'ce non è stata' : 'ci non sono state'} ripristinat${scartati.length === 1 ? 'a' : 'e'}: nel file non erano leggibili.`
-        : '';
-      setBackupMsg({ attenzione: scartati.length > 0, testo: `Ripristinati ${turni} turni.${coda} Ricarico l'app…` });
-      // Gli hook useLocalStorage leggono solo all'inizializzazione: serve il reload.
-      setTimeout(() => window.location.reload(), scartati.length ? 3000 : 800);
-    } catch (err) {
-      setBackupMsg({ errore: true, testo: err.message || 'Ripristino non riuscito.' });
-      setBackupBusy(false);
-    }
-  }
-
-  // «Portami via quelli di adesso»: passa dalla stessa strada dell'esportazione, quindi
-  // eredita ESITO e non promette un file che nessuno ha visto arrivare.
-  async function salvaPrimaDiSostituire() {
-    setBackupBusy(true);
-    try {
-      const { turni, esito, testo } = await esportaBackup(datiInMemoria);
-      if (esito === ESITO.SALVATO) {
-        setBackupMsg({ testo: `Dati attuali messi al sicuro: ${turni} turni.` });
-      } else if (esito === ESITO.ANNULLATO) {
-        setBackupMsg({ testo: 'Nessun file salvato.' });
-      } else {
-        setBackupMsg({ attenzione: true, testo: `Copia di ${turni} turni avviata: controlla che il file sia fra i download prima di sostituire. Se non lo trovi, copia il testo qui sotto.` });
-        setBackupTesto(testo);
-      }
-    } catch (err) {
-      setBackupMsg({ errore: true, testo: err.message || 'Impossibile creare la copia.' });
-    } finally {
-      setBackupBusy(false);
-    }
-  }
-
-  function handleCorreggiOrari() {
-    const conferma = window.confirm(
-      `Vengono corretti ${daCorreggere.length} turni, portando i minuti da :50 a :30. Continuare?`
-    );
-    if (!conferma) return;
-    setBackupBusy(true);
-    setBackupMsg(null);
-    try {
-      const corretti = applicaCorrezioneOrari();
-      setBackupMsg({ testo: `Corretti ${corretti} turni. Ricarico l'app…` });
-      // Come per il ripristino: useLocalStorage legge solo all'inizializzazione.
-      setTimeout(() => window.location.reload(), 800);
-    } catch (err) {
-      setBackupMsg({ errore: true, testo: err.message || 'Correzione non riuscita.' });
-      setBackupBusy(false);
-    }
-  }
 
   // VALIDAZIONE NOSTRA: il form ha sedici `<details>` quasi tutti chiusi, e un campo invalido
   // in una sezione chiusa farebbe annullare l'invio dal browser SENZA messaggio. Si trova il
@@ -1193,181 +1007,8 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
           <p className="form-hint">Nessuna statistica d'uso viene raccolta: non c'è niente da spegnere.</p>
         </details>
 
-        {/* Backup e ripristino: i dati vivono solo in localStorage */}
-        <details className="settings-section">
-          <summary className="settings-section-title"><Icona nome="salva" /> Backup e ripristino</summary>
-          <p className="settings-section-desc">
-            Turni e impostazioni esistono <strong>solo su questo telefono</strong>: non c'è nessun
-            account e nessuna copia altrove. Esporta un backup prima di cambiare telefono,
-            reinstallare l'app o aggiornarla da una fonte diversa — in quei casi Android cancella
-            i dati e senza backup non si recuperano.
-          </p>
+        <SezioneBackup datiInMemoria={datiInMemoria} />
 
-          <div className="backup-row">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleEsportaBackup}
-              disabled={backupBusy}
-            >
-              ⬇️ Esporta backup
-            </button>
-            <span className="form-hint">
-              {turniSalvati === 0
-                ? 'Nessun turno da salvare'
-                : `${turniSalvati} turn${turniSalvati === 1 ? 'o' : 'i'} + impostazioni`}
-            </span>
-          </div>
-
-          <div className="backup-row">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => backupInputRef.current?.click()}
-              disabled={backupBusy}
-            >
-              ⬆️ Ripristina da file
-            </button>
-            <span className="form-hint">Sostituisce tutti i dati attuali</span>
-          </div>
-          <EliminaDati onEsporta={handleEsportaBackup} turniSalvati={turniSalvati} />
-
-          <input
-            ref={backupInputRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={handleImportaBackup}
-          />
-
-          {/* Il file è stato letto, ma non ancora scritto da nessuna parte.
-              Le due cifre stanno una sopra l'altra perché la domanda vera è
-              quella: cosa entra, e cosa va via. */}
-          {daRipristinare && (
-            <div className="ripristino-riepilogo" role="group" aria-label="Conferma ripristino">
-              <p className="ripristino-file">
-                {daRipristinare.nomeFile}
-                {giornoDelBackup(daRipristinare.dati.esportatoIl) && (
-                  <span className="form-hint"> · del {giornoDelBackup(daRipristinare.dati.esportatoIl).split('-').reverse().join('/')}</span>
-                )}
-              </p>
-
-              <p className="ripristino-conti">
-                <strong>{daRipristinare.turni}</strong> turn{daRipristinare.turni === 1 ? 'o' : 'i'} nel file
-                {' → '}
-                sostituiscono i <strong>{turniSalvati}</strong> di adesso
-              </p>
-
-              {daRipristinare.scartati.length > 0 && (
-                <p className="form-hint form-hint--warn">
-                  {daRipristinare.scartati.length} vo{daRipristinare.scartati.length === 1 ? 'ce del file non è leggibile e verrà lasciata fuori' : 'ci del file non sono leggibili e verranno lasciate fuori'}
-                  {' '}({[...new Set(daRipristinare.scartati.map(s => s.perche))].join(', ')}).
-                </p>
-              )}
-
-              <div className="ripristino-azioni">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={salvaPrimaDiSostituire}
-                  disabled={backupBusy || turniSalvati === 0}
-                >
-                  ⬇️ Salva prima quelli di adesso
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={confermaRipristino}
-                  disabled={backupBusy}
-                >
-                  Sostituisci
-                </button>
-                <button
-                  type="button"
-                  className="ripristino-annulla"
-                  onClick={() => setDaRipristinare(null)}
-                  disabled={backupBusy}
-                >
-                  Annulla
-                </button>
-              </div>
-            </div>
-          )}
-
-          {backupMsg && (
-            <p
-              className={backupMsg.errore ? 'ai-error' : (backupMsg.attenzione ? 'form-hint form-hint--warn' : 'form-hint')}
-              role="status"
-            >
-              {backupMsg.testo}
-            </p>
-          )}
-
-          {/* Seconda via, quando non sappiamo se il file è arrivato. Resta
-              visibile anche dopo aver copiato: se gli appunti non funzionano,
-              questo riquadro è tutto ciò che separa l'utente dalla perdita dei
-              dati, e nasconderlo per pulizia sarebbe la scelta sbagliata. */}
-          {backupTesto && (
-            <div className="backup-riserva">
-              <button type="button" className="btn-secondary" onClick={copiaBackup}>
-                <Icona nome="appunti" /> Copia il backup
-              </button>
-              <textarea
-                className="backup-riserva-testo"
-                readOnly
-                value={backupTesto}
-                aria-label="Backup in formato testo, da copiare a mano"
-                onFocus={(e) => e.target.select()}
-              />
-            </div>
-          )}
-        </details>
-
-        {/* Correzione degli orari a :50. È una MIGRAZIONE, non una funzione:
-            compare solo se c'è qualcosa da correggere e sparisce da sola dopo. */}
-        {daCorreggere.length > 0 && (
-          <details className="settings-section">
-            <summary className="settings-section-title"><Icona nome="attrezzi" /> Correggi orari a :50</summary>
-            <p className="settings-section-desc">
-              Sul foglio turni «16,50» vuol dire <strong>16:30</strong>. Gli import da foto
-              più vecchi sono entrati con i minuti sbagliati: <strong>{daCorreggere.length} turni</strong>
-              {' '}hanno un orario che finisce per <code>:50</code>. Portandoli a <code>:30</code> le ore
-              del mese tornano a corrispondere a quelle della busta.
-            </p>
-
-            <ul className="correzioni-elenco">
-              {daCorreggere.map(t => (
-                <li key={t.id}>
-                  <strong>{t.date.slice(8)}/{t.date.slice(5, 7)}</strong>{' '}
-                  {t.startTime}–{t.endTime} → {t.nuovoStart}–{t.nuovoEnd}
-                </li>
-              ))}
-            </ul>
-
-            <div className="backup-row">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleEsportaBackup}
-                disabled={backupBusy}
-              >
-                ⬇️ Esporta backup prima
-              </button>
-            </div>
-
-            <div className="backup-row">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleCorreggiOrari}
-                disabled={backupBusy}
-              >
-                <Icona nome="attrezzi" /> Correggi {daCorreggere.length} turni
-              </button>
-              <span className="form-hint">Modifica i turni salvati</span>
-            </div>
-          </details>
-        )}
 
         {/* Tredicesima e quattordicesima */}
         <details className="settings-section">
@@ -1590,201 +1231,10 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
           </details>
         )}
 
-        {/* Paghe precedenti (aumenti) */}
-        <details className="settings-section">
-          <summary className="settings-section-title"><Icona nome="aggiorna" /> Paghe precedenti (aumenti)</summary>
-          <p className="settings-section-desc">
-            Hai avuto un aumento durante l'anno? Elenca qui le paghe che avevi <strong>prima</strong>,
-            indicando fino a quale giorno erano in vigore. I turni <strong>fino a</strong> quella data
-            useranno la paga indicata; tutti gli altri usano la paga attuale qui sopra.
-          </p>
-
-          {form.previousRates.length > 0 && (
-            <div className="rate-changes">
-              {form.previousRates.map(c => (
-                <div key={c.id} className="rate-change-row">
-                  <div className="rate-change-fields">
-                    <div className="form-group">
-                      <label className="form-label form-label--sm">Fino al giorno</label>
-                      <input
-                        type="date"
-                        className="form-input"
-                        value={c.until}
-                        onChange={updatePreviousRate(c.id, 'until')}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label form-label--sm">Paga di allora (€/ora)</label>
-                      <div className="input-with-symbol">
-                        <span className="input-symbol">€</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="form-input form-input--with-symbol"
-                          placeholder="0,00"
-                          value={c.rate}
-                          onChange={updatePreviousRate(c.id, 'rate')}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="rate-change-remove"
-                    onClick={() => removePreviousRate(c.id)}
-                    aria-label="Rimuovi paga precedente"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <button type="button" className="btn btn-secondary btn--full" onClick={addPreviousRate}>
-            + Aggiungi paga precedente
-          </button>
-        </details>
-
-        {/* Voci fisse mensili */}
-        <details className="settings-section">
-          <summary className="settings-section-title"><Icona nome="piu" /> Voci fisse mensili</summary>
-          <p className="settings-section-desc">
-            Importi che ricevi <strong>ogni mese</strong> oltre ai turni (indennità di
-            flessibilità, superminimo, elemento fisso…). Vengono <strong>sommati al lordo del
-            mese</strong> nella stima del netto.
-          </p>
-
-          {form.fixedMonthlyItems.length > 0 && (
-            <div className="rate-changes">
-              {form.fixedMonthlyItems.map(v => (
-                <div key={v.id} className="rate-change-row">
-                  <div className="rate-change-fields">
-                    <div className="form-group">
-                      <label className="form-label form-label--sm">Descrizione</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="es. Indennità flessibilità"
-                        value={v.label}
-                        onChange={updateFixedItem(v.id, 'label')}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label form-label--sm">Importo mensile (€)</label>
-                      <div className="input-with-symbol">
-                        <span className="input-symbol">€</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="form-input form-input--with-symbol"
-                          placeholder="0,00"
-                          value={v.amount}
-                          onChange={updateFixedItem(v.id, 'amount')}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="rate-change-remove"
-                    onClick={() => removeFixedItem(v.id)}
-                    aria-label="Rimuovi voce fissa"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <button type="button" className="btn btn-secondary btn--full" onClick={addFixedItem}>
-            + Aggiungi voce fissa
-          </button>
-
-          <div className="net-group-label">Bonus mensile (occasionale)</div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="monthly-bonus-amount">
-              Importo del bonus, quando lo prendi
-            </label>
-            <div className="input-with-symbol">
-              <span className="input-symbol">€</span>
-              <input
-                id="monthly-bonus-amount"
-                type="text"
-                inputMode="decimal"
-                className="form-input form-input--with-symbol"
-                placeholder="0,00"
-                value={form.monthlyBonusAmount}
-                onChange={set('monthlyBonusAmount')}
-              />
-            </div>
-            <p className="form-hint">
-              Per un bonus fisso che non prendi per forza ogni mese (es. bonus presenza, premio a
-              scaglioni): l'importo è sempre lo stesso, imposta qui una volta sola. Dal calendario
-              poi spunti i mesi in cui l'hai preso.
-            </p>
-            {Number(parseNum(form.monthlyBonusAmount)) > 0 && <PremioRisultato form={form} setCheck={setCheck} />}
-          </div>
-        </details>
-
+        <PagheFisse form={form} aggiorna={aggiorna} />
+        <VociFisse form={form} aggiorna={aggiorna} set={set} setCheck={setCheck} />
         <SezionePrevidenza form={form} set={set} />
-        {/* Trattenute fisse mensili */}
-        <details className="settings-section">
-          <summary className="settings-section-title"><Icona nome="meno" /> Trattenute fisse mensili</summary>
-          <p className="settings-section-desc">
-            Importi che ti vengono trattenuti <strong>ogni mese</strong> oltre alle tasse (quota
-            associativa, rata di un prestito, altro). Vengono <strong>sottratti dal netto</strong>
-            senza toccare imponibile o tasse, come in busta.
-          </p>
-
-          {form.fixedMonthlyDeductions.length > 0 && (
-            <div className="rate-changes">
-              {form.fixedMonthlyDeductions.map(v => (
-                <div key={v.id} className="rate-change-row">
-                  <div className="rate-change-fields">
-                    <div className="form-group">
-                      <label className="form-label form-label--sm">Descrizione</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="es. Quota associativa, rata prestito…"
-                        value={v.label}
-                        onChange={updateFixedDeduction(v.id, 'label')}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label form-label--sm">Importo mensile (€)</label>
-                      <div className="input-with-symbol">
-                        <span className="input-symbol">€</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="form-input form-input--with-symbol"
-                          placeholder="0,00"
-                          value={v.amount}
-                          onChange={updateFixedDeduction(v.id, 'amount')}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="rate-change-remove"
-                    onClick={() => removeFixedDeduction(v.id)}
-                    aria-label="Rimuovi trattenuta fissa"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <button type="button" className="btn btn-secondary btn--full" onClick={addFixedDeduction}>
-            + Aggiungi trattenuta fissa
-          </button>
-        </details>
+        <TrattenuteFisse form={form} aggiorna={aggiorna} />
 
         </details>
         {/* ══ fine Avanzate ═══════════════════════════════════════ */}
