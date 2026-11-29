@@ -173,7 +173,9 @@ export function leggiTestoTurni(testo, { oggi = new Date(), inizio = '' } = {}) 
       const h2 = Number(r[3]); const m2 = r[4] ? Number(r[4]) : 0;
       if (h1 > 24 || h2 > 24 || m1 > 59 || m2 > 59) continue;
       if (h1 === h2 && m1 === m2) continue;
-      trovati.push({ startTime: hhmm(h1 % 24, m1), endTime: hhmm(h2 % 24, m2) });
+      // «Dom 24-6» è la notte fra domenica e lunedì: il turno comincia lunedì a mezzanotte.
+      // Messo a domenica 00:00 cadeva sulla notte prima, con la domenicale su ore di lunedì.
+      trovati.push({ dopo: h1 === 24 ? 1 : 0, startTime: hhmm(h1 % 24, m1), endTime: hhmm(h2 % 24, m2) });
     }
     const pausaM = tratto.match(PAUSA);
     const pausa = pausaM ? Number(pausaM[1] || pausaM[2]) : 0;
@@ -181,7 +183,7 @@ export function leggiTestoTurni(testo, { oggi = new Date(), inizio = '' } = {}) 
     const quando = etichettaData(data);
 
     if (trovati.length && !(kw && /^(ferie|permess|rol|malattia|assen)/i.test(kw[1]))) {
-      for (const t of trovati) turni.push({ date: iso(data), ...t, breakMinutes: pausa, note: '' });
+      for (const { dopo, ...t } of trovati) turni.push({ date: iso(piu(data, dopo)), ...t, breakMinutes: pausa, note: '' });
     } else if (kw) {
       saltati.push({ date: iso(data), etichetta: quando, motivo: kw[1].toLowerCase() });
     } else {
