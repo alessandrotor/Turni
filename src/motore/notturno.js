@@ -9,7 +9,7 @@
 // La regola si riscontra con `node src/motore/riscontri/check-notturno.mjs`.
 
 // Estensione esplicita: senza, Node puro non importa questo modulo.
-import { parseTime, minutesDiff } from './date.js';
+import { parseTime, minutesDiff, scartoCambioOra } from './date.js';
 import { getCcnl } from './ccnl.js';
 
 // Ripiego di legge (D.Lgs. 66/2003) per i contratti senza fascia propria.
@@ -104,7 +104,16 @@ export function minutiInFasciaNotturna(startTime, endTime, settings = {}) {
 
 /** Come sopra, ma a partire da un turno. Minuti di ORARIO, pausa esclusa. */
 export function minutiNotturni(shift, settings = {}) {
-  return minutiInFasciaNotturna(shift?.startTime, shift?.endTime, settings);
+  const scritti = minutiInFasciaNotturna(shift?.startTime, shift?.endTime, settings);
+  // La notte del cambio d'ora l'ora che si ripete (ottobre) o che salta (marzo) è fra le
+  // 02:00 e le 03:00: se la fascia la copre, è un'ora notturna in più o in meno.
+  const partenza = parseTime(shift?.startTime);
+  if (!scritti || partenza === null) return scritti;
+  const scarto = scartoCambioOra(shift?.date, partenza, partenza + minutesDiff(shift.startTime, shift.endTime));
+  if (!scarto) return scritti;
+  const { inizio, durata } = fasciaNotturna(settings);
+  const coperta = [-GIORNO, 0].some((g) => sovrapposizione(120, 180, g + inizio, g + inizio + durata) === 60);
+  return coperta ? Math.max(0, scritti + scarto) : scritti;
 }
 
 /**

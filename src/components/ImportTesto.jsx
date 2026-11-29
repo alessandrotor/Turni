@@ -4,7 +4,7 @@ import useOccupato from '../hooks/useOccupato';
 import { leggiTestoTurni } from '../utils/testo-turni';
 import { trovaPersona } from '../utils/tabellone';
 import { turniDaImportare } from '../utils/import-turni';
-import { minutesDiff, formatMinutes } from '../utils/dates';
+import { minutiVeri, formatMinutes } from '../utils/dates';
 import { ShiftPreviewRow } from './ImportModal';
 import Righello from './Righello';
 import Icona from './Icona';
@@ -120,7 +120,7 @@ export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome })
     ? turniDaImportare(letto.turni, esistenti)
     : { daSalvare: [], suAssenza: [], doppioni: 0 };
   const totale = letto
-    ? letto.turni.reduce((s, t) => s + Math.max(0, minutesDiff(t.startTime, t.endTime) - (t.breakMinutes || 0)), 0)
+    ? letto.turni.reduce((s, t) => s + Math.max(0, minutiVeri(t.date, t.startTime, t.endTime) - (t.breakMinutes || 0)), 0)
     : 0;
   const saltatiGiorni = [
     suAssenza.length > 0 && `${suAssenza.length} su giorni di ferie o malattia`,

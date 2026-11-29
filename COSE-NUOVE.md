@@ -564,7 +564,7 @@ Dalla ricognizione su sicurezza e solidità. Il testo resta perché spiega il da
 
 | M8 | **«Dom 24-6» da un messaggio** finiva su domenica 00:00, la notte prima, con la domenicale su ore di lunedì | `check-testo-turni.mjs` |
 
-Aperte, da decidere con una busta (il motore non si tocca senza): un turno si attribuisce TUTTO al giorno in cui comincia, quindi (1) sabato 22-06 non prende la domenicale sulle ore di domenica e domenica 22-06 la prende su quelle di lunedì; (2) il 31 del mese 22-06 va tutto nel mese che finisce; (3) la notte del cambio d'ora un 22-06 conta 8 ore, che sono 9 vere a ottobre e 7 a marzo (`minutesDiff()` fa la differenza degli orari scritti).
+Aperte, da decidere con una busta (il motore non si tocca senza): un turno si attribuisce TUTTO al giorno in cui comincia, quindi (1) sabato 22-06 non prende la domenicale sulle ore di domenica e domenica 22-06 la prende su quelle di lunedì; (2) il 31 del mese 22-06 va tutto nel mese che finisce. La (3), la notte del cambio d'ora contata 8 ore invece di 9 o 7, è chiusa: si contano le ore vere (`minutiVeri()`, `check-ora-legale.mjs`).
 
 Aperto: il proxy IA (`worker/`) è sospeso nell'app ma, se ancora pubblicato su Cloudflare con la chiave Gemini, è una porta aperta che non serve. Si spegne da chi ha l'accesso a Cloudflare.
 

@@ -582,6 +582,12 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   `4,00 ferie + 99,20 retribuzione = 103,20`. Contarle in ordine cronologico
   faceva perdere ore già maturate a chi andava in ferie a fine periodo.
   → `check-assenze.mjs`
+- **La notte del cambio d'ora si pagano le ore vere**: l'ultima domenica di
+  ottobre un 22–06 vale 9 ore, l'ultima di marzo 7, e il notturno segue. Deciso
+  da chi mantiene il progetto (29/11/2026), nessuna busta ancora con quella
+  notte: se una la smentisse, vince la busta. I giorni si calcolano (regola UE),
+  non si leggono dal fuso del telefono. `minutiVeri()`,
+  → `src/motore/riscontri/check-ora-legale.mjs`
 - **La busta arrotonda al quarto d'ora**: le ore stampate sono multipli di
   0,25 (agosto 2026: 17,50).
 - **Ore oltre soglia**: la busta scrive l'ora INTERA al 130%, non il solo +30%.

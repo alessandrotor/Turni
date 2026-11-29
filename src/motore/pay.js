@@ -1,5 +1,5 @@
 // Estensioni esplicite: senza, Node puro non importa questo modulo.
-import { minutesDiff, parseDate, getWeekStart, formatDate, payrollMonthKey } from './date.js';
+import { minutiVeri, parseDate, getWeekStart, formatDate, payrollMonthKey } from './date.js';
 import { isHoliday } from './holidays.js';
 import { isMensilizzato, monthlyContractHours } from './ccnl.js';
 import { isAssenza, tipoTurno, percentualeAssenza, giorniEventoMalattia, TIPO } from './assenze.js';
@@ -13,7 +13,8 @@ import { minutiNotturniPagati, pctNotturnoAggiuntiva, straordinarioNotturno } fr
 // (`durationMinutes`), così ore, totali e statistiche non devono distinguerli.
 export function calcShiftMinutes(shift) {
   if (shift?.durationMinutes != null) return Math.max(0, Number(shift.durationMinutes) || 0);
-  const total = minutesDiff(shift.startTime, shift.endTime);
+  // Le ore vere: la notte del cambio d'ora un 22–06 ne vale 9 o 7 (`minutiVeri`).
+  const total = minutiVeri(shift.date, shift.startTime, shift.endTime);
   return Math.max(0, total - (shift.breakMinutes || 0));
 }
 
