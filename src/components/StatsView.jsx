@@ -10,6 +10,7 @@ import { calcBonusMargin, BONUS_STATUS } from '../motore/bonus';
 import { costoSoglia } from '../motore/restituzione';
 import { TIPO, ETICHETTA } from '../motore/assenze';
 import { ENABLE_NET_CALC } from '../config/features';
+import useOggi from '../hooks/useOggi';
 import Icona from './Icona';
 
 const fmt0 = (n) => formatCurrency(Math.round(n));
@@ -90,15 +91,17 @@ export default function StatsView({ allShifts, settings, payByShift, onNavigate,
   // Chiuso di partenza, come il pannello gemello in Calendario.
   const [showCalcolo, setShowCalcolo] = useState(false);
 
+  // `oggi` da useOggi: un `new Date()` qui dentro si congelava al primo render.
+  const oggi = useOggi();
   const annualGross = useMemo(
-    () => computeAnnualGrossFromShifts(year, allShifts, settings, payByShift, new Date()),
-    [year, allShifts, settings, payByShift],
+    () => computeAnnualGrossFromShifts(year, allShifts, settings, payByShift, oggi),
+    [year, allShifts, settings, payByShift, oggi],
   );
   const projection = useMemo(
     () => projectAnnualIncome(annualGross.total, annualGross.extras, settings, year, {
-      enableNetCalc: ENABLE_NET_CALC, oggi: new Date(), coperto: annualGross.coperto,
+      enableNetCalc: ENABLE_NET_CALC, oggi, coperto: annualGross.coperto,
     }),
-    [annualGross, settings, year],
+    [annualGross, settings, year, oggi],
   );
   const months = useMemo(
     () => monthlyBreakdown(year, allShifts, settings, payByShift, ENABLE_NET_CALC),
