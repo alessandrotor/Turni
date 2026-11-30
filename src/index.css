@@ -1,25 +1,17 @@
 /* ── Carattere ─────────────────────────────────────────────────────
-   Rubik: stessa impostazione neutra del carattere di sistema, ma con le
-   aste smussate agli angoli — più morbido a parità di leggibilità, e le
-   cifre restano incolonnate nelle celle del calendario.
-   Sottoinsieme ai soli caratteri che l'app usa (italiano, cifre, simboli):
-   19,8 kB invece dei 34,5 della famiglia intera. È VARIABILE sull'asse del
-   peso, quindi copre da 300 a 700 con un file solo.
-   Autoprodotto e non da CDN: il service worker lo mette in cache e l'app
-   resta identica offline. Licenza SIL OFL 1.1, vedi assets/fonts/OFL.txt. */
-@font-face {
-  font-family: 'Rubik';
-  src: url('./assets/fonts/rubik.woff2') format('woff2-variations');
-  font-weight: 300 700; font-style: normal; font-display: swap;
-}
+   Il carattere di sistema, come la vetrina /benvenuto (novembre 2026). Rubik
+   (assets/fonts/rubik.woff2, licenza in OFL.txt) è rimasto nel progetto ma
+   non nel CSS: dichiararlo senza usarlo lo metteva comunque nel precache,
+   20 kB scaricati all'installazione per niente. Per riaccenderlo si rimette
+   qui il suo @font-face e il nome in testa a --font-sans. */
 
 /* ── Design system ─────────────────────────────────────────────── */
 :root {
-  --font-sans: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /* come la vetrina /benvenuto */
 
-  --c-primary:        #2563eb;
-  --c-primary-dark:   #1d4ed8;
-  --c-primary-light:  #dbeafe;
+  --c-primary:        #2c5fe8;
+  --c-primary-dark:   #1c3f9e;
+  --c-primary-light:  #d4e3ff;
   --c-success:        #059669;
   --c-success-light:  #d1fae5;
   --c-danger:         #dc2626;
@@ -34,17 +26,17 @@
   --c-success-text:   #047857;
   --c-warning-text:   #b45309;
   --c-muted-text:     #5b6b80;
-  --c-bg:             #f1f5f9;
+  --c-bg:             #eef4ff;
   --c-card:           #ffffff;
-  --c-text:           #0f172a;
-  --c-text-2:         #475569;
-  --c-border:         #e2e8f0;
+  --c-text:           #14213d;
+  --c-text-2:         #53607a;
+  --c-border:         #dbe5f5;
 
-  --radius-sm:  6px;
+  --radius-sm:  7px;
   --radius:     12px;
   --radius-lg:  16px;
-  --shadow:     0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
-  --shadow-lg:  0 10px 25px rgba(0,0,0,.12);
+  --shadow:     0 1px 2px rgba(20,33,61,.05), 0 6px 16px rgba(28,63,158,.06);
+  --shadow-lg:  0 20px 40px rgba(28,63,158,.18);
 
   --nav-h:      58px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -55,7 +47,7 @@
 html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 body {
   font-family: var(--font-sans);
-  background: var(--c-bg);
+  background: linear-gradient(180deg, #dce9ff 0, #eaf2ff 320px, #f4f8ff 100%) fixed var(--c-bg);
   color: var(--c-text);
   line-height: 1.5;
   min-height: 100dvh;
@@ -87,23 +79,24 @@ input, select, textarea { font: inherit; }
   position: fixed;
   top: 0; left: 0; right: 0;
   height: var(--nav-h);
-  background: var(--c-card);
-  border-bottom: 1px solid var(--c-border);
+  background: #dce9ff; /* la fascia azzurra della vetrina */
+  border-bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 1rem;
   z-index: 100;
-  box-shadow: var(--shadow);
+  box-shadow: none;
 }
 
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: .4rem;
+  gap: .5rem;
 }
-.navbar-icon { font-size: 1.4rem; }
-.navbar-title { font-size: 1.2rem; font-weight: 700; color: var(--c-primary); }
+.navbar-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.navbar-title { font-size: 1.25rem; font-weight: 800; color: var(--c-text); letter-spacing: -.3px; }
+.navbar-title b { color: var(--c-primary); font-weight: 800; }
 
 .navbar-links {
   display: flex;
@@ -128,7 +121,7 @@ input, select, textarea { font: inherit; }
 }
 .nav-link { min-width: 0; flex-shrink: 1; }
 .nav-link:hover { background: var(--c-bg); color: var(--c-text); }
-.nav-link.active { background: var(--c-primary-light); color: var(--c-primary); }
+.nav-link.active { background: #fff; color: var(--c-primary); }
 .nav-icon { font-size: 1rem; }
 
 /* ── Calendar view ──────────────────────────────────────────────── */
@@ -154,10 +147,10 @@ input, select, textarea { font: inherit; }
   display: flex;
   align-items: center;
   gap: .35rem;
-  background: var(--c-card);
-  border-radius: var(--radius);
-  padding: .6rem .75rem;
-  box-shadow: var(--shadow);
+  background: #e1ecff; /* lo stesso azzurro della pagina in alto: la fascia non si vede, il totale sta nella sua striscia */
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: .4rem .25rem .6rem;
+  box-shadow: none;
   /* Il totale del mese va a capo su una riga sua: mese e frecce restano dove
      sono sempre stati, e il numero non li stringe su schermi piccoli. */
   flex-wrap: wrap;
@@ -168,36 +161,36 @@ input, select, textarea { font: inherit; }
    sotto trenta schede: si poteva usare l'app per mezz'ora senza incontrarlo. */
 .cal-header-soldi {
   flex: 1 0 100%;
-  display: flex;
-  align-items: baseline;
-  gap: .5rem;
-  margin-top: .35rem;
-  padding-top: .35rem;
-  border-top: 1px solid var(--c-border);
+  display: flex; align-items: baseline; gap: .6rem;
+  background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(28,63,158,.06);
+  margin-top: .5rem;
+  padding: .75rem .9rem;
 }
 
 .cal-header-soldi-val {
-  font-size: 1.35rem;
+  font-size: 2.1rem;
   font-weight: 800;
-  color: var(--c-success);
-  letter-spacing: -.02em;
+  color: var(--c-text);
+  letter-spacing: -.04em;
   line-height: 1.1;
 }
 
 .cal-header-soldi-ore {
-  font-size: .8rem;
+  font-size: .9rem;
   color: var(--c-text-2);
 }
 
 /* «lordo stimato» a destra: è la parola che impedisce di scambiare questo
    numero per il netto che arriva sul conto. Piccola ma sempre presente. */
 .cal-header-soldi-eti {
-  margin-left: auto;
-  font-size: .72rem;
+  margin-left: auto; font-weight: 500;
+  font-size: .85rem;
   color: var(--c-text-2);
   text-align: right;
 }
 .cal-header-soldi-extra { display: block; }
+/* Scorrendo, la striscia del totale si stringe: resta in vista, ma non copre mezzo schermo. */
+.cal-header--compatto .cal-header-soldi { margin-top: .3rem; padding: .4rem .8rem; } .cal-header--compatto .cal-header-soldi-val { font-size: 1.35rem; }
 
 .cal-header-mese {
   flex: 1;
@@ -221,9 +214,10 @@ input, select, textarea { font: inherit; }
    riga del mese anche a 360 px. L'area di tocco resta grande (::after). */
 .cal-header .week-nav-btn {
   position: relative;
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
-  font-size: 1.2rem;
+  font-size: 1.2rem; background: #fff;
 }
 .cal-header .cal-mode-btn,
 .cal-header .cal-header-share-btn {
@@ -265,10 +259,14 @@ input, select, textarea { font: inherit; }
 }
 
 .cal-month-name {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.35rem;
+  /* Rete di sicurezza: un nome troppo lungo si accorcia, non finisce sotto la freccia. */
+  font-weight: 800; letter-spacing: -.4px;
   color: var(--c-text);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cal-header-right {
@@ -707,10 +705,10 @@ input, select, textarea { font: inherit; }
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--c-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  gap: 0; border: 1px solid var(--c-border);
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px rgba(28,63,158,.07);
   overflow: hidden;
 }
 
@@ -721,13 +719,13 @@ input, select, textarea { font: inherit; }
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .05em;
-  color: var(--c-text-2);
-  background: var(--c-bg);
+  color: var(--c-primary-dark);
+  background: #fff; border-bottom: 1px solid #edf2fb;
 }
 
 .cal-cell {
   min-height: 72px;
-  padding: .4rem .4rem .35rem;
+  padding: .4rem .4rem .35rem; border-right: 1px solid #f0f4fb; border-bottom: 1px solid #f0f4fb;
   background: var(--c-card);
   cursor: pointer;
   transition: background .12s;
@@ -738,11 +736,13 @@ input, select, textarea { font: inherit; }
 }
 .cal-cell:hover { background: #f8fafd; }
 .cal-cell--empty {
-  background: #fafafa;
+  background: #f7f9fd;
   cursor: default;
   min-height: 72px;
 }
-.cal-cell--today { background: #eef2ff; }
+.cal-cell--today { background: #eef4ff; }
+.cal-settimana { display: flex; justify-content: flex-end; align-items: baseline; gap: .4rem; padding: 0 8px 2px; line-height: 1.2; background: var(--c-card); border-bottom: 1px solid #e6eefb; font-size: .72rem; color: #8a96ad; }
+.cal-settimana b { color: var(--c-text-2); font-size: .75rem; } .cal-settimana-oltre { font-weight: 700; color: var(--c-warning-text); }
 .cal-cell--today:hover { background: #e0e7ff; }
 
 /* Giorno raggiunto dal calendarietto di Statistiche. L'anello è `inset`: la
@@ -757,7 +757,7 @@ input, select, textarea { font: inherit; }
   0%   { background: var(--c-primary-light); }
   100% { background: var(--c-card); }
 }
-.cal-cell--weekend { background: #fafafa; }
+.cal-cell--weekend { background: #fbfcff; }
 .cal-cell--weekend:hover { background: #f3f4f6; }
 /* Giorno con nota: un angolo piegato in alto a destra (la striscia a sinistra pesava sulla griglia). Solo l'immagine: il fondo resta quello della cella (oggi, weekend). `--c-nota` per un colore scelto. */
 .cal-cell--nota, .cal-cell--nota:hover { background-image: linear-gradient(225deg, var(--c-nota, var(--c-warning)) 12px, transparent 12px); }
@@ -772,10 +772,9 @@ input, select, textarea { font: inherit; }
 
 .cal-day-num {
   font-size: .8rem;
-  font-weight: 600;
-  color: var(--c-text-2);
+  font-weight: 700;
+  color: var(--c-text);
   line-height: 1;
-  display: inline-block;
   width: 22px;
   height: 22px;
   display: flex;
@@ -800,12 +799,12 @@ input, select, textarea { font: inherit; }
   width: 100%;
   text-align: left;
   font-size: .72rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--c-primary-dark);
   background: var(--c-primary-light);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 1px 3px;
-  line-height: 1.3;
+  line-height: 1.15;
   /* A capo DOPO il trattino, e solo se serve. Su un telefono una colonna è
      larga 34–40 px e «19⁴⁵–00³⁰» ne chiede 58: con `nowrap` e i puntini
      spariva proprio la fine del turno, cioè ciò che questa pill esiste per
@@ -816,7 +815,7 @@ input, select, textarea { font: inherit; }
   cursor: pointer;
   transition: background .1s;
 }
-.cal-shift-pill:hover { background: #bfdbfe; }
+.cal-shift-pill:hover { background: #cddfff; }
 /* I minuti in apice, come sui cartelli degli orari: «23³⁰». `line-height: 0`
    perché un <sup> normale alza la riga, e ogni pill con dei minuti sarebbe
    più alta delle altre. */
@@ -846,10 +845,10 @@ input, select, textarea { font: inherit; }
 
 /* Calendar summary */
 .cal-summary {
-  background: var(--c-card);
-  border-radius: var(--radius);
+  background: var(--c-card); border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
   padding: 1rem 1.1rem;
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 24px rgba(28,63,158,.07);
   display: flex;
   flex-direction: column;
   gap: .85rem;
@@ -894,12 +893,12 @@ input, select, textarea { font: inherit; }
   align-items: center;
   gap: .4rem;
   padding: .45rem 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-size: .85rem;
-  font-weight: 600;
-  background: var(--c-bg);
-  color: var(--c-text-2);
-  border: 1.5px solid var(--c-border);
+  font-weight: 700;
+  background: #fff;
+  color: var(--c-primary-dark);
+  border: 1px solid var(--c-border);
   cursor: pointer;
   transition: background .15s, border-color .15s, color .15s;
 }
@@ -1023,10 +1022,10 @@ input, select, textarea { font: inherit; }
 }
 
 .summary-label {
-  font-size: .72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-size: .85rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--c-text-2);
 }
 
@@ -1059,7 +1058,7 @@ input, select, textarea { font: inherit; }
   max-width: 480px;
   max-height: 92dvh;
   background: var(--c-card);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: 16px 16px 0 0;
   overflow-y: auto;
   animation: slideUp .2s ease;
   padding-bottom: calc(1.5rem + var(--safe-bottom));
@@ -1129,7 +1128,7 @@ input, select, textarea { font: inherit; }
 
 .modal-title {
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 800; letter-spacing: -.3px;
 }
 
 .modal-close {
@@ -1338,11 +1337,11 @@ input, select, textarea { font: inherit; }
 }
 
 .form-label {
-  font-size: .8rem;
-  font-weight: 600;
+  font-size: .85rem;
+  font-weight: 700;
   color: var(--c-text-2);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .form-input {
@@ -1636,7 +1635,7 @@ input, select, textarea { font: inherit; }
 .btn-primary {
   flex: 1;
   background: var(--c-primary);
-  color: #fff;
+  color: #fff; border-radius: var(--radius);
 }
 .btn-primary:hover { background: var(--c-primary-dark); }
 
@@ -1931,10 +1930,10 @@ input, select, textarea { font: inherit; }
 }
 
 .bonus-strip-body {
-  background: var(--c-primary-light);
-  border: 1px solid var(--c-primary);
-  border-radius: var(--radius);
-  padding: .85rem 1rem;
+  background: #e9f2ff;
+  border: 0 solid var(--c-primary);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: .15rem;
@@ -1952,11 +1951,11 @@ input, select, textarea { font: inherit; }
 }
 
 .bonus-strip-label {
-  font-size: .76rem;
-  font-weight: 600;
+  font-size: .85rem;
+  font-weight: 700;
   color: var(--c-text-2);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .bonus-strip-value {
@@ -2114,9 +2113,9 @@ input, select, textarea { font: inherit; }
 }
 
 .net-strip-body {
-  background: var(--c-success-light);
-  border: 1px solid var(--c-success);
-  border-radius: var(--radius);
+  background: #e9f2ff;
+  border: 0 solid var(--c-success);
+  border-radius: var(--radius-lg);
   padding: .85rem 1rem;
   display: flex;
   flex-direction: column;
@@ -2170,10 +2169,10 @@ input, select, textarea { font: inherit; }
 }
 
 .net-group-label {
-  font-size: .7rem;
+  font-size: .82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .05em;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--c-muted-text);
   margin-top: .55rem;
   padding-top: .5rem;
@@ -3492,14 +3491,14 @@ input, select, textarea { font: inherit; }
    il breakpoint che l'app usa già per i modali, così le soglie restano due e
    non quattro.
 
-   Si cede in due tempi, togliendo prima ciò che serve meno: il nome dell'app,
-   che sta scritto anche nella scheda del browser e sull'icona. Le etichette dei
-   comandi vanno via per ultime, e solo VISIVAMENTE: restano nel documento, così
-   chi usa uno screen reader continua a sentire «Impostazioni» e non «pulsante». */
+   Da novembre 2026, come nella vetrina, sotto i 520px restano il marchio e le
+   icone: vanno via le etichette dei comandi, e solo VISIVAMENTE: restano nel
+   documento, così chi usa uno screen reader continua a sentire «Impostazioni»
+   e non «pulsante». Marchio (~165px) e due icone stanno anche in 360px. */
 @media (max-width: 520px) {
   .navbar { padding: 0 .6rem; }
-  .navbar-title { display: none; }
-  .nav-link { padding: .4rem .5rem; font-size: .8rem; gap: .25rem; }
+  .nav-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .nav-link { padding: .55rem; gap: 0; } .nav-icon { font-size: 1.25rem; }
   /* Sulla griglia del mese ogni pixel di margine è un pixel tolto all'orario:
      «18–23³⁰» deve starci intero, senza puntini. */
   .cal-cell { padding: .35rem .1rem .3rem; }
@@ -3522,6 +3521,8 @@ input, select, textarea { font: inherit; }
   }
   .nav-icon { font-size: 1.15rem; }
 }
+/* Su 320 px «Settembre 2026» a 1,1rem passava sotto la freccia di destra: scende con lo schermo. */
+@media (max-width: 400px) { .cal-month-name { font-size: clamp(.9rem, 4.6vw, 1.1rem); } .cal-header-soldi-eti { white-space: nowrap; } }
 
 /* ── «Cosa manca», in cima a Impostazioni ────────────────────────────
    Non è un avviso: è un indice di quello che resta, nella pagina dove si va
@@ -3660,6 +3661,6 @@ input, select, textarea { font: inherit; }
 
 /* La soglia in lordo accanto ai 15.000 di legge: dice la stessa cosa, più
    piccola, perché la cifra che si conosce è l'altra. */
-.soglia-lorda { font-size: .85em; color: var(--c-text-2); white-space: nowrap; }
+.soglia-lorda { font-size: .85em; color: var(--c-text-2); }
 /* Zoom libero (index.html): su iPhone un campo sotto i 16px ingrandisce la pagina al tocco. */
 @media (pointer: coarse) { .form-input, input, select, textarea { font-size: max(16px, 1em); } }

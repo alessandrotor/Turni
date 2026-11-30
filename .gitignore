@@ -32,3 +32,6 @@ src/data/ccnl.csv
 # tre anni di importi sono una storia retributiva. Si rigenerano con:
 #   node scripts/leggi-cedolini.mjs "<cartella>"
 dati-buste/
+
+# Log del server di sviluppo (vite): restano in locale
+*.log

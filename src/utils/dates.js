@@ -1,5 +1,5 @@
 export {
-  getWeekStart, formatDate, parseDate, dayNumber, isIsoDate, parseTime, minutesDiff, payrollMonthKey, payrollMonthRange, getDaysInMonth,
+  getWeekStart, formatDate, parseDate, dayNumber, isIsoDate, parseTime, minutesDiff, minutiVeri, payrollMonthKey, payrollMonthRange, getDaysInMonth,
 } from '../motore/date.js';
 import { parseTime, payrollMonthRange } from '../motore/date.js';
 

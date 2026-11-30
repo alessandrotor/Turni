@@ -67,10 +67,17 @@ foglio.
 | Chi | Perché | Cosa vede | Base giuridica |
 |---|---|---|---|
 | **Cloudflare** (Pages) | ospita il sito e lo protegge dagli abusi | l'indirizzo IP e i dati tecnici della richiesta, come per qualunque sito | legittimo interesse a far funzionare il sito in sicurezza (art. 6.1.f GDPR) |
-| **Cloudflare Web Analytics** | conteggio delle visite | pagina visitata e dati aggregati, **senza cookie e senza profilazione** | legittimo interesse a sapere se il sito viene usato (art. 6.1.f GDPR) |
+| **Matomo**, sul nostro hosting IONOS in UE | conteggio delle visite | pagina visitata, provenienza e tipo di dispositivo, con l'indirizzo IP accorciato: **senza cookie e senza profilazione**, i dati non lasciano l'Unione Europea | legittimo interesse a sapere se il sito viene usato (art. 6.1.f GDPR) |
 
 Cloudflare tratta questi dati per conto del titolare, secondo le sue condizioni:
 https://www.cloudflare.com/privacypolicy/
+
+**Fuori dall'Unione Europea.** Cloudflare è una società statunitense, quindi questi
+dati tecnici possono essere trattati anche negli Stati Uniti. Il trasferimento si basa
+sulla decisione di adeguatezza della Commissione europea per le società aderenti al
+*EU-U.S. Data Privacy Framework*, a cui Cloudflare aderisce, e sulle clausole
+contrattuali tipo previste dalle sue condizioni (art. 45 e 46 GDPR). I tuoi turni e la
+tua busta non fanno questo viaggio: non escono dal telefono.
 
 ## Cookie e memoria del browser
 
@@ -103,10 +110,10 @@ lì sono tutti e soli quelli possibili:
 | Indirizzo | A cosa serve |
 |---|---|
 | `'self'` | il sito stesso: gli aggiornamenti dell'app |
-| `cloudflareinsights.com` | il conteggio delle visite, senza cookie: nessun turno, nessuna cifra |
+| `statistiche.segnaturni.it` | il conteggio delle visite, sul nostro server: nessun turno, nessuna cifra |
 
-Cosa prova e cosa no: dice dove i dati **possono** andare. Che al contatore
-visite non arrivino i tuoi turni lo dice il codice dell'app.
+Cosa prova e cosa no: dice dove i dati **possono** andare. Che al sito e al
+contatore visite non arrivino i tuoi turni lo dice il codice dell'app: non li manda da nessuna parte.
 
 ### La prova completa, su Android
 

@@ -173,10 +173,15 @@ calcShiftMinutes(shift)  // pay.js
 ```
 
 1. Se `durationMinutes != null` → quello (assenze).
-2. Altrimenti `minutesDiff(startTime, endTime) − breakMinutes`, mai negativo.
+2. Altrimenti `minutiVeri(date, startTime, endTime) − breakMinutes`, mai negativo.
 
 `minutesDiff()` (date.js) somma 24 h se il risultato è negativo: **è così che
 un turno 22:00–06:00 vale 8 ore e non −16.**
+
+`minutiVeri()` ci aggiunge il cambio dell'ora: la notte dell'ultima domenica di
+ottobre un 22:00–06:00 vale 9 ore, quella dell'ultima domenica di marzo 7. Si
+pagano le ore lavorate davvero; i giorni si calcolano con la regola europea, non
+dal fuso del dispositivo. → `riscontri/check-ora-legale.mjs`
 
 `parseTime()` ritorna `null` — non `NaN` — su un orario vuoto o malformato, e
 il `null` si propaga come 0. Un import da foto andato storto produce zero ore,

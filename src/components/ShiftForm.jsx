@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { formatDate, formatDayShort, parseDate, minutesDiff, formatMinutes, spostaOrario } from '../utils/dates';
+import { formatDate, formatDayShort, parseDate, minutesDiff, minutiVeri, formatMinutes, spostaOrario } from '../utils/dates';
 import { proponiPeriodo, totalePeriodo } from '../motore/periodo-assenza';
 import useModalDismiss from '../hooks/useModalDismiss';
 import { TIPO, ETICHETTA, tipoTurno, isAssenza, minutiGiornoAssenza } from '../motore/assenze';
@@ -154,7 +154,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
 
   // minutesDiff ritorna 0 su orari non validi (campo svuotato), quindi qui non
   // serve più intercettare nulla: la preview non può mostrare NaN.
-  const workedMins = Math.max(0, minutesDiff(form.startTime, form.endTime) - (Number(form.breakMinutes) || 0));
+  const workedMins = Math.max(0, minutiVeri(form.date, form.startTime, form.endTime) - (Number(form.breakMinutes) || 0));
 
   const handleBreakPreset = (val) => {
     setCustomBreak(false);

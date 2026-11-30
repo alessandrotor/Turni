@@ -73,7 +73,7 @@ export default defineConfig({
         // installata il link «Come vengono trattati i tuoi dati» aprirebbe il
         // calendario, e l'informativa risulterebbe pubblicata pur non essendo
         // raggiungibile. È il caso in cui un 200 mente.
-        navigateFallbackDenylist: [/^\/privacy/, /^\/termini/, /^\/benvenuto/],
+        navigateFallbackDenylist: [/^\/privacy/, /^\/termini/, /^\/benvenuto/, /^\/ci-perdo/, /^\/guide/],
         // Il lettore delle immagini (~4,5 MB) NON va nel precache: lo scarica
         // solo chi lo usa, la prima volta. E il gestore della condivisione
         // deve rispondere prima delle regole di Workbox.
@@ -129,6 +129,24 @@ export default defineConfig({
       },
     }),
   ],
+  // Due pagine HTML: l'app e la pagina d'ingresso «Ci perdo?» (ci-perdo/index.html),
+  // che usa il motore e quindi passa dalla build invece di stare in public/.
+  build: {
+    rollupOptions: {
+      input: { index: 'index.html', ciPerdo: 'ci-perdo/index.html' },
+      // Due pezzi fuori dal file dell'app, perché cambiano di rado: l'archivio dei
+      // contratti (ccnl.json, ~750 KB, metà del pacchetto) e React. Si caricano
+      // all'avvio come prima, ma a ogni versione nuova il telefono riscarica solo
+      // il codice cambiato: prima ogni aggiornamento ritirava giù tutto, contratti
+      // compresi. → check-pacchetto.mjs
+      output: {
+        manualChunks(id) {
+          if (id.includes('/src/data/ccnl.json')) return 'contratti';
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+        },
+      },
+    },
+  },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

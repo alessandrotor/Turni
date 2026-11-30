@@ -414,7 +414,7 @@ trova nessuna opzione.
 | E6 | Chi ha l'APK non è raggiungibile | asset impacchettati, SW disattivo sul nativo (`main.jsx:22-27`) | Se dopo il rilascio si scopre un errore nel netto, chi ha l'APK continua a vederlo. Manca un controllo di «versione minima» o un avviso in app |
 | E7 | Nessuna verifica che il worker in rete sia quello del repo | `check-proxy-difese.mjs:14` prova il codice, non il deploy | È l'incidente del 18 agosto (`RILASCIO.md:9-11`), e può ripetersi identico |
 | E8 | `check-dati-in-uscita` verde senza aver controllato | `scripts/check-dati-in-uscita.mjs:110-112` *(verificato)* | Senza `dist/` stampa una riga e **non** fallisce: nel giro «tutti gli script verdi» il controllo più importante per la privacy può risultare superato senza essere stato fatto |
-| E9 | Il beacon Cloudflare finisce nell'APK | `index.html:36`, non condizionato | Contatta `static.cloudflareinsights.com` a ogni avvio, non è nel Data Safety e l'informativa lo colloca fra i servizi *del sito*. **Corollario**: `public/_headers` non si applica dentro l'APK — il punto 3 di RILASCIO protegge metà utenti |
+| E9 | ~~Il beacon Cloudflare finisce nell'APK~~ **Chiuso il 29/11/2026: il beacon è tolto da tutte le pagine e dalla CSP, → `check-dati-in-uscita.mjs`.** | `index.html:36`, non condizionato | Contatta `static.cloudflareinsights.com` a ogni avvio, non è nel Data Safety e l'informativa lo colloca fra i servizi *del sito*. **Corollario**: `public/_headers` non si applica dentro l'APK — il punto 3 di RILASCIO protegge metà utenti |
 
 ---
 
@@ -428,7 +428,7 @@ trova nessuna opzione.
 | F4 | ~~Due schede si sovrascrivono~~ **chiusa, L4** | nessun listener `storage` in `useLocalStorage` | Ogni scheda riscrive l'intero oggetto turni dalla propria copia in memoria: lavorare in due schede cancella il lavoro dell'altra. Alto su desktop, nullo nell'APK |
 | F5 | Il limitatore «per installazione» non limita | `gemini.js:13` genera un id nuovo a ogni caricamento | Basta un F5. `worker/README.md:106-107` descrive una difesa che non esiste più |
 | F6 | Turnstile è un punto singolo di guasto | `turnstile.js:13` → `index.js:208` | Un suo disservizio spegne l'import anche con Gemini e worker sani; la via di fuga (togliere `TURNSTILE_SECRET`) non è scritta da nessuna parte |
-| F7 | `xlsx@0.18.5` abbandonato su npm | `package.json:24` | Attenuante verificata: usata solo in scrittura (`export.js:69,93-97`), mai per leggere file dell'utente. Ma non c'è una versione npm a cui aggiornare |
+| F7 | ~~`xlsx@0.18.5` abbandonato su npm~~ **chiusa 27/11/2026**: sostituito da `write-excel-file`, `check-foglio-excel.mjs` | `package.json:24` | Attenuante verificata: usata solo in scrittura (`export.js:69,93-97`), mai per leggere file dell'utente. Ma non c'è una versione npm a cui aggiornare |
 | F8 | La suite non è riproducibile da terzi | `dati-buste/` gitignorata | `RILASCIO.md:6-7` pretende «verificabile da qualcun altro»: per i riscontri sulle buste non lo è |
 | F9 | Build non firmata se manca il keystore | `build.gradle:23-27, 68-70` | Oggi `android:release` produrrebbe un AAB che Play rifiuta, e lo scopriresti in Console |
 | F10 | Anteprima import non modificabile | `ImportModal.jsx` | O si accetta tutto o si annulla tutto: un orario sbagliato costringe a rifare l'import |
@@ -547,6 +547,26 @@ Trovate in una revisione completa del codice; il testo resta perché spiega il d
 | L7 | **Zoom bloccato** (`maximum-scale=1.0`): libero, coi campi a 16px sui touch perché iPhone non ingrandisca al tocco | — |
 
 Piccoli, chiusi insieme: cifra delle buste coi punti delle migliaia nel conguaglio, backup partito dal salvato invece che da quello a schermo, conti fermi a ieri dopo mezzanotte, «Salva» muto con una maggiorazione oltre il 200%, chiavi dell'IA sospesa ancora passate alla build della CI.
+
+# M. Hardening del 29/11/2026 — chiuse
+
+Dalla ricognizione su sicurezza e solidità. Il testo resta perché spiega il danno.
+
+| # | Problema | Riscontro |
+|---|---|---|
+| M1 | **matomo.js caricato da `statistiche.segnaturni.it`**: un Matomo compromesso sul server avrebbe fatto girare codice nelle pagine che leggono i turni. Ora lo serve il sito, e Matomo resta solo in `connect-src` | `check-dati-in-uscita.mjs` |
+| M2 | **Matomo caricato sul server senza verificarne la firma** | `scripts/scarica-matomo.sh` |
+| M3 | **vite 5 con sei vulnerabilità** (server di sviluppo e strumenti di build, non l'app): vite 7, `npm audit` a zero | — |
+| M4 | **Azioni GitHub agganciate a `@v4`**, un'etichetta spostabile, coi segreti di IONOS e Cloudflare a portata: fissate al commit, aggiornate da Dependabot | — |
+| M5 | **Nessun tetto sui file scelti**: un video al posto del PDF bloccava la pagina; un flusso compresso senza fine riempiva la memoria | `check-limiti-file.mjs` |
+| M6 | **Un file solo da 1 MB**, metà contratti: ogni aggiornamento riscaricava tutto. Contratti e React in pezzi a parte | `check-pacchetto.mjs` |
+| M7 | **Il giorno del backup era quello di Greenwich** (fra mezzanotte e l'una, la data di ieri), e un `esportatoIl` non testuale faceva saltare la schermata del ripristino | `check-backup.mjs` |
+
+| M8 | **«Dom 24-6» da un messaggio** finiva su domenica 00:00, la notte prima, con la domenicale su ore di lunedì | `check-testo-turni.mjs` |
+
+Aperte, da decidere con una busta (il motore non si tocca senza): un turno si attribuisce TUTTO al giorno in cui comincia, quindi (1) sabato 22-06 non prende la domenicale sulle ore di domenica e domenica 22-06 la prende su quelle di lunedì; (2) il 31 del mese 22-06 va tutto nel mese che finisce. La (3), la notte del cambio d'ora contata 8 ore invece di 9 o 7, è chiusa: si contano le ore vere (`minutiVeri()`, `check-ora-legale.mjs`).
+
+Aperto: il proxy IA (`worker/`) è sospeso nell'app ma, se ancora pubblicato su Cloudflare con la chiave Gemini, è una porta aperta che non serve. Si spegne da chi ha l'accesso a Cloudflare.
 
 ---
 

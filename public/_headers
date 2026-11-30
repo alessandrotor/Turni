@@ -17,8 +17,10 @@
 # Il giro del 19 agosto sul sito di prova, con l'evento `securitypolicyviolation`
 # in ascolto: caricamento pagina, calendario in entrambe le viste, statistiche,
 # impostazioni, export Excel, export PDF e un token Turnstile ottenuto per
-# intero. **Zero violazioni**, e le sole risorse esterne caricate sono
-# `static.cloudflareinsights.com` e `challenges.cloudflare.com`.
+# intero. **Zero violazioni**, e le sole risorse esterne caricate erano
+# `static.cloudflareinsights.com` e `challenges.cloudflare.com`. Oggi nessuna:
+# il contatore visite di Cloudflare è uscito il 29/11/2026 (dati negli USA), e
+# le visite le conta Matomo sul nostro hosting IONOS (UE), statistiche.segnaturni.it.
 #
 # Chi tocca questa policy rifaccia quel giro prima di pubblicare, tornando in
 # sola segnalazione se il cambiamento non è banale.
@@ -27,7 +29,7 @@
 # È la garanzia che l'informativa offre da verificare con uno strumento terzo
 # (securityheaders.com, Mozilla Observatory): il browser blocca ogni invio
 # verso un indirizzo fuori lista, qualunque cosa faccia il codice. Oggi sono il
-# sito stesso e il contatore visite. → check-dati-in-uscita.mjs la tiene così.
+# sito stesso e Matomo (statistiche.segnaturni.it, le visite, server in UE). → check-dati-in-uscita.mjs la tiene così.
 # La lettura delle foto con l'IA è SOSPESA (`hasImportAI` in CalendarView.jsx)
 # e da novembre 2026 è fuori anche da qui: i due proxy IA
 # (turni-ai-proxy[-test].magnaopa.workers.dev) e Turnstile
@@ -35,6 +37,10 @@
 # riaccenderla vanno rimessi, insieme all'informativa e al riscontro.
 #
 # ── Note sulle singole direttive ──────────────────────────────────────────
+# script-src: solo il sito. Anche matomo.js è servito da qui (lo copia
+#   pubblica-produzione.yml, firma verificata): da statistiche.segnaturni.it
+#   arrivano solo i dati, mai codice, così un Matomo compromesso sul server
+#   non legge i turni.
 # script-src: NON serve 'unsafe-inline' — se qualcosa non va, la tentazione
 #   sarà aggiungerlo «per sicurezza»: non farlo, indebolisce proprio il punto
 #   che protegge di più.
@@ -50,7 +56,7 @@
 #   qui sotto dice la stessa cosa ai browser che non leggono la CSP.
 #
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://statistiche.segnaturni.it; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
@@ -77,8 +83,8 @@
 #
 # NON mettiamo `Cross-Origin-Embedder-Policy: require-corp`, che pure
 # securityheaders suggerisce: pretenderebbe che OGNI risorsa esterna dichiari
-# di poter essere incorporata, e l'iframe di Turnstile e il beacon di
-# Cloudflare quasi certamente non lo fanno. Guadagno teorico, rischio concreto
+# di poter essere incorporata, e l'iframe di Turnstile (oggi spento) quasi
+# certamente non lo fa. Guadagno teorico, rischio concreto
 # di spegnere l'import.
 #
 # ── Nota sulle Pages Functions ────────────────────────────────────────────

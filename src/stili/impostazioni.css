@@ -1,0 +1,26 @@
+/* Impostazioni snellite (novembre 2026): i tre gruppi e il valore accanto al
+   titolo delle sezioni. In un file a sé perché index.css è congelato alla sua
+   misura (check-dimensioni). */
+
+/* Il valore della sezione accanto al titolo (ValoreSezione.jsx): da chiusa si legge
+   «Paga oraria · 9,42 €/h» senza aprirla. Spinge la freccia in fondo con sé. */
+.settings-section-valore {
+  margin-left: auto;
+  font-size: .84rem;
+  font-weight: 400;
+  color: var(--c-muted-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.settings-section-title:has(.settings-section-valore)::after { margin-left: .4rem; }
+/* I tre gruppi di Impostazioni: il contratto, le tasse, i tuoi dati. */
+.settings-gruppo {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--c-muted-text);
+  margin: 1.1rem .25rem -.2rem;
+}

@@ -126,7 +126,9 @@ check(morti.length === 0, 'nessun export che non gira mai',
   morti.length ? morti.join(' · ') : `${Object.values(esporta).flatMap(s => [...s]).length} export, tutti raggiunti`);
 
 // ── 2. Classi CSS che non raggiunge nessuno ────────────────────────────────
-const cssGrezzo = readFileSync('src/index.css', 'utf8');
+// index.css e i fogli in src/stili/ (index.css è congelato alla sua misura, il nuovo va lì).
+const cssGrezzo = ['src/index.css', ...readdirSync('src/stili').filter(f => f.endsWith('.css')).map(f => `src/stili/${f}`)]
+  .map(f => readFileSync(f, 'utf8')).join('\n');
 const css = senzaCommenti(cssGrezzo.replace(/\/\*[\s\S]*?\*\//g, ''));
 const classi = new Set();
 for (const blocco of css.split('}')) {

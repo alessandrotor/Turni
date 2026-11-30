@@ -4,10 +4,11 @@ import useOccupato from '../hooks/useOccupato';
 import { leggiTestoTurni } from '../utils/testo-turni';
 import { trovaPersona } from '../utils/tabellone';
 import { turniDaImportare } from '../utils/import-turni';
-import { minutesDiff, formatMinutes } from '../utils/dates';
+import { minutiVeri, formatMinutes } from '../utils/dates';
 import { ShiftPreviewRow } from './ImportModal';
 import Righello from './Righello';
 import Icona from './Icona';
+import { fileTroppoGrande } from '../utils/limiti-file';
 
 // «Incolla i turni da un messaggio»: il testo si legge sul telefono, non va a nessun servizio
 // (utils/testo-turni.js), per questo non ha l'avviso della foto. Il modulo è uno solo: si incolla e
@@ -64,6 +65,8 @@ export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome })
     if (!file) return;
     setAperto(true);
     setOrigine(null);
+    const grande = fileTroppoGrande(file, 'immagine');
+    if (grande) { setImmagine({ errore: grande }); return; }
     try {
       const { apriTabellone } = await import('../services/lettore-immagine');
       const tab = /** @type {any} */ (await apriTabellone(file, { oggi: new Date(), nome, avanza }));
@@ -117,7 +120,7 @@ export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome })
     ? turniDaImportare(letto.turni, esistenti)
     : { daSalvare: [], suAssenza: [], doppioni: 0 };
   const totale = letto
-    ? letto.turni.reduce((s, t) => s + Math.max(0, minutesDiff(t.startTime, t.endTime) - (t.breakMinutes || 0)), 0)
+    ? letto.turni.reduce((s, t) => s + Math.max(0, minutiVeri(t.date, t.startTime, t.endTime) - (t.breakMinutes || 0)), 0)
     : 0;
   const saltatiGiorni = [
     suAssenza.length > 0 && `${suAssenza.length} su giorni di ferie o malattia`,

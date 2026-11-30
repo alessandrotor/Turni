@@ -23,8 +23,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
-const FILE = join(QUI, '..', 'src', 'components', 'Settings.jsx');
-const sorgente = readFileSync(FILE, 'utf8');
+// Impostazioni è spezzata in più file: le sezioni stanno accanto, ma i campi sono dello
+// stesso <form>, quindi i passi si cercano in tutti.
+const leggi = (nome) => readFileSync(join(QUI, '..', 'src', 'components', nome), 'utf8');
+const sorgente = leggi('Settings.jsx');
+const SEZIONI = ['SezioniLavoro.jsx', 'SezioniFisco.jsx', 'SezioneBackup.jsx', 'SezioniVoci.jsx', 'SezionePrevidenza.jsx'];
+const tutteLeSezioni = [sorgente, ...SEZIONI.map(leggi)].join('\n');
 
 let falliti = 0;
 let totale = 0;
@@ -39,7 +43,7 @@ function verifica(titolo, avuto, atteso, perche = '') {
 // ── 1. La validazione è nostra, non del browser ────────────────────────────
 console.log('\nChi mostra il problema\n');
 
-const sezioni = (sorgente.match(/<details/g) || []).length;
+const sezioni = (tutteLeSezioni.match(/<details/g) || []).length;
 verifica('le sezioni sono ancora tante', sezioni > 5, true,
   `${sezioni} <details>: è il motivo per cui il fumetto nativo non può funzionare`);
 
@@ -58,7 +62,7 @@ console.log('\nI passi dei campi numerici\n');
 // Senza le righe di commento: qui sopra e dentro `Settings.jsx` gli `step`
 // sbagliati sono CITATI per spiegare cosa facevano, e un controllo che li
 // trovasse lì diventerebbe rosso per una frase invece che per un campo.
-const marcatura = sorgente
+const marcatura = tutteLeSezioni
   .split('\n')
   .filter((riga) => !/^\s*(\/\/|\*|\/\*)/.test(riga))
   .join('\n');
@@ -89,9 +93,9 @@ verifica('nemmeno nel modulo del turno', strettiTurno, [],
 // di una giornata di ferie.
 console.log('\nLo zero invisibile nelle ore settimanali\n');
 
-const campo = sorgente.slice(
-  sorgente.indexOf('id="expected-hours"'),
-  sorgente.indexOf('id="expected-hours"') + 900,
+const campo = tutteLeSezioni.slice(
+  tutteLeSezioni.indexOf('id="expected-hours"'),
+  tutteLeSezioni.indexOf('id="expected-hours"') + 900,
 );
 
 verifica('il campo esiste', campo.length > 0, true);
