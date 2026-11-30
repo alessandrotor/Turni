@@ -31,14 +31,13 @@ verifica('«Torna a Segnaturni» va alla vetrina', leggi('privacy/index.html').i
 verifica('la sitemap non elenca `/`', !leggi('sitemap.xml').includes('<loc>https://segnaturni.it/</loc>') && leggi('sitemap.xml').includes('/guide/x/'));
 verifica('«Fai la stima» porta alla pagina di «Ci perdo?»', senzaApp('<head></head><a href="/?ciperdo">x</a>').includes('href="/ci-perdo/"'));
 verifica('la sezione per installare l\'app è nascosta', leggi('guide/x/index.html').includes('#installa,[data-solo-app]{display:none'));
-verifica('in «Ci perdo?» il blocco sull\'app è marcato da nascondere', readFileSync('ci-perdo/index.html', 'utf8').includes('<section data-solo-app>'));
-verifica('nelle guide nessun link all\'app, nemmeno nascosto', ['superare-15000', 'dicembre-stipendio-basso', 'due-datori', 'conguaglio-dicembre', 'maggiorazioni-turismo'].every((g) => !readFileSync(`public/guide/${g}/index.html`, 'utf8').includes('href="/"')));
+verifica('nelle guide e in «Ci perdo?» nessun link all\'app, nemmeno nascosto', ['public/guide/superare-15000', 'public/guide/dicembre-stipendio-basso', 'public/guide/due-datori', 'public/guide/conguaglio-dicembre', 'public/guide/maggiorazioni-turismo', 'public/guide', 'ci-perdo'].every((g) => !readFileSync(`${g}/index.html`, 'utf8').includes('href="/"')) && !readFileSync('src/ci-perdo/pagina.js', 'utf8').includes("href = '/'"));
 verifica('una pagina senza link all\'app resta com\'è', senzaApp('<p>niente</p>') === null);
 
-// Le pagine vere del repository: tutte hanno ancora i link all'app che lo script toglie.
-for (const rel of ['public/benvenuto/index.html', 'ci-perdo/index.html']) {
-  verifica(`${rel} ha un link all'app da togliere`, readFileSync(rel, 'utf8').includes('href="/"'));
-}
+// Le pagine vere del repository: da novembre 2026 nessuna porta all'app,
+// nemmeno la vetrina; lo script resta come rete se un link torna.
+verifica('la vetrina non porta all\'app', !readFileSync('public/benvenuto/index.html', 'utf8').includes('href="/"'));
+verifica('la sezione per installarla è sospesa', readFileSync('public/benvenuto/index.html', 'utf8').includes('id="installa" hidden'));
 
 rmSync(d, { recursive: true, force: true });
 console.log(falliti ? `\n${falliti} casi non tornano.` : '\n✓ tutti i casi tornano.');

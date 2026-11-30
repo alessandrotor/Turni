@@ -46,9 +46,11 @@ function riga(etichetta, importo, classe, larghezza) {
 
 function chiamata() {
   const c = el('div', 'cta');
-  const a = el('a', 'btn', 'Segna i turni: lo sai prima di dicembre');
-  a.href = '/';
-  c.append(a, el('small', null, 'Gratis, senza account. Il conto resta sul telefono.'));
+  // Niente link all'app finché su segnaturni.it ci sono solo le pagine
+  // (30/11/2026): il passo dopo è la guida, non l'app.
+  const a = el('a', 'btn', 'Conviene rifiutare turni?');
+  a.href = '/guide/superare-15000/';
+  c.append(a, el('small', null, 'Quando superare la soglia costa davvero, e quanto.'));
   return c;
 }
 
@@ -56,7 +58,6 @@ function disegna() {
   const lordo = leggiEuro(campo.value);
   risposta.replaceChildren();
   if (!(lordo > 0)) {
-    risposta.append(el('div', 'attesa', 'Scrivi il lordo: qui vedi quanto ti riprendono e quanto ti torna.'));
     return;
   }
   const r = ciPerdo(lordo, { ccnl: scelta.value });
