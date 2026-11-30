@@ -32,6 +32,10 @@ verifica('la sitemap non elenca `/`', !leggi('sitemap.xml').includes('<loc>https
 verifica('«Fai la stima» porta alla pagina di «Ci perdo?»', senzaApp('<head></head><a href="/?ciperdo">x</a>').includes('href="/ci-perdo/"'));
 verifica('la sezione per installare l\'app è nascosta', leggi('guide/x/index.html').includes('#installa,[data-solo-app]{display:none'));
 verifica('nelle guide e in «Ci perdo?» nessun link all\'app, nemmeno nascosto', ['public/guide/superare-15000', 'public/guide/dicembre-stipendio-basso', 'public/guide/due-datori', 'public/guide/conguaglio-dicembre', 'public/guide/maggiorazioni-turismo', 'public/guide', 'ci-perdo'].every((g) => !readFileSync(`${g}/index.html`, 'utf8').includes('href="/"')) && !readFileSync('src/ci-perdo/pagina.js', 'utf8').includes("href = '/'"));
+for (const rel of ['public/benvenuto', 'ci-perdo', 'public/guide', 'public/guide/superare-15000', 'public/guide/dicembre-stipendio-basso', 'public/guide/due-datori', 'public/guide/conguaglio-dicembre', 'public/guide/maggiorazioni-turismo']) {
+  verifica(`${rel}: c'è «Mi interessa», e i motori non lo seguono`, readFileSync(`${rel}/index.html`, 'utf8').includes('href="/benvenuto/grazie/" rel="nofollow"'));
+}
+verifica('«grazie» non porta all\'app', !readFileSync('public/benvenuto/grazie/index.html', 'utf8').includes('href="/"'));
 verifica('una pagina senza link all\'app resta com\'è', senzaApp('<p>niente</p>') === null);
 
 // Le pagine vere del repository: da novembre 2026 nessuna porta all'app,
