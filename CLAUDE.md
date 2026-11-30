@@ -264,6 +264,9 @@ quanto costa scoprire a dicembre che non spettava.
   fare richieste al datore, per regola di chi mantiene il progetto), e la
   casella è dentro il riquadro rosso: mandare a cercare un interruttore chi
   ha appena letto di dover restituire dei soldi significa che non lo troverà.
+  Sotto la soglia però la trattenuta è solo un «se»: lì la casella sta in
+  «Dettagli» (snellimento del 30/11/2026), e torna a vista appena la soglia
+  è superata.
   Per la stessa ragione la domanda «e se lo prendessi tutti i mesi?» è una
   casella dentro quel riquadro, sotto il previsto di fine anno: non tocca i
   dati salvati e non sostituisce la cifra vera, le si affianca — serve a
@@ -282,9 +285,12 @@ quanto costa scoprire a dicembre che non spettava.
   piastrella e un numero solo, nel colore della zona della barra di cui parla
   (rosso «Se la superi», verde «Ti ridanno»). Soglia in euro, cifre della
   barra e simulazione del premio stanno in «Dettagli». Il costo del superarla
-  si mostra solo a chi ci è vicino, come BILANCIA: «perdi il tratt.
-  integrativo» contro «ma paghi meno tasse», e il pezzo scoperto è la perdita
-  vera (`costoSoglia()`). «Ti ridanno 90 €» accanto a «700 € da restituire»
+  si mostra solo a chi ci è vicino, come una RIGA con la perdita vera («ci
+  perdi al massimo ~129 €/anno», `costoSoglia()`), che toccata apre la
+  BILANCIA: «perdi il tratt. integrativo» contro «ma paghi meno tasse» (dal
+  30/11/2026: a vista erano sei blocchi, una schermata e mezza). La riga del
+  conguaglio dice il meccanismo in parole, «a dicembre: le tasse trattenute in
+  più durante l'anno»: «Ti ridanno» da solo non si capiva. «Ti ridanno 90 €» accanto a «700 € da restituire»
   sembrava una contraddizione; i 700 € (già presi, ridati a dicembre) stanno
   in «Dettagli». Oltre la soglia, al posto di «Niente da restituire», le due
   righe della busta di dicembre come due tasselli: tratt. integrativo ripreso

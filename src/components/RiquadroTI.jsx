@@ -36,6 +36,13 @@ function Sospendi({ settings, onUpdateSettings }) {
   );
 }
 
+// Il conguaglio in parole: perché a dicembre c'è una cifra in più o in meno.
+const SOTTO_CONGUAGLIO = {
+  credito: 'a dicembre: le tasse trattenute in più durante l\'anno',
+  debito: 'a dicembre: le tasse trattenute in meno durante l\'anno',
+  incerta: 'a dicembre si rifanno i conti sull\'anno: a credito o a debito',
+};
+
 const VERDE = '#059669', ARANCIO = '#d97706', ROSSO = '#dc2626', GRIGIO = '#64748b';
 
 // La risposta principale, in grande, con la sua piastrella.
@@ -166,6 +173,8 @@ export default function RiquadroTI({ anno = null,
   proiezioneBonusOgniMese, differenzaBonus, esitoSimulazione, conguaglioSimulato,
 }) {
   const perche = <button type="button" className="linklike" onClick={onPerche}>perché?</button>;
+  // La bilancia è una riga con la sua cifra; si apre toccandola (snellimento, 30/11/2026).
+  const [bilanciaAperta, setBilanciaAperta] = useState(false);
   const salto = useSaltoStima(anno, bonus.income, annualGross, settings);
   // Le due righe della busta di dicembre, dal motore (`righeDiDicembre`).
   const righe = righeDiDicembre(conguaglio?.centrale);
@@ -175,6 +184,7 @@ export default function RiquadroTI({ anno = null,
   const tetto = bonus.thresholdFullGross;
   const sospeso = rischio.causa === CAUSA.RINUNCIATO;
   const vicino = bonus.status === BONUS_STATUS.PIENO && bonus.nearThreshold;
+  const sottoSoglia = posizione !== POSIZIONE.DENTRO && posizione !== POSIZIONE.OLTRE;
   const quanto = (euro, ore) => (ore !== null && ore !== undefined ? `~${ore} ore` : euroCella(euro));
 
   // 1) LO STATO: un titolo breve e la risposta in grande. I tre casi non sono tre intensità
@@ -294,15 +304,20 @@ export default function RiquadroTI({ anno = null,
           colore={cong.colore} onApri={onApriConguaglio} stima={daCopiare} onCopia={onApriConguaglio}
           perche={perche} rate={rischio.rateizzabile} />
       )}
-      {cong && !dicembre && (
-        <Riga icona="dicembre" colore={cong.colore} titolo={cong.titolo} sotto={conguaglio.direzione === 'incerta' ? 'a dicembre, a credito o a debito' : 'a dicembre, di questo passo'}
-          valore={cong.valore} onClick={onApriConguaglio} />
-      )}
       {bilancia && (
+        <Riga icona="meno" colore={ROSSO} titolo={posizione === POSIZIONE.DENTRO ? 'Ci perdi al massimo' : 'Se la superi, ci perdi al massimo'}
+          sotto={null} valore={`~${euroCella(costo.perditaMax)}/anno`}
+          onClick={() => setBilanciaAperta((v) => !v)} />
+      )}
+      {bilancia && bilanciaAperta && (
         <Bilancia titolo={posizione === POSIZIONE.DENTRO ? 'Perché ci perdi poco' : 'Se la superi'}
           perso={-costo.voci.bonus} compensa={-costo.voci.bonus - costo.perditaMax} colore={ROSSO}
           conclusione={`Superarla ti costa al massimo ~${euroCella(costo.perditaMax)} l'anno`}
           sotto={margineInOre(costo.larghezzaBuca, settings) > 0 ? `e bastano ~${margineInOre(costo.larghezzaBuca, settings)} ore in più per recuperarli` : null} />
+      )}
+      {cong && !dicembre && (
+        <Riga icona="dicembre" colore={cong.colore} titolo={cong.titolo} sotto={SOTTO_CONGUAGLIO[conguaglio.direzione] ?? SOTTO_CONGUAGLIO.incerta}
+          valore={cong.valore} onClick={onApriConguaglio} />
       )}
       {!sospeso && daRestituire > 0 && !bilancia && (
         <Riga icona="restituisci" colore={ROSSO} titolo={posizione === POSIZIONE.DENTRO ? 'Trattenuta a dicembre' : 'Se la superi, trattenuta a dicembre'}
@@ -311,7 +326,9 @@ export default function RiquadroTI({ anno = null,
 
       {/* Fondo pensione: funzione futura, spenta dal flag (config/features.js). */}
       {ENABLE_FONDO_PENSIONE && !sospeso && anno && <FondoPensione lordoAnno={bonus.income} settings={settings} anno={anno} />}
-      {sospendi && <Sospendi settings={settings} onUpdateSettings={onUpdateSettings} />}
+      {/* Il rimedio sta accanto al numero quando il numero è una trattenuta (oltre o appena
+          sopra la soglia); sotto la soglia è un «se», e la casella sta nei Dettagli. */}
+      {sospendi && !sottoSoglia && <Sospendi settings={settings} onUpdateSettings={onUpdateSettings} />}
       {avvisoMontante}
 
       {/* 4) I DETTAGLI: la soglia in euro (prima il lordo, poi i 15.000 di ogni guida),
@@ -339,6 +356,7 @@ export default function RiquadroTI({ anno = null,
               se la superi li ridai a dicembre, e lo stesso conguaglio ti rende le tasse in più.
             </p>
           )}
+          {sospendi && sottoSoglia && <Sospendi settings={settings} onUpdateSettings={onUpdateSettings} />}
           {puoSimulareBonus && (
             <div className="simula-bonus">
               <label className="check-row" htmlFor="simula-bonus">
