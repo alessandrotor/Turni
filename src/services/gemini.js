@@ -9,27 +9,9 @@ import { ENABLE_DEBUG } from '../config/features';
 // legato tutti gli import di una persona nel tempo.
 const sessionId = 'ses_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-// ── Avvertenza sull'invio della foto ──
-// La foto di un foglio turni contiene i nomi dei COLLEGHI: prima di mandarla a un servizio
-// esterno si dice cosa comporta, PRIMA di scegliere il file (l'unico momento in cui può
-// cambiare la decisione). Vive qui, non nel componente: è una proprietà dell'INVIO.
-const KEY_INVIO_FOTO = 'turni_invio_foto_ok';
-
-export function accettatoInvioFoto() {
-  try {
-    return localStorage.getItem(KEY_INVIO_FOTO) === '1';
-  } catch {
-    // Storage non disponibile: si mostra l'avvertenza ogni volta. Mostrarla di
-    // troppo è meglio che saltarla.
-    return false;
-  }
-}
-
-export function accettaInvioFoto() {
-  try {
-    localStorage.setItem(KEY_INVIO_FOTO, '1');
-  } catch { /* senza storage ricomparirà: non è un errore da mostrare */ }
-}
+// L'avvertenza sull'invio della foto (accettatoInvioFoto / accettaInvioFoto) sta in
+// utils/invio-foto.js: il calendario la chiede subito, e importarla da qui trascinava
+// tutto questo file — e Turnstile — nel pacchetto principale.
 
 // La chiamata a Gemini la fa il proxy in `worker/`: una chiave nel client finirebbe in chiaro
 // nel bundle (Vite sostituisce `import.meta.env.*` a build time). Qui restano il

@@ -12,6 +12,7 @@
 
 import { ciPerdo, POSIZIONE } from '../motore/restituzione.js';
 import { CONTRATTI } from '../motore/contratti/index.js';
+import { leggiEuro } from './leggi-euro.js';
 import { euroCella } from '../utils/formato.js';
 
 // Il pubblico di partenza è turismo e ristorazione; chi non lo sa lo cambia.
@@ -21,11 +22,6 @@ const campo = /** @type {HTMLInputElement} */ (document.getElementById('lordo'))
 const scelta = /** @type {HTMLSelectElement} */ (document.getElementById('ccnl'));
 const risposta = /** @type {HTMLElement} */ (document.getElementById('risposta'));
 
-// «16.700», «16700,50», «16 700 €»: chi scrive una cifra in italiano mette i punti.
-const leggiEuro = (testo) => {
-  const n = Number(String(testo).replace(/[^\d,.]/g, '').replace(/\./g, '').replace(',', '.'));
-  return Number.isFinite(n) ? n : 0;
-};
 const tondo = (n) => Math.round(Math.abs(n) / 10) * 10;
 
 const el = (tag, classe, testo) => {

@@ -13,7 +13,7 @@ import { rischioRestituzione, quotaPotenziale, dataDiRiferimento, costoSoglia, p
 import { festivitaSenzaTurno, giornateFestive } from '../utils/festivita-non-lavorate';
 import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './AvvisoFisco'; import CiPerdo from './CiPerdo'; import PermessiRol from './PermessiRol'; import BarraSelezione from './BarraSelezione'; import useSelezioneGiorni from '../hooks/useSelezioneGiorni'; import useScorrimento from '../hooks/useScorrimento'; // import CopiaSettimana from './CopiaSettimana'; — sospesa, vedi il file
 import { ENABLE_MESE_PAGA } from '../config/features';
-import { accettatoInvioFoto, accettaInvioFoto } from '../services/gemini';
+import { accettatoInvioFoto, accettaInvioFoto } from '../utils/invio-foto';
 import { minutiGiornoAssenza } from '../motore/assenze';
 import { EXTRA_MONTHS, projectAnnualIncome } from '../motore/net';
 import { ENABLE_NET_CALC } from '../config/features';
@@ -95,7 +95,7 @@ export default function CalendarView({
   // Default al mese di CALENDARIO: chi segna i turni pensa in mesi solari.
   const [exportPeriod, setExportPeriod] = useState('calendar');
   // Avvertenza sull'invio della foto: mostrata una volta sola, ricordata nel
-  // browser. Vedi `accettatoInvioFoto` in services/gemini.js.
+  // browser. Vedi `accettatoInvioFoto` in utils/invio-foto.js.
   const [mostraAvvisoFoto, setMostraAvvisoFoto] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [contiBonusAperti, setContiBonusAperti] = useState(false);

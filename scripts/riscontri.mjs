@@ -42,7 +42,10 @@ const gira = (file, data) => {
     encoding: 'utf8',
     timeout: 120000,
   });
-  if (r.status !== 0) falliti.push({ file, data, uscita: (r.stdout + r.stderr).trim().split('\n').slice(-15).join('\n') });
+  // Se il processo non parte o va in timeout, stdout e stderr sono null: niente
+  // eccezione qui, che fermerebbe tutto senza dire quale riscontro è caduto.
+  const uscita = `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`;
+  if (r.status !== 0) falliti.push({ file, data, uscita: uscita.trim().split('\n').slice(-15).join('\n') });
 };
 
 for (const file of riscontri) {
