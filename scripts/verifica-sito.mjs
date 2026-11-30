@@ -54,8 +54,11 @@ const ccSw = sw.headers.get('cache-control') ?? '';
 check(sw.status === 200 && /no-cache/.test(ccSw) && !/max-age=[1-9]/.test(ccSw), 'sw.js: Cache-Control no-cache', ccSw || 'assente');
 
 // 3. Gli asset: immutabili e compressi.
+//    Con «solo pagine» la pagina principale è un rimando alla vetrina, senza asset.
 const asset = html.match(/\/assets\/[^"']+\.js/)?.[0];
-if (asset) {
+if (process.env.SOLO_PAGINE === 'true') {
+  check(/url=\/benvenuto\//.test(html), 'solo pagine: la pagina principale porta alla vetrina');
+} else if (asset) {
   const { r: a } = await prendi(asset);
   const cc = a.headers.get('cache-control') ?? '';
   check(/max-age=31536000/.test(cc) && /immutable/.test(cc), 'asset immutabili per un anno', cc || 'assente');

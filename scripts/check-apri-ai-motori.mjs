@@ -34,7 +34,7 @@ verifica('la sitemap non ha «grazie»', !mappa.includes('grazie'));
 verifica("due pagine aperte, l'app e «grazie» escluse", aperte.length === 2);
 
 // Il repository resta chiuso: ogni pagina pubblica nasce con noindex.
-for (const rel of ['public/benvenuto/index.html', 'public/guide/conguaglio-dicembre/index.html', 'public/guide/maggiorazioni-turismo/index.html', 'ci-perdo/index.html']) {
+for (const rel of ['public/benvenuto/index.html', 'public/guide/conguaglio-dicembre/index.html', 'public/guide/maggiorazioni-turismo/index.html', 'public/guide/superare-15000/index.html', 'public/guide/dicembre-stipendio-basso/index.html', 'public/guide/due-datori/index.html', 'ci-perdo/index.html']) {
   verifica(`nel repository ${rel} ha ancora noindex`, readFileSync(rel, 'utf8').includes('<meta name="robots" content="noindex">'));
 }
 

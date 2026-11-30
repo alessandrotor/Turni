@@ -47,6 +47,10 @@ on:
         description: 'Ramo da pubblicare'
         required: true
         default: Beta
+      solo_pagine:
+        description: 'Solo le pagine (vetrina, guide, Ci perdo?), senza l app'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,6 +84,7 @@ jobs:
           sparse-checkout: |
             scripts/genera-htaccess.mjs
             scripts/apri-ai-motori.mjs
+            scripts/solo-pagine.mjs
             scripts/verifica-sito.mjs
             scripts/scarica-matomo.sh
           sparse-checkout-cone-mode: false
@@ -113,6 +118,10 @@ jobs:
             # pubbliche, canonical e sitemap sul dominio (apri-ai-motori.mjs).
             node .strumenti/scripts/apri-ai-motori.mjs dist "$SITO"
             printf 'User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' "${SITO%/}" > dist/robots.txt
+            # «Solo pagine»: l'indirizzo principale porta alla vetrina e i link
+            # all'app spariscono (solo-pagine.mjs). Si ripubblica senza quando
+            # l'app è pronta.
+            if [ "${{ inputs.solo_pagine }}" = true ]; then node .strumenti/scripts/solo-pagine.mjs dist; fi
           fi
           # `_headers` qui non serve a niente: non lo si pubblica.
           rm -f dist/_headers
@@ -157,7 +166,7 @@ jobs:
         run: |
           if [ -z "$INDIRIZZO" ]; then echo "Nessun indirizzo da verificare."; exit 0; fi
           sleep 5
-          node .strumenti/scripts/verifica-sito.mjs "$INDIRIZZO" | tee -a "$GITHUB_STEP_SUMMARY"
+          SOLO_PAGINE="${{ inputs.solo_pagine }}" node .strumenti/scripts/verifica-sito.mjs "$INDIRIZZO" | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}
 
       - name: Riepilogo
