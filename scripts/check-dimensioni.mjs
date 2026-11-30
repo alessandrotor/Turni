@@ -26,8 +26,8 @@ import { fileURLToPath } from 'node:url';
 const RADICE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIMITE = 600;
 const ECCEZIONI = {
-  'src/components/CalendarView.jsx': 1214,
-  'src/motore/net.js': 751,
+  'src/components/CalendarView.jsx': 1195,
+  'src/motore/net.js': 740,
   'src/components/ShiftForm.jsx': 648,
   'src/index.css': 3674,
 };

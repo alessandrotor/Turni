@@ -8,7 +8,7 @@ import { calcTotalPay } from './pay.js';
 import { parseDate, richiediOggi } from './date.js';
 // Le regole fiscali dell'anno stanno in `fisco/`, un file per anno.
 import { TAX_2026, FISCO_ULTIMO, fiscoDi } from './fisco/index.js';
-import { EXTRA_MONTHS } from './mensilita.js';
+import { EXTRA_MONTHS, dataAssunzione, monthAccrues } from './mensilita.js';
 import { giaCoperto, restoDaContratto } from './copertura.js';
 import { programmaPaghe } from './programmi-paghe/index.js';
 
@@ -258,7 +258,7 @@ export function riferimentoAnnuoDelMese(lordoMese, settings = {}, lordoPresunto 
  * voci fisse e bonus spuntato. Unica funzione per Calendario, Statistiche,
  * «cosa cambia» e confronto con la busta.
  *
- * @returns {{ lordo: number, extraMese: number, premioMese: number }} `extraMese` è la quota di
+ * @returns {{ lordo: number, extraMese: number, senzaMensilita: number, premioMese: number }} `extraMese` è la quota di
  *   mensilità aggiuntiva dentro `lordo` (serve a `nettoDelMese`, che la tassa a
  *   parte).
  */
@@ -276,7 +276,9 @@ export function lordoDelMese(pagaTurni, anno, mese, settings = {}, { enableNetCa
           ? extraMonthAccrual('tredicesima', anno, settings) : 0)
       )
     : 0;
-  return { lordo: (Number(pagaTurni) || 0) + extraMese + vociFisse + bonus, extraMese, premioMese: settings.bonusPremioRisultato ? bonus : 0 };
+  // `senzaMensilita`: il lordo del mese senza 13ª/14ª, il numero grande del calendario a dicembre e giugno.
+  const senzaMensilita = (Number(pagaTurni) || 0) + vociFisse + bonus;
+  return { lordo: senzaMensilita + extraMese, extraMese, senzaMensilita, premioMese: settings.bonusPremioRisultato ? bonus : 0 };
 }
 
 /**
@@ -303,14 +305,6 @@ export function monthlyBaseGross(settings = {}) {
   return rate * monthlyContractHours(settings);
 }
 
-// Un mese matura il rateo solo se lavorato per almeno 15 giorni (regola CCNL).
-function monthAccrues(year, monthIndex, hire) {
-  if (year < hire.y || (year === hire.y && monthIndex < hire.m)) return false;
-  if (year > hire.y || monthIndex > hire.m) return true;
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  return daysInMonth - hire.d + 1 >= 15;
-}
-
 /**
  * Frazione di mensilità aggiuntiva maturata (0..1), in dodicesimi sul periodo di
  * competenza: luglio–giugno per la 14ª, anno solare per la 13ª. Assunzione
@@ -321,13 +315,8 @@ function monthAccrues(year, monthIndex, hire) {
  * @param {Impostazioni} settings contiene `hireDate` (ISO 'YYYY-MM-DD')
  */
 export function extraMonthAccrual(kind, year, settings = {}) {
-  const raw = String(settings.hireDate || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return 1;
-  const hire = {
-    y: Number(raw.slice(0, 4)),
-    m: Number(raw.slice(5, 7)) - 1,
-    d: Number(raw.slice(8, 10)),
-  };
+  const hire = dataAssunzione(settings.hireDate);
+  if (!hire) return 1;
 
   // Inizio del periodo di competenza: luglio dell'anno prima per la 14ª,
   // gennaio dello stesso anno per la 13ª.

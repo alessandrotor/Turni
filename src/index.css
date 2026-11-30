@@ -188,7 +188,6 @@ input, select, textarea { font: inherit; }
   color: var(--c-text-2);
   text-align: right;
 }
-.cal-header-soldi-extra { display: block; }
 /* Scorrendo, la striscia del totale si stringe: resta in vista, ma non copre mezzo schermo. */
 .cal-header--compatto .cal-header-soldi { margin-top: .3rem; padding: .4rem .8rem; } .cal-header--compatto .cal-header-soldi-val { font-size: 1.35rem; }
 

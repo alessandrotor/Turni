@@ -45,7 +45,7 @@ export default function useMonthlyNet({
   const meseLordo = lordoDelMese(
     pay?.total, year, month, settings, { enableNetCalc: ENABLE_NET_CALC },
   );
-  const { lordo: monthGross, extraMese: extraThisMonth, premioMese } = meseLordo;
+  const { lordo: monthGross, extraMese: extraThisMonth, senzaMensilita, premioMese } = meseLordo;
   // IL RIFERIMENTO DEL MESE, non quello dell'anno: il software paghe moltiplica per dodici il
   // lordo del mese e da lì decide fascia, detrazione e bonus. La proiezione annua resta per
   // spiegare l'aliquota e per il margine del bonus.
@@ -98,7 +98,7 @@ export default function useMonthlyNet({
 
   return {
     monthKey, perMonthBonus, fixedMonthlyTotal,
-    netProjection, netBasis, riferimento, extraThisMonth, monthGross,
+    netProjection, netBasis, riferimento, extraThisMonth, monthGross, senzaMensilita,
     netMonth, netMonthSimulato, tiSePresente, monthNet, monthTrattenute, monthBonus, monthTfr,
     tiInfo, effectiveRatePct, addizionaliPct, showNetPanel, statoAnno, nettoSenzaFisco,
   };

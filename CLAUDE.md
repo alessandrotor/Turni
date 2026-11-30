@@ -234,7 +234,11 @@ quanto costa scoprire a dicembre che non spettava.
   voci fisse + bonus spuntato + 13ª/14ª), coi centesimi, e lo stesso numero
   apre il riepilogo e il passaggio al netto. Prima la barra diceva i soli
   turni arrotondati (1.200), il riepilogo 1199,86 e il netto partiva da
-  1329,86: tre cifre per una domanda. Gli euro sul singolo turno sono un'opzione
+  1329,86: tre cifre per una domanda. A dicembre e a giugno però il numero
+  grande è il lordo SENZA 13ª/14ª, e la mensilità sta sotto col totale della
+  busta e i dodici ratei (`SoldiMese.jsx`, `rateiMensilita()`): con una
+  settimana di turni la barra diceva 1.193 €, e 951 erano 13ª
+  (30/11/2026). → `check-ratei.mjs`. Gli euro sul singolo turno sono un'opzione
   (`mostraEuroPerTurno`), spenta di default: chi non l'accende trova il
   calendario di prima.
 - **Il lordo di un turno si chiede a `lordoTurno`** (`motore/pay.js`), mai

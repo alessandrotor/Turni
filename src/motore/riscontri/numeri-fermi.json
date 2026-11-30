@@ -27,6 +27,7 @@
     "lordo": {
      "lordo": 1365.33,
      "extraMese": 0,
+     "senzaMensilita": 1365.33,
      "premioMese": 0
     },
     "cap": {
@@ -126,6 +127,7 @@
     "lordo": {
      "lordo": 1168.54,
      "extraMese": 0,
+     "senzaMensilita": 1168.54,
      "premioMese": 0
     },
     "cap": {
@@ -225,6 +227,7 @@
     "lordo": {
      "lordo": 1319.82,
      "extraMese": 0,
+     "senzaMensilita": 1319.82,
      "premioMese": 0
     },
     "cap": {
@@ -324,6 +327,7 @@
     "lordo": {
      "lordo": 1113.4,
      "extraMese": 0,
+     "senzaMensilita": 1113.4,
      "premioMese": 0
     },
     "cap": {
@@ -423,6 +427,7 @@
     "lordo": {
      "lordo": 1272.18,
      "extraMese": 0,
+     "senzaMensilita": 1272.18,
      "premioMese": 0
     },
     "cap": {
@@ -522,6 +527,7 @@
     "lordo": {
      "lordo": 1737.34,
      "extraMese": 475.65,
+     "senzaMensilita": 1261.69,
      "premioMese": 0
     },
     "cap": {
@@ -621,6 +627,7 @@
     "lordo": {
      "lordo": 1369.02,
      "extraMese": 0,
+     "senzaMensilita": 1369.02,
      "premioMese": 0
     },
     "cap": {
@@ -720,6 +727,7 @@
     "lordo": {
      "lordo": 1197.86,
      "extraMese": 0,
+     "senzaMensilita": 1197.86,
      "premioMese": 0
     },
     "cap": {
@@ -819,6 +827,7 @@
     "lordo": {
      "lordo": 1462.93,
      "extraMese": 0,
+     "senzaMensilita": 1462.93,
      "premioMese": 0
     },
     "cap": {
@@ -918,6 +927,7 @@
     "lordo": {
      "lordo": 1395.35,
      "extraMese": 0,
+     "senzaMensilita": 1395.35,
      "premioMese": 0
     },
     "cap": {
@@ -1017,6 +1027,7 @@
     "lordo": {
      "lordo": 1288.54,
      "extraMese": 0,
+     "senzaMensilita": 1288.54,
      "premioMese": 0
     },
     "cap": {
@@ -1116,6 +1127,7 @@
     "lordo": {
      "lordo": 2279.48,
      "extraMese": 951.3,
+     "senzaMensilita": 1328.18,
      "premioMese": 0
     },
     "cap": {
@@ -1589,6 +1601,7 @@
     "lordo": {
      "lordo": 1119.07,
      "extraMese": 0,
+     "senzaMensilita": 1119.07,
      "premioMese": 0
     },
     "cap": {
@@ -1688,6 +1701,7 @@
     "lordo": {
      "lordo": 1067.91,
      "extraMese": 0,
+     "senzaMensilita": 1067.91,
      "premioMese": 0
     },
     "cap": {
@@ -1787,6 +1801,7 @@
     "lordo": {
      "lordo": 1364.04,
      "extraMese": 0,
+     "senzaMensilita": 1364.04,
      "premioMese": 0
     },
     "cap": {
@@ -1886,6 +1901,7 @@
     "lordo": {
      "lordo": 1359.43,
      "extraMese": 0,
+     "senzaMensilita": 1359.43,
      "premioMese": 0
     },
     "cap": {
@@ -1985,6 +2001,7 @@
     "lordo": {
      "lordo": 1524.66,
      "extraMese": 0,
+     "senzaMensilita": 1524.66,
      "premioMese": 0
     },
     "cap": {
@@ -2084,6 +2101,7 @@
     "lordo": {
      "lordo": 1669.61,
      "extraMese": 475.65,
+     "senzaMensilita": 1193.96,
      "premioMese": 0
     },
     "cap": {
@@ -2183,6 +2201,7 @@
     "lordo": {
      "lordo": 1251.81,
      "extraMese": 0,
+     "senzaMensilita": 1251.81,
      "premioMese": 0
     },
     "cap": {
@@ -2282,6 +2301,7 @@
     "lordo": {
      "lordo": 1234.29,
      "extraMese": 0,
+     "senzaMensilita": 1234.29,
      "premioMese": 0
     },
     "cap": {
@@ -2381,6 +2401,7 @@
     "lordo": {
      "lordo": 1300.2,
      "extraMese": 0,
+     "senzaMensilita": 1300.2,
      "premioMese": 0
     },
     "cap": {
@@ -2480,6 +2501,7 @@
     "lordo": {
      "lordo": 1204.1,
      "extraMese": 0,
+     "senzaMensilita": 1204.1,
      "premioMese": 0
     },
     "cap": {
@@ -2579,6 +2601,7 @@
     "lordo": {
      "lordo": 1323.25,
      "extraMese": 0,
+     "senzaMensilita": 1323.25,
      "premioMese": 0
     },
     "cap": {
@@ -2678,6 +2701,7 @@
     "lordo": {
      "lordo": 2209.1,
      "extraMese": 951.3,
+     "senzaMensilita": 1257.8,
      "premioMese": 0
     },
     "cap": {
@@ -3150,6 +3174,7 @@
     "lordo": {
      "lordo": 2119.83,
      "extraMese": 0,
+     "senzaMensilita": 2119.83,
      "premioMese": 0
     },
     "cap": {
@@ -3255,6 +3280,7 @@
     "lordo": {
      "lordo": 1864.19,
      "extraMese": 0,
+     "senzaMensilita": 1864.19,
      "premioMese": 0
     },
     "cap": {
@@ -3360,6 +3386,7 @@
     "lordo": {
      "lordo": 1641.32,
      "extraMese": 0,
+     "senzaMensilita": 1641.32,
      "premioMese": 0
     },
     "cap": {
@@ -3465,6 +3492,7 @@
     "lordo": {
      "lordo": 1752.18,
      "extraMese": 0,
+     "senzaMensilita": 1752.18,
      "premioMese": 0
     },
     "cap": {
@@ -3570,6 +3598,7 @@
     "lordo": {
      "lordo": 2275.15,
      "extraMese": 0,
+     "senzaMensilita": 2275.15,
      "premioMese": 0
     },
     "cap": {
@@ -3675,6 +3704,7 @@
     "lordo": {
      "lordo": 4212.02,
      "extraMese": 1915.2,
+     "senzaMensilita": 2296.82,
      "premioMese": 0
     },
     "cap": {
@@ -3780,6 +3810,7 @@
     "lordo": {
      "lordo": 2108.71,
      "extraMese": 0,
+     "senzaMensilita": 2108.71,
      "premioMese": 0
     },
     "cap": {
@@ -3885,6 +3916,7 @@
     "lordo": {
      "lordo": 1904.08,
      "extraMese": 0,
+     "senzaMensilita": 1904.08,
      "premioMese": 0
     },
     "cap": {
@@ -3990,6 +4022,7 @@
     "lordo": {
      "lordo": 1756.46,
      "extraMese": 0,
+     "senzaMensilita": 1756.46,
      "premioMese": 0
     },
     "cap": {
@@ -4095,6 +4128,7 @@
     "lordo": {
      "lordo": 2325.6,
      "extraMese": 0,
+     "senzaMensilita": 2325.6,
      "premioMese": 0
     },
     "cap": {
@@ -4200,6 +4234,7 @@
     "lordo": {
      "lordo": 2352.11,
      "extraMese": 0,
+     "senzaMensilita": 2352.11,
      "premioMese": 0
     },
     "cap": {
@@ -4305,6 +4340,7 @@
     "lordo": {
      "lordo": 3948.68,
      "extraMese": 1915.2,
+     "senzaMensilita": 2033.48,
      "premioMese": 0
     },
     "cap": {
@@ -4788,6 +4824,7 @@
     "lordo": {
      "lordo": 1008.95,
      "extraMese": 0,
+     "senzaMensilita": 1008.95,
      "premioMese": 0
     },
     "cap": {
@@ -4866,6 +4903,7 @@
     "lordo": {
      "lordo": 713.58,
      "extraMese": 0,
+     "senzaMensilita": 713.58,
      "premioMese": 0
     },
     "cap": {
@@ -4944,6 +4982,7 @@
     "lordo": {
      "lordo": 822.16,
      "extraMese": 0,
+     "senzaMensilita": 822.16,
      "premioMese": 0
     },
     "cap": {
@@ -5022,6 +5061,7 @@
     "lordo": {
      "lordo": 1015.96,
      "extraMese": 0,
+     "senzaMensilita": 1015.96,
      "premioMese": 0
     },
     "cap": {
@@ -5100,6 +5140,7 @@
     "lordo": {
      "lordo": 959.48,
      "extraMese": 0,
+     "senzaMensilita": 959.48,
      "premioMese": 200
     },
     "cap": {
@@ -5178,6 +5219,7 @@
     "lordo": {
      "lordo": 838.95,
      "extraMese": 0,
+     "senzaMensilita": 838.95,
      "premioMese": 0
     },
     "cap": {
@@ -5256,6 +5298,7 @@
     "lordo": {
      "lordo": 859.88,
      "extraMese": 0,
+     "senzaMensilita": 859.88,
      "premioMese": 0
     },
     "cap": {
@@ -5334,6 +5377,7 @@
     "lordo": {
      "lordo": 1057.51,
      "extraMese": 0,
+     "senzaMensilita": 1057.51,
      "premioMese": 0
     },
     "cap": {
@@ -5412,6 +5456,7 @@
     "lordo": {
      "lordo": 954.02,
      "extraMese": 0,
+     "senzaMensilita": 954.02,
      "premioMese": 0
     },
     "cap": {
@@ -5490,6 +5535,7 @@
     "lordo": {
      "lordo": 725.79,
      "extraMese": 0,
+     "senzaMensilita": 725.79,
      "premioMese": 0
     },
     "cap": {
@@ -5568,6 +5614,7 @@
     "lordo": {
      "lordo": 1229.46,
      "extraMese": 0,
+     "senzaMensilita": 1229.46,
      "premioMese": 200
     },
     "cap": {
@@ -5646,6 +5693,7 @@
     "lordo": {
      "lordo": 907.38,
      "extraMese": 0,
+     "senzaMensilita": 907.38,
      "premioMese": 0
     },
     "cap": {
@@ -6070,6 +6118,7 @@
     "lordo": {
      "lordo": 1566.75,
      "extraMese": 0,
+     "senzaMensilita": 1566.75,
      "premioMese": 0
     },
     "cap": {
@@ -6145,6 +6194,7 @@
     "lordo": {
      "lordo": 1479.75,
      "extraMese": 0,
+     "senzaMensilita": 1479.75,
      "premioMese": 0
     },
     "cap": {
@@ -6220,6 +6270,7 @@
     "lordo": {
      "lordo": 1235.13,
      "extraMese": 0,
+     "senzaMensilita": 1235.13,
      "premioMese": 0
     },
     "cap": {
@@ -6295,6 +6346,7 @@
     "lordo": {
      "lordo": 1602,
      "extraMese": 0,
+     "senzaMensilita": 1602,
      "premioMese": 0
     },
     "cap": {
@@ -6370,6 +6422,7 @@
     "lordo": {
      "lordo": 1592.88,
      "extraMese": 0,
+     "senzaMensilita": 1592.88,
      "premioMese": 0
     },
     "cap": {
@@ -6445,6 +6498,7 @@
     "lordo": {
      "lordo": 1389.38,
      "extraMese": 0,
+     "senzaMensilita": 1389.38,
      "premioMese": 0
     },
     "cap": {
@@ -6520,6 +6574,7 @@
     "lordo": {
      "lordo": 1363.25,
      "extraMese": 0,
+     "senzaMensilita": 1363.25,
      "premioMese": 0
     },
     "cap": {
@@ -6595,6 +6650,7 @@
     "lordo": {
      "lordo": 1240.13,
      "extraMese": 0,
+     "senzaMensilita": 1240.13,
      "premioMese": 0
     },
     "cap": {
@@ -6670,6 +6726,7 @@
     "lordo": {
      "lordo": 1136.75,
      "extraMese": 0,
+     "senzaMensilita": 1136.75,
      "premioMese": 0
     },
     "cap": {
@@ -6745,6 +6802,7 @@
     "lordo": {
      "lordo": 1423,
      "extraMese": 0,
+     "senzaMensilita": 1423,
      "premioMese": 0
     },
     "cap": {
@@ -6820,6 +6878,7 @@
     "lordo": {
      "lordo": 1511,
      "extraMese": 0,
+     "senzaMensilita": 1511,
      "premioMese": 0
     },
     "cap": {
@@ -6895,6 +6954,7 @@
     "lordo": {
      "lordo": 1412.13,
      "extraMese": 0,
+     "senzaMensilita": 1412.13,
      "premioMese": 0
     },
     "cap": {

@@ -24,7 +24,6 @@ import useMonthlyNet from '../hooks/useMonthlyNet';
 import { exportShiftsExcel, exportShiftsPDF } from '../services/export';
 import ImportModal from './ImportModal';
 import ImportTesto from './ImportTesto';
-import CifraCheCambia from './CifraCheCambia';
 import FlussoOre from './FlussoOre';
 import { flussoOre } from '../motore/flusso-ore';
 import DebugUso from './DebugUso';
@@ -32,6 +31,7 @@ import TimelineView from './TimelineView';
 import ShareWeekModal from './ShareWeekModal';
 import useOccupato from '../hooks/useOccupato';
 import useOggi from '../hooks/useOggi';
+import SoldiMese from './SoldiMese';
 import useSfoglio from '../hooks/useSfoglio';
 import { KEY_CAL_LAYOUT } from '../services/backup';
 
@@ -340,7 +340,7 @@ export default function CalendarView({
   const chiaveMese = `${year}-${String(month + 1).padStart(2, '0')}`;
   const {
     monthKey, perMonthBonus, fixedMonthlyTotal,
-    netProjection, netBasis, extraThisMonth, monthGross,
+    netProjection, netBasis, extraThisMonth, monthGross, senzaMensilita,
     netMonth, netMonthSimulato, tiSePresente, monthNet, monthTfr,
     tiInfo, effectiveRatePct, addizionaliPct, showNetPanel: showNetPanelRaw, statoAnno, nettoSenzaFisco,
     riferimento,
@@ -660,28 +660,9 @@ export default function CalendarView({
           </button>
         </div>
 
-        {/* IL NUMERO PER CUI SI APRE L'APP, dove lo si vede sempre.
-            «Retribuzione stimata» esisteva già, ma sotto l'intera griglia: non
-            era mai sullo schermo insieme al calendario, e in vista agenda
-            finiva sotto trenta schede. Qui sta nella barra agganciata, quindi
-            segue lo scorrimento e c'è mentre si segna un turno.
-            Sotto resta il riepilogo completo, con le voci di busta: questa è la
-            risposta, quello è il perché. */}
-        {pay !== null && (
-          <div className="cal-header-soldi">
-            {/* UN SOLO LORDO in tutta la schermata: quello del mese come lo
-                compone il motore (`lordoDelMese`: turni + voci fisse + bonus
-                spuntato + 13ª/14ª), coi centesimi. La barra diceva 1.200 (i
-                soli turni, arrotondati), il riepilogo 1199,86 e il netto
-                partiva da 1329,86: tre cifre per la stessa domanda.
-                La 13ª/14ª si dice: a dicembre, a turni vuoti, sembrava paga. */}
-            <CifraCheCambia className="cal-header-soldi-val" valore={monthGross} chiave={monthKey} segnale={totalMins}
-              title={`${formatCurrency(monthGross)} lordi in ${formatMonthYear(currentMonth)}`} />
-            <span className="cal-header-soldi-ore">{formatMinutesShort(totalMins)}</span>
-            <span className="cal-header-soldi-eti">lordo stimato{extraThisMonth > 0 && <span className="cal-header-soldi-extra">
-              di cui {currentMonth.getMonth() === 11 ? '13ª' : '14ª'} {formatCurrency(extraThisMonth)}</span>}</span>
-          </div>
-        )}
+        {/* Il lordo del mese, e a dicembre/giugno la mensilità a parte: SoldiMese.jsx. */}
+        {pay !== null && <SoldiMese lordo={monthGross} senzaMensilita={senzaMensilita} extraMese={extraThisMonth} anno={year} mese={month}
+          settings={settings} oggi={oggi} minuti={totalMins} chiave={monthKey} titolo={formatMonthYear(currentMonth)} />}
       </div>
 
       {/* Il calendario vuoto non dice da dove si comincia. Non è una domanda e
