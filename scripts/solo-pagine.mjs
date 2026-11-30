@@ -30,8 +30,9 @@ export const RIMANDO = `<!doctype html>
 </head><body><p><a href="/benvenuto/">Segnaturni</a></p></body></html>
 `;
 
-// Anche la sezione della vetrina che spiega come installare l'app.
-const NASCONDI = '<style>a[data-app].btn,a[data-app].app,#installa{display:none!important}</style>';
+// Anche la sezione della vetrina che spiega come installare l'app, e ogni
+// blocco che parla solo dell'app (`data-solo-app`, es. in fondo a «Ci perdo?»).
+const NASCONDI = '<style>a[data-app].btn,a[data-app].app,#installa,[data-solo-app]{display:none!important}</style>';
 
 /** Una pagina senza i link all'app. Null se non ne ha. */
 export function senzaApp(html) {

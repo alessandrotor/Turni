@@ -25,16 +25,18 @@ const leggi = (rel) => readFileSync(join(d, rel), 'utf8');
 verifica('l\'indirizzo principale porta alla vetrina', /http-equiv="refresh" content="0;url=\/benvenuto\/"/.test(leggi('index.html')));
 verifica('il rimando non si fa indicizzare', leggi('index.html').includes('noindex'));
 verifica('nella guida nessun link porta più all\'app', !leggi('guide/x/index.html').includes('href="/"'));
-verifica('i pulsanti «Apri l\'app» sono nascosti', leggi('guide/x/index.html').includes('a[data-app].btn,a[data-app].app,#installa{display:none'));
+verifica('i pulsanti «Apri l\'app» sono nascosti', leggi('guide/x/index.html').includes('a[data-app].btn,a[data-app].app,#installa,[data-solo-app]{display:none'));
 verifica('gli altri pulsanti restano', leggi('guide/x/index.html').includes('href="/ci-perdo/"'));
 verifica('«Torna a Segnaturni» va alla vetrina', leggi('privacy/index.html').includes('class="torna" href="/benvenuto/"'));
 verifica('la sitemap non elenca `/`', !leggi('sitemap.xml').includes('<loc>https://segnaturni.it/</loc>') && leggi('sitemap.xml').includes('/guide/x/'));
 verifica('«Fai la stima» porta alla pagina di «Ci perdo?»', senzaApp('<head></head><a href="/?ciperdo">x</a>').includes('href="/ci-perdo/"'));
-verifica('la sezione per installare l\'app è nascosta', leggi('guide/x/index.html').includes('#installa{display:none'));
+verifica('la sezione per installare l\'app è nascosta', leggi('guide/x/index.html').includes('#installa,[data-solo-app]{display:none'));
+verifica('in «Ci perdo?» il blocco sull\'app è marcato da nascondere', readFileSync('ci-perdo/index.html', 'utf8').includes('<section data-solo-app>'));
+verifica('nelle guide nessun link all\'app, nemmeno nascosto', ['superare-15000', 'dicembre-stipendio-basso', 'due-datori', 'conguaglio-dicembre', 'maggiorazioni-turismo'].every((g) => !readFileSync(`public/guide/${g}/index.html`, 'utf8').includes('href="/"')));
 verifica('una pagina senza link all\'app resta com\'è', senzaApp('<p>niente</p>') === null);
 
 // Le pagine vere del repository: tutte hanno ancora i link all'app che lo script toglie.
-for (const rel of ['public/benvenuto/index.html', 'ci-perdo/index.html', 'public/guide/superare-15000/index.html']) {
+for (const rel of ['public/benvenuto/index.html', 'ci-perdo/index.html']) {
   verifica(`${rel} ha un link all'app da togliere`, readFileSync(rel, 'utf8').includes('href="/"'));
 }
 
