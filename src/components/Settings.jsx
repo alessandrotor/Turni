@@ -17,6 +17,8 @@ import { OrarioLavoro, SezioneMaggiorazioni } from './SezioniLavoro';
 import { PagaOraria, SezioneContratto, SezioneMensilita, TurniDaImmagine } from './SezioniContratto';
 import { SezioneAssenze, SezioneReddito, SezioneTfr, SezioneAddizionali } from './SezioniFisco';
 import Icona from './Icona';
+import PermessiRol from './PermessiRol';
+import useOggi from '../hooks/useOggi';
 
 // Mostra un numero salvato come stringa con la virgola (vuoto se 0/assente).
 const toInput = (n) => (n === '' || n == null || !Number(n) ? '' : String(Number(n)).replace('.', ','));
@@ -236,6 +238,12 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
   if (ultimoSalvato.current === null) ultimoSalvato.current = istantanea;
   useOccupato('impostazioni', istantanea !== ultimoSalvato.current);
 
+  // Permessi: si salvano subito (non col form), come nel riepilogo. Se la finestra chiede la
+  // data di assunzione, va anche nel form: al «Salva» il campo vuoto la cancellerebbe.
+  const oggi = useOggi();
+  const salvaPermessi = (patch) => { onSave(patch); if (patch.hireDate) setForm((f) => ({ ...f, hireDate: patch.hireDate })); };
+  const permessi = <PermessiRol dove="impostazioni" settings={settings} turni={Object.values(datiInMemoria?.turni || {})} oggi={oggi} onUpdateSettings={salvaPermessi} />;
+
   const ccnlPreset = getContratto(form.ccnl);
   // Le aliquote degli ammortizzatori non stanno nel CCNL: si ricavano dalla
   // fascia dimensionale scelta qui sopra, così l'elenco mostra quelle vere.
@@ -326,7 +334,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
         <SezioneContratto form={form} set={set} setForm={setForm} setSaved={setSaved} ccnlPreset={ccnlPreset} contributiLegge={contributiLegge} fmtPct={fmtPct} />
         <SezioneMaggiorazioni form={form} set={set} setForm={setForm} controllaMagg={controllaMagg} avvisoMagg={avvisoMagg} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fasciaCcnl={fasciaCcnl} fasciaDiversaDalCcnl={fasciaDiversaDalCcnl} fullTimeWeeklyHours={fullTimeWeeklyHours} haStraordinari={haStraordinari} settings={settings} setSaved={setSaved} />
         <SezioneMensilita form={form} set={set} setCheck={setCheck} />
-        <SezioneAssenze form={form} set={set} weeklyHours={weeklyHours} oreAssenzaCalcolate={oreAssenzaCalcolate} settings={settings} />
+        <SezioneAssenze form={form} set={set} weeklyHours={weeklyHours} oreAssenzaCalcolate={oreAssenzaCalcolate} settings={settings} permessi={permessi} />
 
         <h2 className="settings-gruppo">Tasse e tratt. integrativo</h2>
         <SezioneReddito form={form} set={set} settings={settings} />

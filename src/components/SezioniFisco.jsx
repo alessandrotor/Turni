@@ -10,10 +10,12 @@ import { parseNum } from '../motore/pay';
 // di Settings.jsx: qui si disegnano, lo stato e il salvataggio restano là.
 
 // Ferie, permessi e malattia
-export function SezioneAssenze({ form, set, weeklyHours, oreAssenzaCalcolate, settings }) {
+export function SezioneAssenze({ form, set, weeklyHours, oreAssenzaCalcolate, settings, permessi = null }) {
   return (
     <details className="settings-section">
       <summary className="settings-section-title"><Icona nome="ferie" /> Ferie, permessi e malattia</summary>
+      {/* I permessi (ROL) da una busta: nel riepilogo compaiono solo vicino a una scadenza, qui sempre. */}
+      {permessi}
       <p className="settings-section-desc">
         In busta una giornata di ferie, permesso, malattia o festività vale un
         <strong> numero fisso di ore</strong>, non l'orario che avresti fatto. Senza

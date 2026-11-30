@@ -626,8 +626,16 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   30 giugno dell'anno dopo, e quelli rimasti a fine settembre si pagano. Le ore
   si dividono per anno di maturazione (`lottiPermessi()`), le godute consumano
   prima le più vecchie, e la riga nel riepilogo (`PermessiRol.jsx`) dice quante
-  ore usare entro quale 30 settembre. Il punto di partenza è la riga «Permessi»
-  di una busta, letta dal PDF o copiata a mano come il montante.
+  ore usare entro quale data. Il punto di partenza è la riga «Permessi»
+  di una busta, letta dal PDF o scritta a mano: a mano bastano le ore che
+  restano e il mese (novembre 2026), perché l'anno di ogni ora si DEDUCE — le
+  rimaste sono le più recenti, e ogni anno ne contiene al massimo quante ne ha
+  maturate. Prima il solo saldo finiva tutto sull'anno della busta, e la
+  scadenza delle ore più vecchie slittava di un anno. La riga nel riepilogo
+  compare solo con una scadenza entro tre mesi (`prossimaScadenza()`), sempre
+  in Impostazioni › Ferie, permessi e malattia. **Mai «poi te le pagano»**:
+  si dice entro quando usarle, non cosa succede se no (chi mantiene il
+  progetto, 30/11/2026). → `check-busta-permessi-2026.mjs`
 - **Malattia**: la carenza si conta per EVENTO, non per anno. Percentuali e
   giorni NON sono verificati su nessun cedolino, e **le buste che la contengono
   non fanno testo**: due mesi mostrano una scomposizione completa e invitante,
