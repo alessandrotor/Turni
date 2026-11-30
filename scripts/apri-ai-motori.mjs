@@ -31,13 +31,23 @@ export function percorso(rel) {
   return p.endsWith('index.html') ? p.slice(0, -'index.html'.length) : p;
 }
 
-/** La pagina aperta: senza noindex e col canonical. Null se resta com'è. */
+/** La pagina aperta: senza noindex, col canonical e con l'anteprima per chi
+ *  condivide il link (og:url, og:image, twitter:card). Null se resta com'è.
+ *  L'immagine è la stessa dell'app, sul dominio definitivo: WhatsApp e i
+ *  social vogliono un indirizzo assoluto, e nel repository il dominio non c'è. */
 export function apri(html, url) {
   if (!NOINDEX.test(html)) return null;
   let fuori = html.replace(NOINDEX, '');
-  if (!/rel="canonical"/.test(fuori)) {
-    fuori = fuori.replace('</title>', `</title>\n<link rel="canonical" href="${url}">`);
+  const base = new URL(url).origin;
+  const righe = [];
+  if (!/rel="canonical"/.test(fuori)) righe.push(`<link rel="canonical" href="${url}">`);
+  if (!/property="og:url"/.test(fuori)) righe.push(`<meta property="og:url" content="${url}">`);
+  if (!/property="og:image"/.test(fuori)) {
+    righe.push(`<meta property="og:image" content="${base}/og-image.png">`,
+      '<meta property="og:image:width" content="1470">', '<meta property="og:image:height" content="771">');
   }
+  if (!/name="twitter:card"/.test(fuori)) righe.push('<meta name="twitter:card" content="summary_large_image">');
+  if (righe.length) fuori = fuori.replace('</title>', `</title>\n${righe.join('\n')}`);
   return fuori;
 }
 

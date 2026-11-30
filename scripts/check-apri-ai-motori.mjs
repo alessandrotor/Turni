@@ -6,7 +6,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { apriCartella, percorso } from './apri-ai-motori.mjs';
+import { apri, apriCartella, percorso } from './apri-ai-motori.mjs';
 
 let falliti = 0;
 const verifica = (nome, ok) => { console.log(`${ok ? '✓' : '✗'} ${nome}`); if (!ok) falliti++; };
@@ -27,6 +27,13 @@ verifica('percorso: guide/x/index.html → /guide/x/', percorso('guide/x/index.h
 verifica('la guida perde il noindex', !leggi('guide/conguaglio-dicembre/index.html').includes('noindex'));
 verifica('la guida ha il canonical sul dominio',
   leggi('guide/conguaglio-dicembre/index.html').includes('<link rel="canonical" href="https://segnaturni.it/guide/conguaglio-dicembre/">'));
+const guida = leggi('guide/conguaglio-dicembre/index.html');
+verifica('la guida ha og:url, og:image assoluta e twitter:card per l\'anteprima dei link',
+  guida.includes('<meta property="og:url" content="https://segnaturni.it/guide/conguaglio-dicembre/">')
+  && guida.includes('<meta property="og:image" content="https://segnaturni.it/og-image.png">')
+  && guida.includes('<meta name="twitter:card" content="summary_large_image">'));
+verifica('un og:image già scritto non si raddoppia',
+  (apri('<title>x</title><meta name="robots" content="noindex"><meta property="og:image" content="https://a/b.png">', 'https://segnaturni.it/x/').match(/og:image"/g) || []).length === 1);
 verifica('«grazie» resta chiusa', leggi('benvenuto/grazie/index.html').includes('noindex'));
 const mappa = leggi('sitemap.xml');
 verifica('la sitemap ha la vetrina e la guida', mappa.includes('https://segnaturni.it/benvenuto/') && mappa.includes('/guide/conguaglio-dicembre/'));
