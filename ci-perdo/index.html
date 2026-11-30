@@ -10,6 +10,7 @@
 <title>Mi riprendono il trattamento integrativo? Ci perdo? — Segnaturni</title>
 <meta name="description" content="Scrivi il tuo lordo dell'anno: vedi quanto ti riprendono a dicembre, quanto ti torna di tasse e se ci perdi davvero. Gratis, senza account, il conto resta sul telefono.">
 <meta name="robots" content="noindex">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mi riprendono il trattamento integrativo?","acceptedAnswer":{"@type":"Answer","text":"Sì, se il reddito dell'anno supera i 15.000 €. Il reddito è il lordo meno i contributi: in lordo la soglia è intorno ai 16.500 €, un po' di più o di meno secondo i contributi. Mese per mese il datore lo dà su una stima; a dicembre rifà il conto sull'anno vero e riprende quello che non spettava."}},{"@type":"Question","name":"Ci perdo?","acceptedAnswer":{"@type":"Answer","text":"Poco, e solo appena sopra la soglia. Nella stessa busta di dicembre la detrazione per lavoro dipendente sale e le tasse dell'anno scendono: compensano quasi tutto. Senza contare un contratto preciso, nel caso peggiore ci perdi circa 130 € l'anno; circa 200 € lordi più in là non ci perdi più niente."}},{"@type":"Question","name":"Conviene rifiutare turni per restare sotto i 15.000 €?","acceptedAnswer":{"@type":"Answer","text":"Quasi mai. La perdita vera è piccola e dura per una fascia stretta di lordo, mentre ogni turno rifiutato è un guadagno perso sicuro."}},{"@type":"Question","name":"Cosa non sa questo conto?","acceptedAnswer":{"@type":"Answer","text":"Vede un solo datore di lavoro. Altri redditi, un secondo lavoro, figli a carico o spese da detrarre cambiano il risultato: per quelli conta la dichiarazione dei redditi."}}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Segnaturni">
 <meta property="og:title" content="Mi riprendono il trattamento integrativo? Ci perdo?">
@@ -54,6 +55,7 @@ h1 span{display:block;color:var(--blu)}
 .cta{margin-top:20px}.cta .btn{display:block;text-align:center}
 .cta small{display:block;text-align:center;color:var(--grigio);font-size:13.5px;margin-top:8px}
 h2{font-weight:800;font-size:32px;line-height:1.15;margin:0 0 12px}
+.testo{padding:36px 0 12px}.testo .w{max-width:760px}.testo h2{font-size:24px;margin:28px 0 8px}.testo h2:first-child{margin-top:0}.testo p{margin:0 0 14px;line-height:1.6}
 footer{font-size:13px;color:var(--grigio);padding:18px 0 28px}
 footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (max-width:820px){
@@ -104,6 +106,20 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div id="risposta" aria-live="polite"></div>
 </div></div>
 </div>
+<!-- Testo per chi arriva da Google: la risposta esiste anche senza scrivere
+     niente nel campo. Le cifre sono quelle del motore senza contratto
+     (costoSoglia: tetto ~16.518, perdita massima ~129, buca ~200). Le domande
+     sono le stesse del FAQPage nell'head: si cambiano insieme. -->
+<main class="testo"><div class="w">
+  <h2>Mi riprendono il trattamento integrativo?</h2>
+  <p>Sì, se il reddito dell'anno supera i 15.000 €. Il reddito è il lordo meno i contributi: in lordo la soglia è intorno ai 16.500 €, un po' di più o di meno secondo i contributi. Mese per mese il datore lo dà su una stima; a dicembre rifà il conto sull'anno vero e riprende quello che non spettava.</p>
+  <h2>Ci perdo?</h2>
+  <p>Poco, e solo appena sopra la soglia. Nella stessa busta di dicembre la detrazione per lavoro dipendente sale e le tasse dell'anno scendono: compensano quasi tutto. Senza contare un contratto preciso, nel caso peggiore ci perdi circa 130 € l'anno; circa 200 € lordi più in là non ci perdi più niente.</p>
+  <h2>Conviene rifiutare turni per restare sotto i 15.000 €?</h2>
+  <p>Quasi mai. La perdita vera è piccola e dura per una fascia stretta di lordo, mentre ogni turno rifiutato è un guadagno perso sicuro. Lo spieghiamo coi numeri nella guida su <a href="/guide/superare-15000/">superare i 15.000 €</a>.</p>
+  <h2>Cosa non sa questo conto?</h2>
+  <p>Vede un solo datore di lavoro. Altri redditi, un secondo lavoro, figli a carico o spese da detrarre cambiano il risultato: per quelli conta la dichiarazione dei redditi.</p>
+</div></main>
 <section style="background:var(--azzurro);padding:28px 0;margin-top:8px"><div class="w" style="display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap">
   <div><b style="display:block;font-size:19px">L'app di Segnaturni arriva presto.</b><span style="color:var(--grigio);font-size:15px">Segni i turni e vedi lordo, netto e soglia, mese per mese. Ti interessa? Un tocco e ti contiamo, senza chiederti niente.</span></div>
   <a class="btn" href="/benvenuto/grazie/" rel="nofollow" style="margin:0">Mi interessa</a>
@@ -111,7 +127,7 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <footer><div class="w">
   <span>Stima BETA su un solo datore di lavoro: non conosce altri redditi, figli e spese. Controlla con la tua busta.</span>
   <span><a href="/privacy/">Privacy</a> · <a href="/termini/">Termini</a></span>
-  <span style="flex-basis:100%">Guide: <a href="/guide/superare-15000/">Conviene rifiutare turni?</a> · <a href="/guide/conguaglio-dicembre/">Il conguaglio di dicembre</a> · <a href="/guide/dicembre-stipendio-basso/">Stipendio più basso a dicembre</a> · <a href="/guide/due-datori/">Due datori</a> · <a href="/guide/maggiorazioni-turismo/">Domeniche e festivi nel Turismo</a></span>
+  <span style="flex-basis:100%">Guide: <a href="/guide/superare-15000/">Conviene rifiutare turni?</a> · <a href="/guide/conguaglio-dicembre/">Il conguaglio di dicembre</a> · <a href="/guide/dicembre-stipendio-basso/">Stipendio più basso a dicembre</a> · <a href="/guide/due-datori/">Due datori</a> · <a href="/guide/trattamento-integrativo-non-dovuto/">Trattamento integrativo non dovuto</a> · <a href="/guide/leggere-la-cu/">Leggere la CU</a> · <a href="/guide/maggiorazioni-turismo/">Domeniche e festivi nel Turismo</a></span>
 </div></footer>
 <script type="module" src="/src/ci-perdo/pagina.js"></script>
 <script src="/statistiche.js" defer></script>
