@@ -40,13 +40,23 @@ function riga(etichetta, importo, classe, larghezza) {
   return r;
 }
 
+const MESSAGGIO = "Ti riprendono il trattamento integrativo a dicembre? Scrivi il lordo dell'anno e vedi subito quanto ci perdi davvero (di solito poco): https://segnaturni.it/ci-perdo/?mtm_campaign=passaparola&mtm_source=ci-perdo";
+
 function chiamata() {
   const c = el('div', 'cta');
   // Niente link all'app finché su segnaturni.it ci sono solo le pagine
   // (30/11/2026): il passo dopo è la guida, non l'app.
   const a = el('a', 'btn', 'Conviene rifiutare turni?');
   a.href = '/guide/superare-15000/';
-  c.append(a, el('small', null, 'Quando superare la soglia costa davvero, e quanto.'));
+  // Il passaparola (1/12/2026): al posto della riga sotto il pulsante, un link
+  // che apre WhatsApp col messaggio pronto. Niente cifre di chi legge nel
+  // messaggio: il lordo resta qui. mtm_* fa contare a Matomo gli arrivi.
+  const passa = el('small');
+  const wa = el('a', null, 'Utile? Mandalo al gruppo dei turni →');
+  wa.href = `https://wa.me/?text=${encodeURIComponent(MESSAGGIO)}`;
+  wa.rel = 'nofollow';
+  passa.append(wa);
+  c.append(a, passa);
   return c;
 }
 

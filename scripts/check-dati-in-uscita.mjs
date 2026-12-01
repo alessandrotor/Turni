@@ -42,6 +42,10 @@ const AMMESSI = {
     'Turnstile: prova che dall altra parte c e un browser vero, prima di spendere quota',
   'turni-9vr.pages.dev':
     'il sito stesso: anteprima del link (og:image) e indirizzo canonico',
+  'segnaturni.it':
+    'il sito stesso: il link a «Ci perdo?» dentro il messaggio da condividere',
+  'wa.me':
+    'link «Mandalo al gruppo dei turni»: apre WhatsApp col messaggio pronto, lo manda chi legge; noi non chiamiamo niente',
   'www.w3.org':
     'namespace SVG negli attributi: non e un indirizzo da contattare',
 };
