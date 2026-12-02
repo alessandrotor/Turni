@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/genera-privacy.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/anteprime-ci-perdo.mjs dist",
     "preview": "vite preview",
     "riscontri": "node scripts/riscontri.mjs",
     "ccnl:aggiorna": "node scripts/scarica-ccnl.mjs src/data/ccnl.json"

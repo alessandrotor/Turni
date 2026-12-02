@@ -40,7 +40,11 @@ function riga(etichetta, importo, classe, larghezza) {
   return r;
 }
 
-const MESSAGGIO = "Ti riprendono il trattamento integrativo a dicembre? Scrivi il lordo dell'anno e vedi subito quanto ci perdi davvero (di solito poco): https://segnaturni.it/ci-perdo/?mtm_campaign=passaparola&mtm_source=ci-perdo";
+// L'anteprima ruota: un indirizzo a caso fra la pagina e le sue copie con
+// un'altra immagine (scripts/anteprime-ci-perdo.mjs, tenere allineato).
+const ANTEPRIME = ['/ci-perdo/', '/ci-perdo/b/'];
+const MESSAGGIO = "Ti riprendono il trattamento integrativo a dicembre? Scrivi il lordo dell'anno e vedi subito quanto ci perdi davvero (di solito poco): https://segnaturni.it"
+  + ANTEPRIME[Math.floor(Math.random() * ANTEPRIME.length)] + '?mtm_campaign=passaparola&mtm_source=ci-perdo';
 
 function chiamata() {
   const c = el('div', 'cta');
