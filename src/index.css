@@ -781,6 +781,8 @@ input, select, textarea { font: inherit; }
   justify-content: center;
   border-radius: 50%;
 }
+.cal-day-num--festivo { color: var(--c-danger); }
+
 .cal-day-num--today {
   background: var(--c-primary);
   color: #fff;

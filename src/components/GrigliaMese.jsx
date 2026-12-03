@@ -8,6 +8,7 @@ import { TIPO, ETICHETTA, tipoTurno } from '../motore/assenze';
 import Icona, { ICONA_TIPO } from './Icona';
 import SettimaneOre from './SettimaneOre';
 import { intervalloCella } from '../utils/orario-cella';
+import { isHoliday } from '../motore/holidays';
 import { euroCella, formatMinutesShort } from '../utils/formato';
 
 const DAY_HEADERS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
@@ -28,11 +29,11 @@ function IntervalloCella({ s }) {
 /**
  * @param {{ cells: Array<number|null>, year: number, month: number, byDate: Record<string, Array<any>>,
  *   allShifts: Array<any>, payByShift: any, focusDate: string|null, focusCellRef: any, sel: any,
- *   onAddShift: Function, onEditShift: Function, mostraEuro: boolean, euroDelGiorno: Function }} p
+ *   onAddShift: Function, onEditShift: Function, mostraEuro: boolean, euroDelGiorno: Function, settings?: any }} p
  */
 export default function GrigliaMese({
   cells, year, month, byDate, allShifts, payByShift, focusDate, focusCellRef, sel,
-  onAddShift, onEditShift, mostraEuro, euroDelGiorno,
+  onAddShift, onEditShift, mostraEuro, euroDelGiorno, settings = {},
 }) {
   return (
     // Le righe dei giorni hanno TUTTE la stessa altezza, quella della più alta (`1fr` con un
@@ -52,6 +53,9 @@ export default function GrigliaMese({
         const dayShifts = byDate[dateStr] || [];
         const today = isToday(date);
         const weekend = isWeekend(date);
+        // Il festivo si vede dal numero in rosso, come su ogni calendario da muro: la
+        // maggiorazione il motore la conta da solo, ma chi guarda deve poterlo sapere.
+        const festivo = isHoliday(dateStr, settings);
 
         // La cella è un contenitore cliccabile, non un pulsante (annidare controlli in un
         // role="button" è invalido): i comandi veri sono i <button> qui dentro.
@@ -72,9 +76,9 @@ export default function GrigliaMese({
               type="button"
               className="cal-cell-add"
               onClick={() => onAddShift(dateStr)}
-              aria-label={`Aggiungi turno il ${dayNum}/${month + 1}`}
+              aria-label={`Aggiungi turno il ${dayNum}/${month + 1}${festivo ? ', festivo' : ''}`}
             >
-              <span className={`cal-day-num${today ? ' cal-day-num--today' : ''}`}>
+              <span className={`cal-day-num${today ? ' cal-day-num--today' : festivo ? ' cal-day-num--festivo' : ''}`}>
                 {dayNum}
               </span>
             </button>
