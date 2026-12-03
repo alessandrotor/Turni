@@ -743,7 +743,7 @@ export default function CalendarView({
       ) : (
         <GrigliaMese cells={cells} year={year} month={month} byDate={byDate} allShifts={allShifts}
           payByShift={payByShift} focusDate={focusDate} focusCellRef={focusCellRef} sel={sel}
-          onAddShift={onAddShift} onEditShift={onEditShift} mostraEuro={mostraEuro} euroDelGiorno={euroDelGiorno} />
+          onAddShift={onAddShift} onEditShift={onEditShift} mostraEuro={mostraEuro} euroDelGiorno={euroDelGiorno} settings={settings} />
       )}
       </div>
       </div>

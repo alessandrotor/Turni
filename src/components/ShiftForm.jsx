@@ -5,11 +5,11 @@ import useModalDismiss from '../hooks/useModalDismiss';
 import { TIPO, ETICHETTA, tipoTurno, isAssenza, minutiGiornoAssenza } from '../motore/assenze';
 import Icona, { ICONA_TIPO } from './Icona';
 import { proponiOrari, sagomeFrequenti, ORARI_DEFAULT, MAX_SAGOME } from '../utils/orari-proposti';
-import { parseNum } from '../motore/pay';
+import { parseNum } from '../motore/pay'; import { isHoliday } from '../motore/holidays';
 import { calcolaCosaCambia } from '../utils/cosa-cambia';
 import { bozzaDaSalvare } from '../utils/bozza';
 
-const TIPI = [TIPO.LAVORO, TIPO.FERIE, TIPO.PERMESSO, TIPO.MALATTIA, TIPO.FESTIVITA];
+const TIPI = [TIPO.LAVORO, TIPO.FERIE, TIPO.PERMESSO, TIPO.MALATTIA, TIPO.FESTIVITA]; // «Festività» solo nei giorni festivi (3/12/2026)
 
 const BREAK_PRESETS = [
   { label: 'Nessuna', value: 0 },
@@ -292,7 +292,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
           <div className="form-group">
             <label className="form-label">Giornata</label>
             <div className="break-presets">
-              {TIPI.map(t => (
+              {TIPI.filter(t => t !== TIPO.FESTIVITA || form.kind === t || isHoliday(form.date, settings)).map(t => (
                 <button
                   key={t}
                   type="button"
