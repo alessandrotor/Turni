@@ -32,16 +32,20 @@ import { join } from 'node:path';
 // Ogni voce dice A COSA SERVE: se non si riesce a scriverlo, probabilmente non
 // dovrebbe esserci.
 const AMMESSI = {
+  'statistiche.segnaturni.it':
+    'Matomo: conteggio delle visite, sul nostro hosting in UE, senza cookie',
   'turni-ai-proxy.magnaopa.workers.dev':
     'proxy AI di produzione: riceve la foto del foglio turni e il nome del lavoratore',
   'turni-ai-proxy-test.magnaopa.workers.dev':
     'lo stesso per il sito di prova, con chiave Gemini e quota separate',
   'challenges.cloudflare.com':
     'Turnstile: prova che dall altra parte c e un browser vero, prima di spendere quota',
-  'static.cloudflareinsights.com':
-    'Cloudflare Web Analytics: conteggio delle visite, senza cookie',
   'turni-9vr.pages.dev':
     'il sito stesso: anteprima del link (og:image) e indirizzo canonico',
+  'segnaturni.it':
+    'il sito stesso: il link a «Ci perdo?» dentro il messaggio da condividere',
+  'wa.me':
+    'link «Mandalo al gruppo dei turni»: apre WhatsApp col messaggio pronto, lo manda chi legge; noi non chiamiamo niente',
   'www.w3.org':
     'namespace SVG negli attributi: non e un indirizzo da contattare',
 };
@@ -123,14 +127,15 @@ if (!existsSync('dist')) {
 // `connect-src` della CSP (public/_headers): gli unici indirizzi a cui la
 // pagina può mandare dati. È la garanzia che l'informativa invita a verificare
 // con uno strumento terzo, quindi si tiene ferma qui. Novembre 2026: la lettura
-// con l'IA è sospesa e i suoi indirizzi sono usciti dalla lista. Prima qui si
+// con l'IA è sospesa e i suoi indirizzi sono usciti dalla lista. 29/11/2026:
+// è uscito anche il contatore visite di Cloudflare (dati negli USA); al suo
+// posto Matomo su statistiche.segnaturni.it, sul nostro hosting IONOS in UE. Prima qui si
 // pretendeva il proxy AI nel pacchetto, e una build locale senza
 // VITE_AI_PROXY_URL falliva senza niente di rotto.
 console.log('\nDove il browser lascia andare i dati (connect-src)\n');
 const CONNETTE = {
   "'self'": 'il sito stesso: aggiornamenti dell app',
-  'https://cloudflareinsights.com': 'Cloudflare Web Analytics: conteggio delle visite',
-  'https://static.cloudflareinsights.com': 'idem, il file che lo conta',
+  'https://statistiche.segnaturni.it': 'Matomo: conteggio delle visite, sul nostro hosting in UE, senza cookie',
 };
 const cspRiga = readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy:\s*(.+)/)?.[1] ?? '';
 const connect = (cspRiga.match(/connect-src([^;]*)/)?.[1] ?? '').trim().split(/\s+/).filter(Boolean);
@@ -150,7 +155,6 @@ for (const v of Object.keys(CONNETTE).filter((k) => !connect.includes(k))) {
 // non lo è mai.
 console.log('\nOgni altra via verso fuori, direttiva per direttiva\n');
 const ESTERNI = {
-  'script-src https://static.cloudflareinsights.com': 'il file del contatore visite',
 };
 for (const direttiva of cspRiga.split(';').map((d) => d.trim()).filter(Boolean)) {
   const [nome, ...fonti] = direttiva.split(/\s+/);

@@ -28,3 +28,10 @@ export const ENABLE_DEBUG = import.meta.env.VITE_DEBUG === 'true';
 // (check-busta-agosto-2026.mjs). Il codice del mese di paga resta, per un contratto che tagli a
 // settimane intere. Con il flag spento il periodo è sempre «calendario» (App.jsx lo normalizza).
 export const ENABLE_MESE_PAGA = import.meta.env.VITE_MESE_PAGA === 'true';
+
+// ENABLE_FONDO_PENSIONE mostra il fondo pensione: il riquadro «ogni 100 € versati» dentro il
+// tratt. integrativo e il campo in Impostazioni. SPENTO (29/11/2026): è una funzione futura, e
+// aspetta la verifica legale. Il motore lo conta comunque (motore/previdenza.js): per questo in
+// Impostazioni il campo resta visibile a chi l'aveva già compilato, perché una cifra nascosta che
+// cambia le tasse sarebbe un errore silenzioso. Si accende con `VITE_FONDO_PENSIONE=true`.
+export const ENABLE_FONDO_PENSIONE = import.meta.env.VITE_FONDO_PENSIONE === 'true';

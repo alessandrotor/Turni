@@ -3,10 +3,12 @@
 // non contengono le impostazioni.
 
 import { deliver } from './export';
+import { fileTroppoGrande } from '../utils/limiti-file';
 import {
   APP_TAG, FORMATO,
   KEY_SHIFTS, KEY_SETTINGS, KEY_CAL_LAYOUT,
   controllaBusta, vagliaTurni, pianoRipristino, scriviConRitorno, datiDelBackup, illeggibiliPresenti,
+  giornoDelBackup,
 } from '../utils/backup-contenuto';
 
 // Chiavi, marcatori di formato e regole su cosa è un turno valido stanno in
@@ -79,7 +81,7 @@ export async function esportaBackup(inMemoria = null) {
   for (const b of bytes) binario += String.fromCharCode(b);
   const base64 = btoa(binario);
 
-  const giorno = backup.esportatoIl.slice(0, 10);
+  const giorno = giornoDelBackup(backup.esportatoIl);
   const { esito } = await deliver(`Turni_backup_${giorno}.json`, base64, 'application/json');
 
   // `esito` risale a chi chiama perché le parole dipendono da lì; `testo` viaggia insieme per
@@ -98,6 +100,8 @@ export async function esportaBackup(inMemoria = null) {
  * @throws {Error} con un messaggio in italiano, se il file non è un backup
  */
 export async function leggiBackup(file) {
+  const grande = fileTroppoGrande(file, 'backup');
+  if (grande) throw new Error(grande);
   const testo = await file.text();
 
   let dati;

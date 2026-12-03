@@ -198,9 +198,19 @@ Tre riscontri non parlano di buste ma di come il codice resta leggibile:
 
 `check-dati-in-uscita.mjs` tiene ferma la `connect-src` della CSP
 (`public/_headers`): gli unici indirizzi a cui il browser lascia mandare dati,
-oggi il sito e il contatore visite. È la garanzia che l'informativa invita a
+oggi il sito e Matomo su `statistiche.segnaturni.it` (il contatore visite,
+sul nostro hosting in UE; Cloudflare Web Analytics è uscito il 29/11/2026
+perché mandava le visite negli USA). È la garanzia che l'informativa invita a
 verificare con uno strumento terzo, quindi non si allarga senza riscriverla.
 La telemetria non c'è più (12/10/2026): nessun dato d'uso esce dall'app.
+
+**La produzione può stare su un hosting Apache europeo** (IONOS da dicembre
+2026, chi mantiene il progetto vuole server solo in UE): la pubblica a mano
+`pubblica-produzione.yml` via SFTP, che a ogni push su experimental carica
+anche la prova in un'altra cartella. Apache non legge `_headers`, quindi il
+`.htaccess` si GENERA da lì (`scripts/genera-htaccess.mjs`), con in più ciò che
+Pages faceva da sé: ripiego su `index.html`, HTTPS, compressione, `robots.txt`.
+Gli header si cambiano solo in `_headers`. → `check-htaccess.mjs`
 
 `COSE-NUOVE.md` è l'inventario dei difetti noti, e invecchia in silenzio se
 nessuno lo tocca: quando una voce si chiude va marcata lì, col riscontro che la
@@ -224,7 +234,11 @@ quanto costa scoprire a dicembre che non spettava.
   voci fisse + bonus spuntato + 13ª/14ª), coi centesimi, e lo stesso numero
   apre il riepilogo e il passaggio al netto. Prima la barra diceva i soli
   turni arrotondati (1.200), il riepilogo 1199,86 e il netto partiva da
-  1329,86: tre cifre per una domanda. Gli euro sul singolo turno sono un'opzione
+  1329,86: tre cifre per una domanda. A dicembre e a giugno però il numero
+  grande è il lordo SENZA 13ª/14ª, e la mensilità sta sotto col totale della
+  busta e i dodici ratei (`SoldiMese.jsx`, `rateiMensilita()`): con una
+  settimana di turni la barra diceva 1.193 €, e 951 erano 13ª
+  (30/11/2026). → `check-ratei.mjs`. Gli euro sul singolo turno sono un'opzione
   (`mostraEuroPerTurno`), spenta di default: chi non l'accende trova il
   calendario di prima.
 - **Il lordo di un turno si chiede a `lordoTurno`** (`motore/pay.js`), mai
@@ -243,11 +257,16 @@ quanto costa scoprire a dicembre che non spettava.
   Da qui i tre casi dell'avviso — sotto, dentro la buca, oltre — invece di un
   allarme unico che gridava anche a chi non stava più perdendo niente.
   → `check-costo-soglia.mjs`, `costoSoglia()`
-- **Il rimedio sta accanto al numero.** L'unica azione che evita il conguaglio —
-  chiedere al datore di non erogarlo — viveva in Impostazioni come «Forza
-  esclusione TI (override, va a conguaglio)», in gergo delle paghe. Ora si legge,
-  e la casella è dentro il riquadro rosso: mandare a cercare un interruttore chi
+- **Il rimedio sta accanto al numero.** La casella che toglie il tratt.
+  integrativo dai conti viveva in Impostazioni come «Forza esclusione TI
+  (override, va a conguaglio)», in gergo delle paghe. Ora si legge («Se in busta
+  non compare più, spunta qui»: l'app invita a controllare la busta, non dice di
+  fare richieste al datore, per regola di chi mantiene il progetto), e la
+  casella è dentro il riquadro rosso: mandare a cercare un interruttore chi
   ha appena letto di dover restituire dei soldi significa che non lo troverà.
+  Sotto la soglia però la trattenuta è solo un «se»: lì la casella sta in
+  «Dettagli» (snellimento del 30/11/2026), e torna a vista appena la soglia
+  è superata.
   Per la stessa ragione la domanda «e se lo prendessi tutti i mesi?» è una
   casella dentro quel riquadro, sotto il previsto di fine anno: non tocca i
   dati salvati e non sostituisce la cifra vera, le si affianca — serve a
@@ -266,9 +285,12 @@ quanto costa scoprire a dicembre che non spettava.
   piastrella e un numero solo, nel colore della zona della barra di cui parla
   (rosso «Se la superi», verde «Ti ridanno»). Soglia in euro, cifre della
   barra e simulazione del premio stanno in «Dettagli». Il costo del superarla
-  si mostra solo a chi ci è vicino, come BILANCIA: «perdi il tratt.
-  integrativo» contro «ma paghi meno tasse», e il pezzo scoperto è la perdita
-  vera (`costoSoglia()`). «Ti ridanno 90 €» accanto a «700 € da restituire»
+  si mostra solo a chi ci è vicino, come una RIGA con la perdita vera («ci
+  perdi al massimo ~129 €/anno», `costoSoglia()`), che toccata apre la
+  BILANCIA: «perdi il tratt. integrativo» contro «ma paghi meno tasse» (dal
+  30/11/2026: a vista erano sei blocchi, una schermata e mezza). La riga del
+  conguaglio dice il meccanismo in parole, «a dicembre: le tasse trattenute in
+  più durante l'anno»: «Ti ridanno» da solo non si capiva. «Ti ridanno 90 €» accanto a «700 € da restituire»
   sembrava una contraddizione; i 700 € (già presi, ridati a dicembre) stanno
   in «Dettagli». Oltre la soglia, al posto di «Niente da restituire», le due
   righe della busta di dicembre come due tasselli: tratt. integrativo ripreso
@@ -281,7 +303,9 @@ quanto costa scoprire a dicembre che non spettava.
   settimana. Novembre 2026: un aggiornamento la spostò di 910 € e il riquadro
   passò da «ancora ~55 ore» a «oltre la soglia» senza una parola.
   `confrontaStima()`, → `check-salto-stima.mjs`
-  **Il fondo pensione** (`FondoPensione.jsx`): una riga nel riquadro, «ogni
+  **Il fondo pensione** (`FondoPensione.jsx`, NASCOSTO dal 29/11/2026: funzione
+  futura, flag `ENABLE_FONDO_PENSIONE`; il campo in Impostazioni resta solo a chi
+  l'aveva compilato, perché il motore lo conta): una riga nel riquadro, «ogni
   100 € versati, ~23 € tornano», e un cursore «quanto versi, quanto torna col
   730» che parte da 500 €: chi guadagna 15.000 l'anno non ne versa 5.300. La deduzione
   abbassa l'imposta, non il reddito: la soglia non si sposta, ma sotto i 15.000
@@ -572,6 +596,12 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   `4,00 ferie + 99,20 retribuzione = 103,20`. Contarle in ordine cronologico
   faceva perdere ore già maturate a chi andava in ferie a fine periodo.
   → `check-assenze.mjs`
+- **La notte del cambio d'ora si pagano le ore vere**: l'ultima domenica di
+  ottobre un 22–06 vale 9 ore, l'ultima di marzo 7, e il notturno segue. Deciso
+  da chi mantiene il progetto (29/11/2026), nessuna busta ancora con quella
+  notte: se una la smentisse, vince la busta. I giorni si calcolano (regola UE),
+  non si leggono dal fuso del telefono. `minutiVeri()`,
+  → `src/motore/riscontri/check-ora-legale.mjs`
 - **La busta arrotonda al quarto d'ora**: le ore stampate sono multipli di
   0,25 (agosto 2026: 17,50).
 - **Ore oltre soglia**: la busta scrive l'ora INTERA al 130%, non il solo +30%.
@@ -606,8 +636,16 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   30 giugno dell'anno dopo, e quelli rimasti a fine settembre si pagano. Le ore
   si dividono per anno di maturazione (`lottiPermessi()`), le godute consumano
   prima le più vecchie, e la riga nel riepilogo (`PermessiRol.jsx`) dice quante
-  ore usare entro quale 30 settembre. Il punto di partenza è la riga «Permessi»
-  di una busta, letta dal PDF o copiata a mano come il montante.
+  ore usare entro quale data. Il punto di partenza è la riga «Permessi»
+  di una busta, letta dal PDF o scritta a mano: a mano bastano le ore che
+  restano e il mese (novembre 2026), perché l'anno di ogni ora si DEDUCE — le
+  rimaste sono le più recenti, e ogni anno ne contiene al massimo quante ne ha
+  maturate. Prima il solo saldo finiva tutto sull'anno della busta, e la
+  scadenza delle ore più vecchie slittava di un anno. La riga nel riepilogo
+  compare solo con una scadenza entro tre mesi (`prossimaScadenza()`), sempre
+  in Impostazioni › Ferie, permessi e malattia. **Mai «poi te le pagano»**:
+  si dice entro quando usarle, non cosa succede se no (chi mantiene il
+  progetto, 30/11/2026). → `check-busta-permessi-2026.mjs`
 - **Malattia**: la carenza si conta per EVENTO, non per anno. Percentuali e
   giorni NON sono verificati su nessun cedolino, e **le buste che la contengono
   non fanno testo**: due mesi mostrano una scomposizione completa e invitante,

@@ -61,6 +61,63 @@ export function minutesDiff(startTime, endTime) {
   return mins;
 }
 
+// ── Il cambio dell'ora ─────────────────────────────────────────────────────
+// `minutesDiff` conta gli orari SCRITTI: 22:00–06:00 sono 8 ore. Ma l'ultima domenica
+// di ottobre l'orologio torna dalle 03:00 alle 02:00, e quella notte chi fa 22–06 ne
+// lavora 9; l'ultima domenica di marzo salta dalle 02:00 alle 03:00, e ne lavora 7.
+// Si pagano le ore lavorate davvero (deciso da chi mantiene il progetto, 29/11/2026;
+// nessuna busta ancora con una di queste notti). → riscontri/check-ora-legale.mjs
+//
+// La regola è quella europea, in vigore in Italia dal 1996: i giorni si calcolano,
+// non si legge il fuso del dispositivo — il motore non dipende dal browser, e un
+// telefono all'estero non deve cambiare la busta.
+
+/** Ultima domenica del mese (0-11) di `anno`, come 'AAAA-MM-GG'. */
+function ultimaDomenica(anno, mese) {
+  const ultimo = new Date(Date.UTC(anno, mese + 1, 0));
+  ultimo.setUTCDate(ultimo.getUTCDate() - ultimo.getUTCDay());
+  return ultimo.toISOString().slice(0, 10);
+}
+
+/** I due giorni del cambio d'ora di `anno`: { marzo, ottobre }, 'AAAA-MM-GG'. */
+export function giorniCambioOra(anno) {
+  return { marzo: ultimaDomenica(anno, 2), ottobre: ultimaDomenica(anno, 9) };
+}
+
+/**
+ * Di quanti minuti il turno vero differisce da quello scritto: +60 se attraversa le
+ * 03:00 della notte di ottobre, −60 se attraversa le 02:00–03:00 di quella di marzo,
+ * altrimenti 0. Un turno che comincia la sera prima e finisce dopo il cambio conta.
+ *
+ * `inizio` e `fine` sono i minuti dalla mezzanotte del giorno `data`, con `fine` già
+ * oltre le 24 per un turno a cavallo: il cambio cade nel giorno stesso o in quello dopo.
+ * @returns {number}
+ */
+export function scartoCambioOra(data, inizio, fine) {
+  if (!isIsoDate(data) || !(fine > inizio)) return 0;
+  const anno = Number(data.slice(0, 4));
+  const { marzo, ottobre } = giorniCambioOra(anno);
+  const giorno = dayNumber(data);
+  /** @type {Array<[string, number]>} */
+  const cambi = [[ottobre, 60], [marzo, -60]];
+  for (const [cambio, scarto] of cambi) {
+    const scostamento = (dayNumber(cambio) - giorno) * 1440;
+    if (scostamento !== 0 && scostamento !== 1440) continue;
+    // Ottobre: l'ora 02:00–03:00 si ripete. Marzo: non esiste. Il turno la attraversa
+    // tutta se comincia entro le 02:00 e finisce dalle 03:00 in poi (orario scritto).
+    if (inizio <= scostamento + 120 && fine >= scostamento + 180) return scarto;
+  }
+  return 0;
+}
+
+/** Minuti veri fra due orari scritti del giorno `data`, col cambio dell'ora. */
+export function minutiVeri(data, startTime, endTime) {
+  const scritti = minutesDiff(startTime, endTime);
+  const inizio = parseTime(startTime);
+  if (!scritti || inizio === null) return scritti;
+  return Math.max(0, scritti + scartoCambioOra(data, inizio, inizio + scritti));
+}
+
 // Primo giorno del mese di paga: il primo lunedì che cade dentro il mese di
 // calendario.
 function payrollMonthStart(year, month) {

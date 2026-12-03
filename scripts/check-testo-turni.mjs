@@ -68,6 +68,10 @@ r = leggiTestoTurni('Lun 8.30-12.30', { oggi: dom });
 esito(elenco(r) === '2026-10-12 08:30-12:30', 'ore con il punto', elenco(r));
 r = leggiTestoTurni('Lun 14-24', { oggi: dom });
 esito(elenco(r) === '2026-10-12 14:00-00:00', '«24» è mezzanotte', elenco(r));
+r = leggiTestoTurni('Dom 24-6', { oggi: dom });
+esito(elenco(r) === '2026-10-12 00:00-06:00', '«Dom 24-6» è la notte fra domenica e lunedì: comincia lunedì', elenco(r));
+r = leggiTestoTurni('Dom 0-6', { oggi: dom });
+esito(elenco(r) === '2026-10-11 00:00-06:00', '  «Dom 0-6» invece è domenica stessa', elenco(r));
 
 console.log('\nCosa non è un turno, cosa non si capisce\n');
 r = leggiTestoTurni('Mer ferie', { oggi: dom });

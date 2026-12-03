@@ -110,6 +110,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${titolo}</title>
 <meta name="description" content="${descrizione}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root { color-scheme: light dark; --testo:#1f2933; --sfondo:#fff; --tenue:#5b6570;
           --bordo:#e3e8ee; --accento:#2563eb; --nota:#fff8e1; }

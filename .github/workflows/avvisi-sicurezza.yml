@@ -1,0 +1,134 @@
+# Ogni mattina, gli avvisi di sicurezza su tutto ciò che il progetto usa:
+# librerie npm (app e worker), azioni di GitHub, Matomo sul nostro hosting.
+# Il controllo vero sta in scripts/avvisi-sicurezza.mjs.
+#
+# SEGNALA E BASTA. Niente `npm audit fix`, niente installazioni, niente
+# richieste di modifica: chi mantiene il progetto vuole prima vedere cosa
+# trova (29/11/2026). Gli aggiornamenti mensili di Dependabot restano a parte
+# (.github/dependabot.yml) e sono richieste da unire a mano, non installazioni.
+#
+# DOVE SI LEGGE. Un'issue sola, con l'etichetta `sicurezza`:
+#   · avvisi e nessuna issue aperta → la apre (arriva la notifica);
+#   · avvisi e issue già aperta     → ne aggiorna il testo, e solo se ci sono
+#     avvisi NUOVI aggiunge un commento con quelli (arriva la notifica). Gli
+#     stessi avvisi di ieri non fanno rumore;
+#   · nessun avviso                 → chiude l'issue con un commento. Ma solo
+#     se tutti i controlli sono riusciti: un servizio che non risponde non è la
+#     prova che l'avviso non c'è più.
+# Ogni giro lascia anche il rapporto completo nel riepilogo dell'esecuzione.
+#
+# QUANDO. Le esecuzioni pianificate GitHub le fa partire SOLO dal ramo
+# predefinito (`main`): finché questo file non è anche lì, il giro di ogni
+# mattina non parte. Sul ramo experimental parte quando cambia questo file o
+# lo script, e a mano dalla scheda Actions.
+#
+# MATOMO. La versione installata si legge dal server via SFTP, in sola
+# lettura (`cat` di core/Version.php), con gli stessi segreti di
+# installa-matomo.yml. Se manca qualcosa il rapporto lo dice e si va avanti.
+
+name: Avvisi di sicurezza
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # 6:17 d'inverno, 7:17 d'estate, ora italiana
+  workflow_dispatch:
+  push:
+    branches: [experimental]
+    paths:
+      - .github/workflows/avvisi-sicurezza.yml
+      - scripts/avvisi-sicurezza.mjs
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: avvisi-sicurezza
+  cancel-in-progress: false
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+
+      - name: Versione di Matomo sul server (sola lettura)
+        id: matomo
+        continue-on-error: true
+        env:
+          HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          UTENTE: ${{ secrets.IONOS_SFTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          CARTELLA: ${{ vars.MATOMO_CARTELLA || 'statistiche' }}
+        run: |
+          [ -n "$HOST" ] || { echo "Segreti SFTP assenti: salto."; exit 0; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          VERSIONE=$(lftp --env-password -u "$UTENTE" "sftp://$HOST" -e "
+            set sftp:auto-confirm yes;
+            set net:max-retries 2;
+            set net:timeout 30;
+            cat $CARTELLA/core/Version.php;
+            bye" | sed -n "s/.*const VERSION = '\([^']*\)'.*/\1/p" | head -1)
+          echo "Matomo installato: ${VERSIONE:-non letto}"
+          echo "versione=$VERSIONE" >> "$GITHUB_OUTPUT"
+
+      - name: Controllo
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MATOMO_VERSIONE: ${{ steps.matomo.outputs.versione }}
+        run: |
+          node scripts/avvisi-sicurezza.mjs "$RUNNER_TEMP/avvisi" > /dev/null
+          cat "$RUNNER_TEMP/avvisi/rapporto.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apri, aggiorna o chiudi l'issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/avvisi"
+          AVVISI=$(jq -r '.avvisi[]' "$D/stato.json")
+          ERRORI=$(jq -r '.errori' "$D/stato.json")
+          # Le chiavi degli avvisi viaggiano nascoste in fondo al testo
+          # dell'issue: è così che domani si sa cosa è nuovo.
+          { cat "$D/rapporto.md"; echo; echo "<!-- avvisi: $(echo $AVVISI) -->"; } > "$D/corpo.md"
+
+          gh label create sicurezza --color B60205 \
+            --description "Avvisi di sicurezza sulle dipendenze" 2>/dev/null || true
+          NUMERO=$(gh issue list --label sicurezza --state open --limit 1 \
+            --json number --jq '.[0].number // empty')
+
+          if [ -n "$AVVISI" ]; then
+            if [ -z "$NUMERO" ]; then
+              gh issue create --title "Avvisi di sicurezza da guardare" \
+                --label sicurezza --assignee "${{ github.repository_owner }}" \
+                --body-file "$D/corpo.md" \
+              || gh issue create --title "Avvisi di sicurezza da guardare" \
+                --label sicurezza --body-file "$D/corpo.md"
+              exit 0
+            fi
+            PRIMA=$(gh issue view "$NUMERO" --json body --jq .body \
+              | sed -n 's/.*<!-- avvisi: \(.*\) -->.*/\1/p' | tr ' ' '\n')
+            NUOVI=$(comm -13 <(echo "$PRIMA" | sort -u) <(echo "$AVVISI" | sort -u) | grep . || true)
+            gh issue edit "$NUMERO" --body-file "$D/corpo.md"
+            if [ -n "$NUOVI" ]; then
+              {
+                echo "**Novità di oggi:** $(echo "$NUOVI" | wc -l) avvisi nuovi. Il testo dell'issue è aggiornato."
+                echo
+                echo "$NUOVI" | sed 's/^/- `/; s/$/`/'
+              } > "$D/commento.md"
+              gh issue comment "$NUMERO" --body-file "$D/commento.md"
+            fi
+          elif [ -n "$NUMERO" ]; then
+            if [ "$ERRORI" -gt 0 ]; then
+              gh issue edit "$NUMERO" --body-file "$D/corpo.md"
+              echo "Nessun avviso ma qualche controllo non è riuscito: l'issue resta aperta."
+            else
+              gh issue comment "$NUMERO" --body "Oggi nessun avviso: chiudo. Se ne arrivano altri, ne apro una nuova."
+              gh issue close "$NUMERO" --reason completed
+            fi
+          fi

@@ -1,19 +1,25 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grazie — Segnaturni</title><meta name="robots" content="noindex">
-<!-- Ogni visita qui è un «Mi interessa»: la conta il contatore visite, e basta. -->
+<!-- Ogni visita qui è un «Mi interessa»: la contano le statistiche del server che ospita il sito, e basta. -->
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#dce9ff,#e9f2ff);color:#14213d;display:flex;align-items:center;justify-content:center;padding:24px}
 main{max-width:460px}
 h1{font-weight:800;letter-spacing:-.6px;font-size:34px;line-height:1.15;margin:0 0 14px}
 p{color:#53607a;margin:0 0 14px}
+p.altri{margin-top:14px;font-size:15px}p.altri a{color:#2c5fe8}
 a.btn{display:inline-block;margin-top:10px;background:#2c5fe8;color:#fff;font-weight:700;padding:14px 22px;border-radius:12px;text-decoration:none}
 </style></head><body><main>
 <h1>Grazie, ti abbiamo contato.</h1>
 <p>In modo anonimo: non sappiamo chi sei, e non ci serve. Sappiamo solo che a una persona in più sembra utile.</p>
-<p>Per gli avvisi arriveranno presto un canale WhatsApp e uno Telegram.</p>
-<a class="btn" href="/">Intanto, apri l'app</a>
+<p>Ci aiuti di più se lo dici a chi lavora con te: nel gruppo dei turni c'è sempre qualcuno che a dicembre si chiede quanto gli riprendono.</p>
+<!-- Il passaparola (1/12/2026): chi ha toccato «Mi interessa» è il più adatto a
+     spargere la voce. Solo link: si apre WhatsApp o Telegram, noi non mandiamo
+     niente a nessuno e non sappiamo a chi va. mtm_campaign/mtm_source fanno
+     contare a Matomo chi arriva da un link condiviso, senza dire da chi. -->
+<a class="btn" href="https://wa.me/?text=Ti%20riprendono%20il%20trattamento%20integrativo%20a%20dicembre%3F%20Scrivi%20il%20lordo%20dell%27anno%20e%20vedi%20subito%20quanto%20ci%20perdi%20davvero%20%28di%20solito%20poco%29%3A%20https%3A%2F%2Fsegnaturni.it%2Fci-perdo%2F%3Fmtm_campaign%3Dpassaparola%26mtm_source%3Dgrazie" rel="nofollow">Mandalo al gruppo dei turni</a>
+<p class="altri"><a href="https://t.me/share/url?url=https%3A%2F%2Fsegnaturni.it%2Fci-perdo%2F%3Fmtm_campaign%3Dpassaparola%26mtm_source%3Dgrazie-telegram&amp;text=Ti%20riprendono%20il%20trattamento%20integrativo%20a%20dicembre%3F%20Vedi%20subito%20quanto%20ci%20perdi%20davvero%20%28di%20solito%20poco%29." rel="nofollow">Su Telegram</a> · <a href="/guide/">Leggi le guide</a></p>
 </main>
-    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b4a48a8eaa824365a69a786f0fe5016e"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="/statistiche.js" defer></script>
 </body></html>

@@ -1,0 +1,31 @@
+# Aggiornamenti delle dipendenze, una volta al mese, su `experimental`.
+#
+# Le azioni nei workflow sono fissate al codice del commit (non a `@v4`), così
+# un'azione compromessa non può girare coi segreti di IONOS e Cloudflare. Il
+# rovescio è che non si aggiornano più da sole: ci pensa Dependabot, con una
+# richiesta sola al mese per le azioni e una per npm, raggruppate apposta per
+# non riempire il repository di richieste da unire.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: experimental
+    schedule:
+      interval: monthly
+    groups:
+      azioni:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: experimental
+    schedule:
+      interval: monthly
+    # Le versioni maggiori (React 19, vite 8…) si decidono a mano: cambiano
+    # comportamento, e una richiesta automatica non lo dice.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      npm:
+        patterns: ['*']

@@ -12,7 +12,7 @@
 
 import { getCcnl } from './ccnl.js';
 import { tipoTurno, TIPO } from './assenze.js';
-import { calcShiftMinutes, getRateForDate } from './pay.js';
+import { calcShiftMinutes } from './pay.js';
 
 /** @typedef {import('./impostazioni.js').Impostazioni} Impostazioni */
 
@@ -94,8 +94,22 @@ export function lottiPermessi({ busta, turni = [], settings = {}, oggi }) {
   const goduto = Number(busta.goduto) || 0;
   const lotti = new Map();
   if (busta.maturato == null) {
-    // Solo il saldo (scritto a mano senza il resto della riga): tutto sull'anno della busta.
-    lotti.set(busta.anno, Number(busta.saldo) || 0);
+    // Solo il saldo, scritto a mano (novembre 2026): l'anno di ogni ora si DEDUCE, non si chiede.
+    // Le ore godute consumano sempre prima le più vecchie, quindi quelle rimaste sono le più
+    // recenti: quest'anno ne contiene al massimo quante se ne sono maturate da gennaio al mese
+    // della busta, l'anno prima al massimo la sua quota annua, e così indietro. Prima tutto
+    // finiva sull'anno della busta, e la scadenza si allontanava di un anno proprio per le ore
+    // che scadevano per prime.
+    lotti.set(busta.anno, 0);
+    const assunto = Number(String(settings.hireDate || '').slice(0, 4)) || 0;
+    const primo = Math.max(busta.anno - 3, assunto);
+    let resto = Number(busta.saldo) || 0;
+    for (let a = busta.anno; a >= primo && resto > 0; a--) {
+      const tetto = maturatoPermessi(a, a === busta.anno ? busta.mese : 12, settings) || 0;
+      const qui = a === primo ? resto : Math.min(resto, tetto);
+      lotti.set(a, qui);
+      resto = r2(resto - qui);
+    }
   } else {
     lotti.set(busta.anno - 1, Math.max(0, residuo - goduto));
     lotti.set(busta.anno, (Number(busta.maturato) || 0) - Math.max(0, goduto - residuo));
@@ -128,7 +142,19 @@ export function lottiPermessi({ busta, turni = [], settings = {}, oggi }) {
   return { lotti: vivi, pagati, totale: r2(vivi.reduce((s, l) => s + l.ore, 0)) };
 }
 
-/** Quanto vale in lordo un lotto se viene pagato invece che goduto (alla paga di quel giorno). */
-export function valorePermessi(ore, quando, settings = {}) {
-  return Math.round((Number(ore) || 0) * getRateForDate(quando, settings) * 100) / 100;
+/**
+ * La scadenza da guardare adesso: le ore più vecchie ancora vive, e la data entro cui usarle.
+ * Fino al «di norma» (`godereEntro`) vale quella; dopo, resta `pagatiEntro`.
+ * @param {{ lotti: Array<{ anno: number, ore: number, godereEntro: string, pagatiEntro: string }> } | null} conti da `lottiPermessi()`
+ * @param {Date} oggi
+ * @returns {{ ore: number, entro: string, giorni: number } | null}
+ */
+export function prossimaScadenza(conti, oggi) {
+  const l = conti?.lotti?.[0];
+  if (!l) return null;
+  const ora = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate());
+  const iso = `${ora.getFullYear()}-${String(ora.getMonth() + 1).padStart(2, '0')}-${String(ora.getDate()).padStart(2, '0')}`;
+  const entro = iso <= l.godereEntro ? l.godereEntro : l.pagatiEntro;
+  const [a, m, g] = entro.split('-').map(Number);
+  return { ore: l.ore, entro, giorni: Math.round((new Date(a, m - 1, g).getTime() - ora.getTime()) / 86400000) };
 }

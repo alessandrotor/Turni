@@ -13,6 +13,9 @@
 // Vanno letti SOLO i flussi di contenuto: i programmi dei font contengono byte che sembrano testo.
 
 const SCARTO_GLIFO = 0x1d;
+// Un flusso che decompresso supera questa misura non è il testo di una busta: si smette di
+// leggerlo invece di riempire la memoria del telefono (→ check-limiti-file.mjs).
+export const MAX_FLUSSO_DECOMPRESSO = 50 * 1024 * 1024;
 
 const ascii = (s) => Array.from(s, (c) => c.charCodeAt(0));
 const STREAM = ascii('stream');
@@ -197,14 +200,19 @@ export async function inflateBrowser(byte) {
   scrittore.close().catch(() => {});
   const lettore = ds.readable.getReader();
   const parti = [];
+  let letti = 0;
   try {
     for (;;) {
       const { done, value } = await lettore.read();
       if (done) break;
+      letti += value.length;
+      // Un flusso che non finisce mai (un PDF rotto, o costruito apposta) non riempie la
+      // memoria: oltre il tetto non è il testo di una busta, e si lascia perdere.
+      if (letti > MAX_FLUSSO_DECOMPRESSO) { lettore.cancel().catch(() => {}); throw new RangeError('Flusso troppo grande'); }
       parti.push(value);
     }
   } catch (e) {
-    if (!parti.length) throw e;
+    if (!parti.length || e instanceof RangeError) throw e;
   }
   const out = new Uint8Array(parti.reduce((n, p) => n + p.length, 0));
   let k = 0;

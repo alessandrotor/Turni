@@ -3,3 +3,55 @@ export const EXTRA_MONTHS = {
   quattordicesima: 5,  // giugno
   tredicesima: 11,     // dicembre
 };
+
+/** @param {string} [iso] data di assunzione 'YYYY-MM-DD' @returns {{y:number,m:number,d:number}|null} */
+export function dataAssunzione(iso) {
+  const raw = String(iso || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  return { y: Number(raw.slice(0, 4)), m: Number(raw.slice(5, 7)) - 1, d: Number(raw.slice(8, 10)) };
+}
+
+// Un mese matura il rateo solo se in forza per almeno 15 giorni (regola CCNL).
+export function monthAccrues(year, monthIndex, hire) {
+  if (!hire) return true;
+  if (year < hire.y || (year === hire.y && monthIndex < hire.m)) return false;
+  if (year > hire.y || monthIndex > hire.m) return true;
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  return daysInMonth - hire.d + 1 >= 15;
+}
+
+/**
+ * I dodici ratei di una mensilità aggiuntiva, mese per mese, visti da `oggi`:
+ * quali sono già maturati, quale sta maturando, quali no. Un mese matura con
+ * 15 giorni in forza, quindi quello in corso diventa «maturato» dal 15° giorno
+ * in forza, non a fine mese. Serve a dire che la 13ª di dicembre è già quasi
+ * tutta acquisita: undici dodicesimi sono di gennaio–novembre.
+ * Somma dei maturati a periodo finito = `extraMonthAccrual` × 12.
+ * → riscontri/check-ratei.mjs
+ *
+ * @param {'tredicesima'|'quattordicesima'} kind
+ * @param {number} anno anno in cui la mensilità viene erogata
+ * @param {{hireDate?: string}} settings
+ * @param {Date} oggi
+ * @returns {{ mesi: {anno:number, mese:number, stato:'maturato'|'in corso'|'da maturare'|'non matura'}[], maturati: number }}
+ */
+export function rateiMensilita(kind, anno, settings, oggi) {
+  const hire = dataAssunzione(settings?.hireDate);
+  const inizioAnno = kind === 'quattordicesima' ? anno - 1 : anno;
+  const inizioMese = kind === 'quattordicesima' ? 6 : 0;
+  const o = { y: oggi.getFullYear(), m: oggi.getMonth(), d: oggi.getDate() };
+  const mesi = [];
+  for (let i = 0; i < 12; i += 1) {
+    const a = inizioAnno + Math.floor((inizioMese + i) / 12);
+    const m = (inizioMese + i) % 12;
+    let stato;
+    if (!monthAccrues(a, m, hire)) stato = 'non matura';
+    else if (a < o.y || (a === o.y && m < o.m)) stato = 'maturato';
+    else if (a === o.y && m === o.m) {
+      const primo = hire && hire.y === a && hire.m === m ? hire.d : 1;
+      stato = o.d - primo + 1 >= 15 ? 'maturato' : 'in corso';
+    } else stato = 'da maturare';
+    mesi.push({ anno: a, mese: m, stato });
+  }
+  return { mesi, maturati: mesi.filter((x) => x.stato === 'maturato').length };
+}

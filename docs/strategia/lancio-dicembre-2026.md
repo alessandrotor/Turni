@@ -98,16 +98,23 @@ ripetizione finché non sono passate tutte, ferma a scheda nascosta, senza
 movimento con «meno animazioni». Due righe di altezza tenute, così la pagina
 non salta. Lo script è `frasi.js`, servito dal sito stesso come vuole la CSP.
 
+**Lo stesso stile nell'app** (prova su `experimental`, 27 novembre 2026): la
+«prima versione» del mockup, scelta da chi mantiene il progetto fra tre —
+le altre due avevano più contrasto (fascia blu piena) e poi la stessa fascia
+piatta, «il coso bombato no». Colori nelle variabili di `src/index.css`, marchio
+in `NavBar.jsx`, il totale del mese grande come un titolo che scorrendo si
+riduce a una riga (`useScorrimento.js`). Font di sistema come la vetrina.
+
 **Niente promesse:** «Stiamo preparando la spiegazione della busta di
 dicembre e le novità per il 2027» è stato tolto: non è detto che arrivi.
 
 ## 4. Misurare l'interesse senza chiedere dati
 
 «Mi interessa» porta a `/benvenuto/grazie/`: ogni visita lì è un interessato,
-e la conta il contatore visite che c'era già (Cloudflare Web Analytics, lo
-snippet è messo a mano in ogni pagina). Si legge nella dashboard Cloudflare,
-visite a `/benvenuto/grazie/` contro quelle a `/benvenuto/`. Nessun dato nuovo,
-nessun cambio all'informativa.
+e la conta Matomo, installato sul nostro hosting IONOS (statistiche.segnaturni.it).
+Fino al 28/11/2026 lo faceva Cloudflare Web Analytics, tolto il 29/11 perché
+mandava le visite negli USA: il requisito è che i dati restino in UE. Si confrontano le visite a
+`/benvenuto/grazie/` con quelle a `/benvenuto/`. Nessun dato nuovo.
 
 I canali WhatsApp e Telegram sono segnati «presto»: chi mantiene il progetto
 deve crearli e dare i link.
@@ -140,8 +147,8 @@ che rispondono alle ricerche, annunci Meta solo nella fase del picco
 **Regole del messaggio** (dalla sezione 1 di `docs/piano-per-agenti.md`): mai
 «recupera i tuoi soldi»; sempre accanto stima beta, un solo datore, verificato
 su cedolini generati con Zucchetti; la privacy detta in modo verificabile («la
-busta e i turni non escono dal telefono», non «non esce nessun dato»: c'è il
-contatore visite).
+busta e i turni non escono dal telefono», non «non esce nessun dato»: il
+server vede comunque le visite, come per qualunque sito).
 
 **SEO:** «calcolo stipendio netto» è affollatissimo (giornali, patronati,
 calcolatori); sul conguaglio con restituzione ci sono solo articoli, nessuno
@@ -191,4 +198,5 @@ una ricerca ha trovato (fonti di settore, testi originali non letti):
 3. Togliere `noindex` dalla vetrina quando il nome è definitivo.
 4. Portare in produzione (deploy manuale, lo fa chi mantiene il progetto).
 5. Verifica legale, poi eventualmente la busta di dicembre spiegata.
-6. Raccogliere i volumi di ricerca veri e decidere le pagine per la SEO.
+6. Raccogliere i volumi di ricerca veri e decidere le pagine per la SEO. Volumi relativi
+   e domini raccolti il 27/11: `docs/strategia/seo-e-domini-2026-11.md`.

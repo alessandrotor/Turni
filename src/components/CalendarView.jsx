@@ -1,19 +1,19 @@
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import useModalDismiss from '../hooks/useModalDismiss';
 import {
-  formatDate, formatMonthYear, isToday, isWeekend,
+  formatDate, formatMonthYear,
   addMonths, getMonthStart, getDaysInMonth, isCurrentMonth, formatPayrollRange,
 } from '../utils/dates';
 import { calcShiftMinutes, calcTotalPay, formatCurrency, lordoTurno, parseNum } from '../motore/pay';
 import { TIPO, ETICHETTA, tipoTurno } from '../motore/assenze';
-import Icona, { ICONA_TIPO } from './Icona';
+import Icona from './Icona';
 import { isMensilizzato } from '../motore/ccnl';
 import { calcBonusMargin, BONUS_STATUS, margineInOre } from '../motore/bonus';
 import { rischioRestituzione, quotaPotenziale, dataDiRiferimento, costoSoglia, posizioneRispettoSoglia, mancaAlPareggio, POSIZIONE, confrontoConSoglia } from '../motore/restituzione';
 import { festivitaSenzaTurno, giornateFestive } from '../utils/festivita-non-lavorate';
-import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './AvvisoFisco'; import CiPerdo from './CiPerdo'; /* import PermessiRol from './PermessiRol'; — sospesa su Beta, vedi sotto */ import BarraSelezione from './BarraSelezione'; import useSelezioneGiorni from '../hooks/useSelezioneGiorni'; // import CopiaSettimana from './CopiaSettimana'; — sospesa, vedi il file
+import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './AvvisoFisco'; import CiPerdo from './CiPerdo'; /* import PermessiRol from './PermessiRol'; — sospesa su Beta, vedi sotto */ import BarraSelezione from './BarraSelezione'; import useSelezioneGiorni from '../hooks/useSelezioneGiorni'; import useScorrimento from '../hooks/useScorrimento'; // import CopiaSettimana from './CopiaSettimana'; — sospesa, vedi il file
 import { ENABLE_MESE_PAGA } from '../config/features';
-import { accettatoInvioFoto, accettaInvioFoto } from '../services/gemini';
+import { accettatoInvioFoto, accettaInvioFoto } from '../utils/invio-foto';
 import { minutiGiornoAssenza } from '../motore/assenze';
 import { EXTRA_MONTHS, projectAnnualIncome } from '../motore/net';
 import { ENABLE_NET_CALC } from '../config/features';
@@ -21,20 +21,9 @@ import useMonthlyNet from '../hooks/useMonthlyNet';
 
 // Aliquota contributiva: fino a 3 decimali, senza zeri inutili in coda
 // (9,19% e 0,267%, non 9,190% né 0,300%).
-const fmtPct = (pct) => String(Number(pct.toFixed(3))).replace('.', ',');
-
-// Da dove arriva il reddito annuo di riferimento, per dirlo all'utente.
-const PROJECTION_LABEL = {
-  // 'previsione' è il caso normale; gli altri tre rispondono a domande diverse (projectAnnualIncome).
-  previsione: 'da quanto hai segnato più i mesi che restano',
-  contratto: 'da contratto',
-  maturato: 'dal maturato annualizzato',
-  manuale: 'inserita a mano',
-};
 import { exportShiftsExcel, exportShiftsPDF } from '../services/export';
 import ImportModal from './ImportModal';
 import ImportTesto from './ImportTesto';
-import CifraCheCambia from './CifraCheCambia';
 import FlussoOre from './FlussoOre';
 import { flussoOre } from '../motore/flusso-ore';
 import DebugUso from './DebugUso';
@@ -42,12 +31,14 @@ import TimelineView from './TimelineView';
 import ShareWeekModal from './ShareWeekModal';
 import useOccupato from '../hooks/useOccupato';
 import useOggi from '../hooks/useOggi';
+import SoldiMese from './SoldiMese';
 import useSfoglio from '../hooks/useSfoglio';
 import { KEY_CAL_LAYOUT } from '../services/backup';
 
-import { intervalloCella } from '../utils/orario-cella';
 import { stimaConguaglio } from '../motore/conguaglio';
-import { numeroIt, euroCella, scriviForchetta } from '../utils/formato';
+import { numeroIt, scriviForchetta, fmtPct, formatMinutesShort } from '../utils/formato';
+import PassaggiNetto from './PassaggiNetto';
+import GrigliaMese from './GrigliaMese';
 import { PopupMese, PopupConguaglio, PopupSoglia } from './PopupFiscali';
 import RiquadroTI from './RiquadroTI';
 import NetPillole, { PillolaPremio } from './NetPillole';
@@ -58,29 +49,6 @@ import { tipoDiErrore, TITOLO_ERRORE } from '../utils/errore-import';
 // La forchetta a dieci euro: una cifra al centesimo prometterebbe una
 // precisione che la stima non ha.
 
-const DAY_HEADERS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
-
-// I minuti non sono sempre interi (24 × 4,3 = 103,19999…): senza arrotondare uscirebbe
-// «6h 30.00000000000091m».
-function formatMinutesShort(mins) {
-  const total = Math.round(mins);
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return m > 0 ? `${h}h ${m}m` : `${h}h`;
-}
-
-// Ore di una giornata, assenze comprese: è il totale che quel giorno vale in
-// busta, non le sole ore lavorate.
-const minutiDelGiorno = (turni) => turni.reduce((somma, s) => somma + calcShiftMinutes(s), 0);
-
-// «18–23³⁰»: inizio E fine del turno, nel formato corto di utils/orario-cella.js.
-function Ora({ p }) {
-  return <>{p.ore}{p.minuti && <sup className="cal-ora-min">{p.minuti}</sup>}</>;
-}
-function IntervalloCella({ s }) {
-  const { inizio, fine } = intervalloCella(s.startTime, s.endTime);
-  return <><Ora p={inizio} />{fine && <>–<Ora p={fine} /></>}</>;
-}
 
 export default function CalendarView({
   currentMonth,
@@ -127,12 +95,12 @@ export default function CalendarView({
   // Default al mese di CALENDARIO: chi segna i turni pensa in mesi solari.
   const [exportPeriod, setExportPeriod] = useState('calendar');
   // Avvertenza sull'invio della foto: mostrata una volta sola, ricordata nel
-  // browser. Vedi `accettatoInvioFoto` in services/gemini.js.
+  // browser. Vedi `accettatoInvioFoto` in utils/invio-foto.js.
   const [mostraAvvisoFoto, setMostraAvvisoFoto] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [contiBonusAperti, setContiBonusAperti] = useState(false);
   const [conguaglioAperto, setConguaglioAperto] = useState(false);
-  const [meseSpiegato, setMeseSpiegato] = useState(false);
+  const [meseSpiegato, setMeseSpiegato] = useState(false); const compatto = useScorrimento(160, 40);
   // Il bonus dei mesi del montante copiato dalle buste: campo facoltativo nel
   // popup, scritto in `settings` solo quando si lascia il campo.
   const [busteBozza, setBusteBozza] = useState({});
@@ -372,7 +340,7 @@ export default function CalendarView({
   const chiaveMese = `${year}-${String(month + 1).padStart(2, '0')}`;
   const {
     monthKey, perMonthBonus, fixedMonthlyTotal,
-    netProjection, netBasis, extraThisMonth, monthGross,
+    netProjection, netBasis, extraThisMonth, monthGross, senzaMensilita,
     netMonth, netMonthSimulato, tiSePresente, monthNet, monthTfr,
     tiInfo, effectiveRatePct, addizionaliPct, showNetPanel: showNetPanelRaw, statoAnno, nettoSenzaFisco,
     riferimento,
@@ -627,7 +595,7 @@ export default function CalendarView({
   return (
     <div className="calendar-view">
       {/* Month navigation & Layout toggle */}
-      <div className="cal-header">
+      <div className={`cal-header${compatto ? ' cal-header--compatto' : ''}`}>
         {/* Il mese fra le sue frecce, i comandi della vista a destra, tutto su
             una riga: su 360 px le frecce finivano una sopra l'altra e
             l'intestazione agganciata si mangiava due righe di calendario. */}
@@ -692,28 +660,9 @@ export default function CalendarView({
           </button>
         </div>
 
-        {/* IL NUMERO PER CUI SI APRE L'APP, dove lo si vede sempre.
-            «Retribuzione stimata» esisteva già, ma sotto l'intera griglia: non
-            era mai sullo schermo insieme al calendario, e in vista agenda
-            finiva sotto trenta schede. Qui sta nella barra agganciata, quindi
-            segue lo scorrimento e c'è mentre si segna un turno.
-            Sotto resta il riepilogo completo, con le voci di busta: questa è la
-            risposta, quello è il perché. */}
-        {pay !== null && (
-          <div className="cal-header-soldi">
-            {/* UN SOLO LORDO in tutta la schermata: quello del mese come lo
-                compone il motore (`lordoDelMese`: turni + voci fisse + bonus
-                spuntato + 13ª/14ª), coi centesimi. La barra diceva 1.200 (i
-                soli turni, arrotondati), il riepilogo 1199,86 e il netto
-                partiva da 1329,86: tre cifre per la stessa domanda.
-                La 13ª/14ª si dice: a dicembre, a turni vuoti, sembrava paga. */}
-            <CifraCheCambia className="cal-header-soldi-val" valore={monthGross} chiave={monthKey} segnale={totalMins}
-              title={`${formatCurrency(monthGross)} lordi in ${formatMonthYear(currentMonth)}`} />
-            <span className="cal-header-soldi-ore">{formatMinutesShort(totalMins)}</span>
-            <span className="cal-header-soldi-eti">lordo stimato{extraThisMonth > 0 && <span className="cal-header-soldi-extra">
-              di cui {currentMonth.getMonth() === 11 ? '13ª' : '14ª'} {formatCurrency(extraThisMonth)}</span>}</span>
-          </div>
-        )}
+        {/* Il lordo del mese, e a dicembre/giugno la mensilità a parte: SoldiMese.jsx. */}
+        {pay !== null && <SoldiMese lordo={monthGross} senzaMensilita={senzaMensilita} extraMese={extraThisMonth} anno={year} mese={month}
+          settings={settings} oggi={oggi} minuti={totalMins} chiave={monthKey} titolo={formatMonthYear(currentMonth)} />}
       </div>
 
       {/* Il calendario vuoto non dice da dove si comincia. Non è una domanda e
@@ -792,106 +741,9 @@ export default function CalendarView({
           mostraEuro={mostraEuro}
         />
       ) : (
-        // Le righe dei giorni hanno TUTTE la stessa altezza, quella della più alta (`1fr` con un
-        // contenitore senza altezza): altrimenti una pill a capo allunga una sola settimana.
-        <div
-          className="cal-grid"
-          style={{ gridTemplateRows: `auto repeat(${Math.ceil(cells.length / 7)}, minmax(4.5rem, 1fr))` }}
-        >
-          {DAY_HEADERS.map(d => (
-            <div key={d} className="cal-day-header">{d}</div>
-          ))}
-
-          {cells.map((dayNum, i) => {
-            if (!dayNum) return <div key={`e${i}`} className="cal-cell cal-cell--empty" />;
-
-            const date = new Date(year, month, dayNum);
-            const dateStr = formatDate(date);
-            const dayShifts = byDate[dateStr] || [];
-            const today = isToday(date);
-            const weekend = isWeekend(date);
-
-            // La cella è un contenitore cliccabile, non un pulsante (annidare controlli in un
-            // role="button" è invalido): i comandi veri sono i <button> qui dentro.
-            return (
-              <div
-                key={dateStr}
-                ref={dateStr === focusDate ? focusCellRef : null}
-                className={[
-                  'cal-cell',
-                  today ? 'cal-cell--today' : '',
-                  weekend ? 'cal-cell--weekend' : '',
-                  dateStr === focusDate ? 'cal-cell--focus' : '',
-                  dayShifts.some(s => s.note) ? 'cal-cell--nota' : '', // una nota si vede a colpo d'occhio
-                ].join(' ')}
-                onClick={e => { if (e.target === e.currentTarget) onAddShift(dateStr); }} {...sel.props(dateStr, dayShifts.length === 0, dayShifts)}
-              >
-                <button
-                  type="button"
-                  className="cal-cell-add"
-                  onClick={() => onAddShift(dateStr)}
-                  aria-label={`Aggiungi turno il ${dayNum}/${month + 1}`}
-                >
-                  <span className={`cal-day-num${today ? ' cal-day-num--today' : ''}`}>
-                    {dayNum}
-                  </span>
-                </button>
-                <div className="cal-shifts">
-                  {dayShifts.map(s => {
-                    const t = tipoTurno(s);
-                    // Un'assenza non ha un orario da mostrare: al suo posto va
-                    // l'icona del tipo, che è l'informazione vera di quel giorno.
-                    const assente = t !== TIPO.LAVORO;
-                    const ore = calcShiftMinutes(s) / 60;
-                    return (
-                      <button
-                        key={s.id} data-turno={s.id}
-                        type="button"
-                        className={`cal-shift-pill${assente ? ` cal-shift-pill--${t}` : ''}`}
-                        onClick={e => { e.stopPropagation(); onEditShift(s); }}
-                        title={assente
-                          ? `${ETICHETTA[t]} · ${ore} h${s.note ? ` | ${s.note}` : ''}`
-                          : `${s.startTime}–${s.endTime}${s.note ? ` | ${s.note}` : ''}`}
-                        aria-label={assente
-                          ? `Modifica ${ETICHETTA[t].toLowerCase()} del ${dayNum}/${month + 1}`
-                          : `Modifica turno ${s.startTime}–${s.endTime}`}
-                      >
-                        {assente ? <Icona nome={ICONA_TIPO[t]} piastrella /> : <IntervalloCella s={s} />}
-                      </button>
-                    );
-                  })}
-                </div>
-                {/* Il totale della giornata: le pill dicono quando, questo
-                    quanto. Con più turni andrebbe sommato a mente, e la pausa
-                    di un turno spezzato non si conta. */}
-                {dayShifts.length > 0 && (
-                  <span
-                    className="cal-day-total"
-                    title={dayShifts.length > 1
-                      ? `${dayShifts.length} turni, ${formatMinutesShort(minutiDelGiorno(dayShifts))} in totale`
-                      : `${formatMinutesShort(minutiDelGiorno(dayShifts))} in questa giornata`}
-                  >
-                    {formatMinutesShort(minutiDelGiorno(dayShifts))}
-                  </span>
-                )}
-                {/* Quanto vale la giornata, se l'utente ha chiesto di vederlo.
-                    Arrotondato all'euro: nella cella servono tre cifre che si
-                    leggano di sfuggita, non il centesimo — quello sta
-                    nell'agenda e nel riepilogo. Niente «0 €» quando manca la
-                    paga oraria: uno zero sembrerebbe un turno non pagato invece
-                    che un dato che non c'è. */}
-                {mostraEuro && euroDelGiorno(dayShifts) !== null && (
-                  <span
-                    className="cal-day-euro"
-                    title={`${formatCurrency(euroDelGiorno(dayShifts))} lordi in questa giornata`}
-                  >
-                    {euroCella(euroDelGiorno(dayShifts))}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <GrigliaMese cells={cells} year={year} month={month} byDate={byDate} allShifts={allShifts}
+          payByShift={payByShift} focusDate={focusDate} focusCellRef={focusCellRef} sel={sel}
+          onAddShift={onAddShift} onEditShift={onEditShift} mostraEuro={mostraEuro} euroDelGiorno={euroDelGiorno} />
       )}
       </div>
       </div>
@@ -1095,212 +947,11 @@ export default function CalendarView({
               {showNetDetail ? 'Chiudi ▲' : 'Vedi i passaggi ▼'}
             </button>
 
-            {/* TRE PASSI prima, la busta voce per voce dopo, a richiesta. Il
-                dettaglio completo non sparisce: è quello che serve a chi
-                confronta con il cedolino, ma non deve essere la prima cosa. */}
-            {showNetDetail && (
-              <div className="net-passi">
-                <div className="net-passo">
-                  <span className="net-passo-nome">
-                    1. Turni
-                    <span className="net-passo-sotto">
-                      {counted.length - assenze.giorni} {counted.length - assenze.giorni === 1 ? 'turno' : 'turni'}, {formatMinutesShort(totalMins - assenze.minuti)}
-                      {assenze.giorni > 0 && `, ${assenze.dettaglioGiorni}`}
-                      {vociOltreTurni.length > 0 && ' e voci fisse'}
-                    </span>
-                  </span>
-                  <span className="net-passo-cifra">{fmt0(netVisto.gross)}</span>
-                </div>
-                <div className="net-passo">
-                  <span className="net-passo-nome">
-                    2. Trattenute
-                    <span className="net-passo-sotto">contributi INPS e tasse</span>
-                  </span>
-                  <span className="net-passo-cifra">−{fmt0(netVisto.trattenute)}</span>
-                </div>
-                {netVisto.bonus > 0 || netVisto.tfr > 0 ? (
-                  <div className="net-passo net-passo--piu">
-                    <span className="net-passo-nome">
-                      3. In più in busta
-                      <span className="net-passo-sotto">
-                        {[
-                          netVisto.trattamentoIntegrativo > 0 && 'tratt. integrativo',
-                          netVisto.bonusCuneo > 0 && 'indennità L. 207/24',
-                          netVisto.tfr > 0 && 'anticipo TFR',
-                        ].filter(Boolean).join(', ')}
-                      </span>
-                    </span>
-                    <span className="net-passo-cifra">
-                      +{fmt0(netVisto.bonus + netVisto.tfr)}
-                    </span>
-                  </div>
-                ) : null}
-                <div className="net-passo net-passo--totale">
-                  <span className="net-passo-nome">Netto stimato</span>
-                  <span className="net-passo-cifra">{fmt0(netVisto.net)}</span>
-                </div>
-                {proiezioneParziale && !showNetBusta && (
-                  <div className="net-subnote net-subnote--warn">
-                    <Icona nome="avviso" /> Nel {year} hai turni in {mesiConTurni} mes{mesiConTurni === 1 ? 'e' : 'i'} su{' '}
-                    {mesiTrascorsi}: i mesi vuoti contano zero e possono cambiare questi numeri.
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="net-toggle"
-                  onClick={() => setShowNetBusta(v => !v)}
-                  aria-expanded={showNetBusta}
-                >
-                  {showNetBusta ? 'Nascondi le voci ▲' : 'Voce per voce, come in busta ▼'}
-                </button>
-              </div>
-            )}
-
-            {showNetDetail && showNetBusta && (
-              <div className="net-detail">
-                {/* Stile busta paga: un solo lordo in cima */}
-                <div className="net-line net-line--head">
-                  <span>Lordo del mese</span><span>{fmt0(netVisto.gross)}</span>
-                </div>
-
-                <div className="net-group-label">Trattenute</div>
-                {netVisto.contributiRighe.map(r => (
-                  <div className="net-line net-line--ded" key={r.label}>
-                    <span>{r.label}{r.pct != null && ` (${fmtPct(r.pct)}%)`}</span>
-                    <span>−{fmt0(r.importo)}</span>
-                  </div>
-                ))}
-                <div className="net-line net-line--info">
-                  <span>Imponibile fiscale</span><span>{fmt0(netVisto.imponibile)}</span>
-                </div>
-                {netVisto.imponibileExtra > 0 && (
-                  <div className="net-subnote">
-                    di cui {fmt0(netVisto.imponibileExtra)} di mensilità aggiuntiva, tassata a parte
-                    (aliquota {(netVisto.irpefExtra / netVisto.imponibileExtra * 100).toFixed(0)}%, senza detrazioni)
-                  </div>
-                )}
-
-                {/* IRPEF come in busta paga: lorda, detrazioni, netta */}
-                <div className="net-irpef-label">IRPEF</div>
-                <div className="net-line net-line--calc">
-                  <span>Lorda ({netVisto.imponibile > 0 ? (netVisto.irpefLorda / netVisto.imponibile * 100).toFixed(0) : 0}% dell'imponibile)</span>
-                  <span>{fmt0(netVisto.irpefLorda)}</span>
-                </div>
-                {/* Si mostra la quota CAPIENTE: quando la detrazione supera
-                    l'imposta il conto resta giusto lo stesso, ma «157 − 161 = 0»
-                    si legge come uno sbaglio. In busta compare la parte capiente. */}
-                <div className="net-line net-line--calc">
-                  <span>− Detrazioni lavoro dip.</span><span className="pos">−{fmt0(netVisto.detrazioniApplicate)}</span>
-                </div>
-                {netVisto.detrazioni - netVisto.detrazioniApplicate > 0.5 && (
-                  <div className="net-subnote">
-                    ne spetterebbero {fmt0(netVisto.detrazioni)}, ma l'imposta del mese è più
-                    bassa: la parte eccedente non si recupera qui
-                  </div>
-                )}
-                <div className="net-line net-line--calc net-line--calc-strong">
-                  <span>= Netta (trattenuta)</span><span>−{fmt0(netVisto.irpefNetta)}</span>
-                </div>
-
-                {(netVisto.addRegionale + netVisto.addComunale) > 0 && (
-                  <div className="net-line net-line--ded">
-                    <span className="tooltip-wrap">
-                      <button type="button" className="linklike" aria-describedby="net-tip-add">Addizionali reg./com.</button>
-                      <span className="tooltip-bubble" role="tooltip" id="net-tip-add">
-                        Tasse locali (regione e comune) calcolate sul reddito imponibile,
-                        trattenute ogni mese in busta.
-                      </span>
-                      {' '}({addizionaliPct}%)
-                    </span>
-                    <span>−{fmt0(netVisto.addRegionale + netVisto.addComunale)}</span>
-                  </div>
-                )}
-                {netVisto.trattenuteFisse > 0 && (
-                  <div className="net-line net-line--ded">
-                    <span>Trattenute fisse</span>
-                    <span>−{fmt0(netVisto.trattenuteFisse)}</span>
-                  </div>
-                )}
-                <div className="net-line net-line--subtotal">
-                  <span>Totale trattenute ({(netVisto.trattenute / netVisto.gross * 100).toFixed(1)}%)</span>
-                  <span>−{fmt0(netVisto.trattenute)}</span>
-                </div>
-
-                {/* Competenze aggiuntive (quote mensili) */}
-                {(netVisto.bonus > 0 || netVisto.tfr > 0) && (
-                  <>
-                    <div className="net-group-label">Competenze in busta (a parte)</div>
-                    {netVisto.trattamentoIntegrativo > 0 && (
-                      <div className="net-line net-line--bonus">
-                        <span className="tooltip-wrap">
-                          <button type="button" className="linklike" aria-describedby="net-tip-ti">Trattamento integrativo</button>
-                          <span className="tooltip-bubble" role="tooltip" id="net-tip-ti">
-                            Ex bonus Renzi: spetta con un reddito imponibile fino a 28.000
-                            €/anno, se l'imposta dovuta supera le detrazioni.
-                          </span>
-                          {' '}(quota mese)
-                        </span>
-                        <span>+{fmt0(netVisto.trattamentoIntegrativo)}</span>
-                      </div>
-                    )}
-                    {netVisto.bonusCuneo > 0 && (
-                      <div className="net-line net-line--bonus">
-                        <span className="tooltip-wrap">
-                          <button type="button" className="linklike" aria-describedby="net-tip-cuneo">Indennità 207/2024</button>
-                          <span className="tooltip-bubble" role="tooltip" id="net-tip-cuneo">
-                            Sconto sui contributi (legge di bilancio 2025) per redditi fino
-                            a 40.000 €/anno: aumenta il netto senza toccare il lordo.
-                          </span>
-                          {' '}({(netVisto.cuneoPct * 100).toFixed(1).replace('.', ',')}% dell'imponibile)
-                        </span>
-                        <span>+{fmt0(netVisto.bonusCuneo)}</span>
-                      </div>
-                    )}
-                    {netVisto.tfr > 0 && (
-                      <>
-                        <div className="net-line net-line--bonus"><span>Anticipo TFR (quota mese)</span><span>+{fmt0(netVisto.tfr)}</span></div>
-                        <div className="net-subnote">
-                          lordo {fmt0(netVisto.tfrLordo)} − imposta separata ~{(netVisto.aliqTfr * 100).toFixed(0)}% {fmt0(netVisto.tfrImposta)}
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-
-                {/* La regola del mese (la stima dell'anno) non sta più qui: ha la sua
-                    riga nel riquadro del netto e il suo popup, «perché?». */}
-                <div className="net-subnote">
-                  Sull'anno, la stima è {fmt0(netBasis)} € lordi ({PROJECTION_LABEL[netProjection.source]}):
-                  serve per il bonus e per la stima di dicembre qui sotto, non per questo netto.
-                  Puoi correggerla in Impostazioni.
-                </div>
-                {/* Proiezione costruita su pochi mesi di turni: i mesi dell'anno
-                    senza turni inseriti contano come ZERO e schiacciano la stima
-                    verso il basso. È il modo più facile di farsi negare il
-                    trattamento integrativo per una finta incapienza, quindi va
-                    detto qui, accanto al numero che lo causa. */}
-                {proiezioneParziale && (
-                  <div className="net-subnote net-subnote--warn">
-                    <Icona nome="avviso" /> La stima usa solo i turni inseriti, e nel {year} ne hai in {mesiConTurni}{' '}
-                    mes{mesiConTurni === 1 ? 'e' : 'i'} su {mesiTrascorsi}: i mesi vuoti contano come
-                    zero e abbassano il reddito annuo stimato. Se hai lavorato anche prima, in
-                    Impostazioni metti il <strong>reddito annuo previsto</strong> o il{' '}
-                    <strong>montante già maturato</strong> — da quel numero dipendono detrazioni,
-                    trattamento integrativo e indennità.
-                  </div>
-                )}
-
-                <div className="net-line net-line--total"><span>Netto del mese</span><span>{fmt0(netVisto.net)}</span></div>
-                <p className="net-disclaimer">
-                  Stima indicativa (fiscalità 2026). Le trattenute sono quelle vere della busta paga
-                  (contributi + IRPEF netta + addizionali). Il trattamento integrativo (€1.200/anno)
-                  è rapportato ai giorni del mese (÷365); l'Indennità 207/2024 è la percentuale di
-                  fascia sull'imponibile del mese.
-                  {netMonth.tfr > 0 && ` L'anticipo TFR è ~6,91% del lordo, tassato a parte (tassazione separata ~${(netMonth.aliqTfr * 100).toFixed(0)}%, stima).`}
-                  {' '}Non sostituisce la busta paga né il conguaglio.
-                </p>
-              </div>
-            )}
+            <PassaggiNetto aperto={showNetDetail} showNetBusta={showNetBusta} setShowNetBusta={setShowNetBusta}
+              netVisto={netVisto} netMonth={netMonth} counted={counted} assenze={assenze} totalMins={totalMins}
+              vociOltreTurni={vociOltreTurni} proiezioneParziale={proiezioneParziale} year={year}
+              mesiConTurni={mesiConTurni} mesiTrascorsi={mesiTrascorsi} addizionaliPct={addizionaliPct}
+              netBasis={netBasis} netProjection={netProjection} />
           </div>
         )}
 

@@ -1,11 +1,11 @@
 import { useRef } from 'react';
-import { parseDate, formatDayShort, minutesDiff, formatMinutes } from '../utils/dates';
+import { parseDate, formatDayShort, minutiVeri, formatMinutes } from '../utils/dates';
 import useModalDismiss from '../hooks/useModalDismiss';
 import { turniDaImportare } from '../utils/import-turni';
 import Icona from './Icona';
 
 export function ShiftPreviewRow({ shift }) {
-  const mins = minutesDiff(shift.startTime, shift.endTime) - (shift.breakMinutes || 0);
+  const mins = minutiVeri(shift.date, shift.startTime, shift.endTime) - (shift.breakMinutes || 0);
   const date = parseDate(shift.date);
   const dayName = formatDayShort(date);
   const [y, m, d] = shift.date.split('-');
@@ -57,7 +57,7 @@ export default function ImportModal({ shifts, esistenti = [], workerName, onConf
   // Totale ore di tutti i turni riconosciuti: un colpo d'occhio per accorgersi
   // subito se il conteggio non torna (orario letto male, turno di troppo...).
   const totalMinutes = shifts.reduce(
-    (sum, s) => sum + Math.max(0, minutesDiff(s.startTime, s.endTime) - (s.breakMinutes || 0)),
+    (sum, s) => sum + Math.max(0, minutiVeri(s.date, s.startTime, s.endTime) - (s.breakMinutes || 0)),
     0,
   );
 
