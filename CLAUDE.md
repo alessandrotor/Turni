@@ -257,17 +257,12 @@ quanto costa scoprire a dicembre che non spettava.
   Da qui i tre casi dell'avviso — sotto, dentro la buca, oltre — invece di un
   allarme unico che gridava anche a chi non stava più perdendo niente.
   → `check-costo-soglia.mjs`, `costoSoglia()`
-- **Il rimedio sta accanto al numero.** La casella che toglie il tratt.
-  integrativo dai conti viveva in Impostazioni come «Forza esclusione TI
-  (override, va a conguaglio)», in gergo delle paghe. Ora si legge («Se in busta
-  non compare più, spunta qui»: l'app invita a controllare la busta, non dice di
-  fare richieste al datore, per regola di chi mantiene il progetto), e la
-  casella è dentro il riquadro rosso: mandare a cercare un interruttore chi
-  ha appena letto di dover restituire dei soldi significa che non lo troverà.
-  Sotto la soglia però la trattenuta è solo un «se»: lì la casella sta in
-  «Dettagli» (snellimento del 30/11/2026), e torna a vista appena la soglia
-  è superata.
-  Per la stessa ragione la domanda «e se lo prendessi tutti i mesi?» è una
+- **Niente casella «tolgo il tratt. integrativo dai conti»** (tolta il
+  3/12/2026 da chi mantiene il progetto): serviva a chi chiedeva al datore di
+  non darlo più, e l'app non suggerisce passi verso il datore. Chi l'aveva
+  spuntata vede ancora «Segnato come sospeso» con «Annulla», per tornare
+  indietro; nessuno la può più spuntare.
+  La domanda «e se lo prendessi tutti i mesi?» è una
   casella dentro quel riquadro, sotto il previsto di fine anno: non tocca i
   dati salvati e non sostituisce la cifra vera, le si affianca — serve a
   confrontare. E risponde con l'esito, non col lordo: «+1.080 €» non dice se

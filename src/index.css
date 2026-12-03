@@ -2039,13 +2039,6 @@ input, select, textarea { font: inherit; }
   margin-top: .1rem;
 }
 
-.bonus-rischio-scelta {
-  align-self: flex-start;
-  margin-top: .6rem;
-  font-size: .85rem;
-  font-weight: 600;
-}
-
 /* ── Aumenti di paga ────────────────────────────────────────────── */
 .rate-changes {
   display: flex;

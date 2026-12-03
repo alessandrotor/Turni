@@ -14,7 +14,7 @@ import { euroCella, scriviForchetta, saldoConSegno } from '../utils/formato';
 import { BONUS_STATUS, margineInOre } from '../motore/bonus';
 import { CAUSA, POSIZIONE } from '../motore/restituzione';
 import { righeDiDicembre } from '../motore/conguaglio';
-import { tiSospeso, patchTiSospeso } from '../motore/net';
+import { patchTiSospeso } from '../motore/net';
 import { useEffect, useState } from 'react';
 import Icona from './Icona';
 import FondoPensione from './FondoPensione';
@@ -22,19 +22,6 @@ import { ENABLE_FONDO_PENSIONE } from '../config/features';
 import Bilancia from './Bilancia';
 import useOggi from '../hooks/useOggi';
 import { confrontaStima, KEY_STIMA } from '../utils/salto-stima';
-
-function Sospendi({ settings, onUpdateSettings }) {
-  return (
-    <label className="check-row bonus-rischio-scelta">
-      <input
-        type="checkbox"
-        checked={tiSospeso(settings)}
-        onChange={(e) => onUpdateSettings(patchTiSospeso(e.target.checked))}
-      />
-      <span>Se in busta non compare più, spunta qui</span>
-    </label>
-  );
-}
 
 // Il conguaglio in parole: perché a dicembre c'è una cifra in più o in meno.
 const SOTTO_CONGUAGLIO = {
@@ -184,12 +171,11 @@ export default function RiquadroTI({ anno = null,
   const tetto = bonus.thresholdFullGross;
   const sospeso = rischio.causa === CAUSA.RINUNCIATO;
   const vicino = bonus.status === BONUS_STATUS.PIENO && bonus.nearThreshold;
-  const sottoSoglia = posizione !== POSIZIONE.DENTRO && posizione !== POSIZIONE.OLTRE;
   const quanto = (euro, ore) => (ore !== null && ore !== undefined ? `~${ore} ore` : euroCella(euro));
 
   // 1) LO STATO: un titolo breve e la risposta in grande. I tre casi non sono tre intensità
   // dello stesso allarme (vedi `costoSoglia`); la cassa che torna indietro si dice come cassa.
-  let titolo, tono, grande = null, sospendi = false;
+  let titolo, tono, grande = null;
   if (sospeso) {
     titolo = 'sospeso'; tono = GRIGIO;
     grande = (
@@ -200,7 +186,6 @@ export default function RiquadroTI({ anno = null,
     );
   } else if (posizione === POSIZIONE.OLTRE) {
     titolo = rischio.daRestituire > 0 ? 'oltre la soglia, di questo passo' : 'oltre la soglia'; tono = rischio.daRestituire > 0 ? ARANCIO : VERDE;
-    sospendi = rischio.daRestituire > 0;
     if (dicembre) grande = null;
     else if (rischio.daRestituire > 0) {
       grande = (
@@ -220,7 +205,7 @@ export default function RiquadroTI({ anno = null,
       );
     }
   } else if (posizione === POSIZIONE.DENTRO) {
-    titolo = 'appena sopra la soglia'; tono = ARANCIO; sospendi = rischio.daRestituire > 0;
+    titolo = 'appena sopra la soglia'; tono = ARANCIO;
     grande = (
       <Grande icona="orologio" colore={ARANCIO} sotto={<>per tornare in pari. {perche}</>}>
         ancora {quanto(mancaPareggio, mancaOre)}
@@ -228,7 +213,6 @@ export default function RiquadroTI({ anno = null,
     );
   } else if (bonus.status === BONUS_STATUS.PIENO) {
     titolo = vicino ? 'sei vicino alla soglia' : 'resti sotto la soglia'; tono = vicino ? ARANCIO : VERDE;
-    sospendi = vicino;
     grande = bonus.marginToFull > 0 && (
       <Grande icona="orologio" colore={tono} sotto={<>prima della soglia, in tutto l'anno. {perche}</>}>
         ancora {quanto(bonus.marginToFull, bonus.oreResidue)}
@@ -326,9 +310,6 @@ export default function RiquadroTI({ anno = null,
 
       {/* Fondo pensione: funzione futura, spenta dal flag (config/features.js). */}
       {ENABLE_FONDO_PENSIONE && !sospeso && anno && <FondoPensione lordoAnno={bonus.income} settings={settings} anno={anno} />}
-      {/* Il rimedio sta accanto al numero quando il numero è una trattenuta (oltre o appena
-          sopra la soglia); sotto la soglia è un «se», e la casella sta nei Dettagli. */}
-      {sospendi && !sottoSoglia && <Sospendi settings={settings} onUpdateSettings={onUpdateSettings} />}
       {avvisoMontante}
 
       {/* 4) I DETTAGLI: la soglia in euro (prima il lordo, poi i 15.000 di ogni guida),
@@ -356,7 +337,6 @@ export default function RiquadroTI({ anno = null,
               se la superi li ridai a dicembre, e lo stesso conguaglio ti rende le tasse in più.
             </p>
           )}
-          {sospendi && sottoSoglia && <Sospendi settings={settings} onUpdateSettings={onUpdateSettings} />}
           {puoSimulareBonus && (
             <div className="simula-bonus">
               <label className="check-row" htmlFor="simula-bonus">
