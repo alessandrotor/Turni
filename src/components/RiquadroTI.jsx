@@ -20,6 +20,7 @@ import Icona from './Icona';
 import FondoPensione from './FondoPensione';
 import { ENABLE_FONDO_PENSIONE } from '../config/features';
 import Bilancia from './Bilancia';
+import ScalinoOre from './ScalinoOre';
 import useOggi from '../hooks/useOggi';
 import { confrontaStima, KEY_STIMA } from '../utils/salto-stima';
 
@@ -153,7 +154,7 @@ function AvvisoSalto({ salto }) {
 }
 
 export default function RiquadroTI({ anno = null,
-  bonus, rischio, posizione, costo, mancaPareggio, mancaOre, tiFinora, annualGross,
+  bonus, rischio, posizione, costo, mancaPareggio, scalino, tiFinora, annualGross,
   settings, onUpdateSettings, onPerche, avvisoMontante,
   conguaglio, forchettaScritta, onApriConguaglio,
   puoSimulareBonus, simulaBonus, setSimulaBonus, monthlyBonusAmount,
@@ -208,7 +209,7 @@ export default function RiquadroTI({ anno = null,
     titolo = 'appena sopra la soglia'; tono = ARANCIO;
     grande = (
       <Grande icona="orologio" colore={ARANCIO} sotto={<>per tornare in pari. {perche}</>}>
-        ancora {quanto(mancaPareggio, mancaOre)}
+        ancora {quanto(mancaPareggio, null)}
       </Grande>
     );
   } else if (bonus.status === BONUS_STATUS.PIENO) {
@@ -234,6 +235,9 @@ export default function RiquadroTI({ anno = null,
   // Il costo del superarla si mostra a chi ci è vicino: a 300 ore di distanza è un allarme fuori luogo.
   const daRestituire = posizione === POSIZIONE.DENTRO ? rischio.daRestituire : (vicino ? tiFinora : 0);
   const bilancia = !sospeso && (vicino || posizione === POSIZIONE.DENTRO) && costo?.perditaMax > 0 && costo.voci?.bonus < 0;
+  // Vicino alla soglia o dentro la buca, la risposta sono le ORE: quante ne stanno sotto
+  // e quante per uscirne, col disegno (dicembre 2026). Prende il posto di risposta e barra.
+  const inOre = bilancia && scalino != null;
   const cong = conguaglio && {
     titolo: conguaglio.direzione === 'credito' ? 'Ti ridanno' : conguaglio.direzione === 'debito' ? 'Ti riprendono' : 'Conguaglio',
     colore: conguaglio.direzione === 'credito' ? VERDE : conguaglio.direzione === 'debito' ? ROSSO : GRIGIO,
@@ -250,9 +254,9 @@ export default function RiquadroTI({ anno = null,
         </span>
       </div>
 
-      {grande}
+      {inOre ? <ScalinoOre scalino={scalino} perche={perche} /> : grande}
 
-      {tetto > 0 && !sospeso && (
+      {tetto > 0 && !sospeso && !inOre && (
         <div className={`ti-barra ti-barra--${classe}`} role="img"
           aria-label={`Guadagnato finora ${euroCella(annualGross)}, previsto a dicembre ${euroCella(bonus.income)}, soglia ${euroCella(tetto)} lordi`}>
           <div className="ti-barra-binario">
@@ -289,15 +293,15 @@ export default function RiquadroTI({ anno = null,
           perche={perche} rate={rischio.rateizzabile} />
       )}
       {bilancia && (
-        <Riga icona="meno" colore={ROSSO} titolo={posizione === POSIZIONE.DENTRO ? 'Ci perdi al massimo' : 'Se la superi, ci perdi al massimo'}
-          sotto={null} valore={`~${euroCella(costo.perditaMax)}/anno`}
+        <Riga icona="meno" colore={ROSSO} titolo={inOre ? (posizione === POSIZIONE.DENTRO ? 'Perché ci perdi?' : 'Perché in mezzo ci perdi?') : posizione === POSIZIONE.DENTRO ? 'Ci perdi al massimo' : 'Se la superi, ci perdi al massimo'}
+          sotto={null} valore={inOre ? '' : `~${euroCella(costo.perditaMax)}/anno`}
           onClick={() => setBilanciaAperta((v) => !v)} />
       )}
       {bilancia && bilanciaAperta && (
         <Bilancia titolo={posizione === POSIZIONE.DENTRO ? 'Perché ci perdi poco' : 'Se la superi'}
           perso={-costo.voci.bonus} compensa={-costo.voci.bonus - costo.perditaMax} colore={ROSSO}
           conclusione={`Superarla ti costa al massimo ~${euroCella(costo.perditaMax)} l'anno`}
-          sotto={margineInOre(costo.larghezzaBuca, settings) > 0 ? `e bastano ~${margineInOre(costo.larghezzaBuca, settings)} ore in più per recuperarli` : null} />
+          sotto={inOre ? `e con ${scalino.orePari} ore in più da oggi torni in pari` : margineInOre(costo.larghezzaBuca, settings) > 0 ? `e bastano ~${margineInOre(costo.larghezzaBuca, settings)} ore in più per recuperarli` : null} />
       )}
       {cong && !dicembre && (
         <Riga icona="dicembre" colore={cong.colore} titolo={cong.titolo} sotto={SOTTO_CONGUAGLIO[conguaglio.direzione] ?? SOTTO_CONGUAGLIO.incerta}
