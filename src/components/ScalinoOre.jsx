@@ -64,7 +64,7 @@ export default function ScalinoOre({ scalino: s, perche }) {
       </div>
       <div style={{ display: 'flex', gap: '.6rem' }}>
         {sotto && <Tassello colore={ARANCIO} numero={`~${s.oreSoglia} h`} testo="e tieni il tratt. integrativo" />}
-        <Tassello colore={VERDE} numero={`${s.orePari} h`} testo="per uscire dallo scalino" />
+        <Tassello colore={VERDE} numero={`${s.orePari} h`} testo={sotto ? 'in tutto da oggi, per uscire dallo scalino' : 'da oggi, per uscire dallo scalino'} />
       </div>
       <Curva s={s} />
       <p className="bonus-strip-note" style={{ textAlign: 'center', margin: '.35rem 0 .2rem' }}>

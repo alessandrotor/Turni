@@ -294,8 +294,8 @@ quanto costa scoprire a dicembre che non spettava.
   Le cifre sono le voci di `stimaConguaglio`.
   **Vicino alla soglia, o dentro la buca, la risposta sono le ORE** (dicembre
   2026, `ScalinoOre.jsx`): al posto di «ancora ~N ore» e della barra, due
-  tasselli («~6 h e tieni il tratt. integrativo», «24 h per uscire dallo
-  scalino») e il disegno del netto ora per ora, che alla soglia cade e risale
+  tasselli («~6 h e tieni il tratt. integrativo», «24 h in tutto da oggi,
+  per uscire dallo scalino»: le 6 comprese, chiesto da chi mantiene il progetto) e il disegno del netto ora per ora, che alla soglia cade e risale
   fino al pari. La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
   punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
   sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`
