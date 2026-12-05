@@ -47,12 +47,16 @@ export function chiedereInstallazioneIOS({
  * @param {boolean} [stato.strisciaInBasso] la striscia in fondo sta parlando
  * @param {boolean} [stato.installaIOS] `chiedereInstallazioneIOS` è vera
  * @param {boolean} [stato.promemoria] `promemoriaHaDaDire` è vera
- * @returns {'installa'|'promemoria'|'comodita'|null} chi può parlare; il banner
+ * @param {boolean} [stato.backup] `ricordareBackup` è vera: turni che non stanno in nessun backup
+ * @returns {'installa'|'promemoria'|'backup'|'comodita'|null} chi può parlare; il banner
  *   di comodità poi decide da sé se il browser gli dà qualcosa da proporre.
  */
-export function chiParlaInAlto({ strisciaInBasso = false, installaIOS = false, promemoria = false } = {}) {
+export function chiParlaInAlto({ strisciaInBasso = false, installaIOS = false, promemoria = false, backup = false } = {}) {
   if (strisciaInBasso) return null;
   if (installaIOS) return 'installa';
   if (promemoria) return 'promemoria';
+  // Il backup dopo la configurazione: i turni scoperti sono a rischio, ma solo se
+  // succede qualcosa al telefono; una configurazione che manca sbaglia ogni cifra.
+  if (backup) return 'backup';
   return 'comodita';
 }
