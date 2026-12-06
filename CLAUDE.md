@@ -314,8 +314,10 @@ quanto costa scoprire a dicembre che non spettava.
   troppa deduzione toglie la capienza e il tratt. integrativo sparisce; fra
   15.000 e 28.000 lo fa crescere. Dalla norma, non da una busta.
   `versamentoMigliore()`, → `check-fondo-pensione.mjs`
-  **«Ci perdo?» per chi non ha ancora turni** (`CiPerdo.jsx`): una riga accanto
-  a «Turni da un messaggio», niente cifre finché non la si tocca; la finestra
+  **«Ci perdo?» per chi non ha ancora turni** (`CiPerdo.jsx`): una riga sotto
+  il calendario vuoto, «Temi la trattenuta di dicembre? Fai il conto ›» (in
+  cima e col tono d'allarme era la prima cosa che vedeva chi apriva l'app, 6/12/2026),
+  niente cifre finché non la si tocca; la finestra
   chiede il solo lordo dell'anno e risponde con la stessa bilancia del riquadro
   (`Bilancia.jsx`, condivisa). Coi turni la riga sparisce e risponde il
   riquadro. Il link `?ciperdo` apre la finestra a chiunque: è quello da mandare

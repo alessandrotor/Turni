@@ -716,15 +716,14 @@ export default function CalendarView({
 
       {/* Da testo: locale, c'è anche senza il servizio di riconoscimento. */}
       <div className="import-bar">
-        <ImportTesto esistenti={allShifts} onConfirm={onImportShifts} nome={settings.workerName} onNome={(workerName) => onUpdateSettings?.({ workerName })} /> <CiPerdo settings={settings} riga={allShifts.length === 0} />
+        <ImportTesto esistenti={allShifts} onConfirm={onImportShifts} nome={settings.workerName} onNome={(workerName) => onUpdateSettings?.({ workerName })} />
       </div>
 
       {/* Main shifts view: Timeline or Grid. Scorrere di lato sui giorni cambia
           mese (`utils/swipe.js`): le frecce stanno in alto, fuori dalla portata
           del pollice. Solo qui — l'intestazione e il netto non sfogliano. */}
       <div className="cal-sfoglia" {...gestori}>
-      {/* La chiave è il mese: cambiandolo il contenuto si rimonta e l'animazione
-          d'entrata riparte da capo. */}
+      {/* La chiave è il mese: cambiandolo il contenuto si rimonta e l'animazione d'entrata riparte da capo. */}
       <div key={meseChiave} ref={contenuto} className={classeEntrata}>
       {calLayout === 'timeline' ? (
         <TimelineView
@@ -747,6 +746,7 @@ export default function CalendarView({
       )}
       </div>
       </div>
+      <CiPerdo settings={settings} riga={allShifts.length === 0} /> {/* sotto il calendario: il primo gesto è segnare un turno */}
 
       {/* Monthly summary */}
       <div className="cal-summary">
