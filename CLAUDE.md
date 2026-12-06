@@ -318,8 +318,9 @@ quanto costa scoprire a dicembre che non spettava.
   il calendario vuoto, «Temi la trattenuta di dicembre? Fai il conto ›» (in
   cima e col tono d'allarme era la prima cosa che vedeva chi apriva l'app, 6/12/2026),
   niente cifre finché non la si tocca; la finestra
-  chiede il solo lordo dell'anno e risponde con la stessa bilancia del riquadro
-  (`Bilancia.jsx`, condivisa). Coi turni la riga sparisce e risponde il
+  chiede il solo lordo dell'anno e risponde con una piastrella (sotto, ci perdi,
+  ci guadagni) e il disegno del netto attorno alla soglia (`scalinoInLordo()`);
+  «perché?» apre la stessa bilancia del riquadro (`Bilancia.jsx`, condivisa). Coi turni la riga sparisce e risponde il
   riquadro. Il link `?ciperdo` apre la finestra a chiunque: è quello da mandare
   a un collega. Dentro l'app e non una pagina a parte, per scelta di chi
   mantiene il progetto. `ciPerdo()`, → `check-ci-perdo.mjs`
