@@ -41,8 +41,8 @@ name: Pubblica su hosting europeo (SFTP)
 # BETA (dicembre 2026): a mano con destinazione «beta» si pubblica il ramo
 # congelato, app intera, in IONOS_CARTELLA_BETA (default: segnaturni-beta),
 # servita da beta.segnaturni.it (variabile SITO_BETA). Come la prova: chiusa ai
-# motori, senza «solo pagine». Matomo non conta: statistiche.js conosce solo
-# segnaturni.it, e le prove di chi mantiene il progetto non sono visite vere.
+# motori, senza «solo pagine». Matomo la conta nel suo sito 2, separato dalla
+# produzione (public/statistiche.js).
 
 on:
   push:

@@ -13,7 +13,8 @@
 //
 // CONTA SOLO SUL SITO VERO. Il sito di prova, le anteprime e il computer di
 // chi sviluppa non sporcano i numeri del lancio: su un indirizzo che non è in
-// SITI questo file non fa niente.
+// SITI questo file non fa niente. Beta (beta.segnaturni.it) conta a parte,
+// nel sito 2 di Matomo: le prove prima del rilascio non si mescolano col lancio.
 //
 // E NON CONTA CHI LO MANTIENE. Aprire una volta `?noncontarmi` su un browser
 // ci lascia `segnaturni_noncontare` e da lì in poi quel browser non manda più
@@ -31,7 +32,7 @@
     // Storage bloccato: si conta come prima.
   }
   var MATOMO = 'https://statistiche.segnaturni.it/';
-  var SITI = { 'segnaturni.it': 1 };
+  var SITI = { 'segnaturni.it': 1, 'beta.segnaturni.it': 2 };
   var id = SITI[location.hostname];
   if (!id) return;
   var _paq = (window._paq = window._paq || []);
