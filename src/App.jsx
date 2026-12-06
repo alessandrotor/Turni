@@ -12,7 +12,7 @@ import Settings from './components/Settings';
 const VerificaBusta = lazy(() => import('./components/VerificaBusta')); // solo per chi ci va; è nel precache, si apre anche senza rete
 import ShiftForm from './components/ShiftForm';
 import NavBar from './components/NavBar';
-import InstallPrompt, { isIOS, isStandalone } from './components/InstallPrompt';
+import InstallPrompt, { isIOS, isStandalone } from './components/InstallPrompt'; import PromemoriaBackup, { usePromemoriaBackup } from './components/PromemoriaBackup';
 import { chiedereInstallazioneIOS, chiParlaInAlto, KEY_INSTALLA_IOS_RIFIUTATO } from './utils/installazione';
 import SetupPrompt from './components/SetupPrompt';
 import DatiMinimi from './components/DatiMinimi';
@@ -253,6 +253,7 @@ export default function App() {
   const promemoria = promemoriaHaDaDire({
     settings, turni: allShifts.length, chiuso: promemoriaChiuso,
   });
+  const backup = usePromemoriaBackup(shifts, view); // turni che non stanno in nessun backup
 
   const monthShifts = useMemo(() => {
     const y = currentMonth.getFullYear();
@@ -416,9 +417,8 @@ export default function App() {
     maggiorazione: !!avviso,
     aggiornamento: aggiornamentoPronto && !occupatoAltrove,
   });
-  // E chi in cima: l'avviso iOS batte il promemoria, perché i turni cancellati
-  // da Safari non tornano e la configurazione sì. Vedi utils/installazione.js.
-  const inAlto = chiParlaInAlto({ strisciaInBasso: chiParla !== null, installaIOS, promemoria });
+  // Chi parla in cima, uno solo: avviso iOS, promemoria, backup (utils/installazione.js).
+  const inAlto = chiParlaInAlto({ strisciaInBasso: chiParla !== null, installaIOS, promemoria, backup: backup.haDaDire });
 
   return (
     <div className="app">
@@ -442,9 +442,8 @@ export default function App() {
             che il tester deve vedere è che la busta resta sul telefono. */}
         {view !== 'verifica' && (
           <>
-            {/* Uno solo dei due, mai impilati: `chiParlaInAlto`. Il promemoria
-                tace davanti alla striscia in fondo e all'avviso iOS; il banner
-                di installazione fuori da iOS tace davanti a tutti. */}
+            {/* Uno solo, mai impilati: `chiParlaInAlto`. Il banner di
+                installazione fuori da iOS tace davanti a tutti. */}
             <SetupPrompt
               settings={settings}
               parla={inAlto === 'promemoria' && view !== 'settings' /* là c'è già «Cosa manca» */}
@@ -457,6 +456,7 @@ export default function App() {
               onRifiutaIOS={rifiutaInstallaIOS}
               onBackup={() => setView('settings')}
             />
+            <PromemoriaBackup {...backup} parla={inAlto === 'backup' && view !== 'settings'} onBackup={() => setView('settings')} />
           </>
         )}
         {view === 'calendar' && (

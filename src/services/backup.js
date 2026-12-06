@@ -86,7 +86,7 @@ export async function esportaBackup(inMemoria = null) {
 
   // `esito` risale a chi chiama perché le parole dipendono da lì; `testo` viaggia insieme per
   // offrire la seconda via (copiarlo a mano) senza ricostruire il backup.
-  return { turni: Object.keys(backup.turni).length, esito, testo };
+  return { turni: Object.keys(backup.turni).length, id: Object.keys(backup.turni), esito, testo };
 }
 
 /**

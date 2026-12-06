@@ -1,0 +1,10 @@
+/* Il promemoria del backup (PromemoriaBackup.jsx): lo stesso riquadro del banner
+   di installazione, con due pulsanti invece della ✕. */
+.install-banner--backup { align-items: flex-start; }
+.promemoria-backup-icona {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  background: var(--c-primary, #2563eb); font-size: 1.3rem;
+}
+.promemoria-backup-azioni { display: flex; gap: .5rem; margin-top: .45rem; }
+.promemoria-backup-azioni .btn { padding: .4rem .9rem; }
+.promemoria-backup-no { background: none; }

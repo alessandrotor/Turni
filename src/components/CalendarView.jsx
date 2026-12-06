@@ -8,7 +8,7 @@ import { calcShiftMinutes, calcTotalPay, formatCurrency, lordoTurno, parseNum } 
 import { TIPO, ETICHETTA, tipoTurno } from '../motore/assenze';
 import Icona from './Icona';
 import { isMensilizzato } from '../motore/ccnl';
-import { calcBonusMargin, BONUS_STATUS, margineInOre } from '../motore/bonus';
+import { calcBonusMargin, BONUS_STATUS } from '../motore/bonus'; import { scalinoInOre } from '../motore/scalino-ore';
 import { rischioRestituzione, quotaPotenziale, dataDiRiferimento, costoSoglia, posizioneRispettoSoglia, mancaAlPareggio, POSIZIONE, confrontoConSoglia } from '../motore/restituzione';
 import { festivitaSenzaTurno, giornateFestive } from '../utils/festivita-non-lavorate';
 import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './AvvisoFisco'; import CiPerdo from './CiPerdo'; /* import PermessiRol from './PermessiRol'; — sospesa su Beta, vedi sotto */ import BarraSelezione from './BarraSelezione'; import useSelezioneGiorni from '../hooks/useSelezioneGiorni'; import useScorrimento from '../hooks/useScorrimento'; // import CopiaSettimana from './CopiaSettimana'; — sospesa, vedi il file
@@ -291,7 +291,7 @@ export default function CalendarView({
     () => mancaAlPareggio(proiezione, settings, costo),
     [proiezione, settings, costo],
   );
-  const mancaOre = useMemo(() => margineInOre(mancaPareggio, settings), [mancaPareggio, settings]);
+  const scalino = useMemo(() => scalinoInOre(proiezione, settings, costo), [proiezione, settings, costo]);
 
   // Coi centesimi del motore: arrotondare all'euro e scrivere «,00» fingeva precisione.
   const fmt0 = (n) => formatCurrency(n);
@@ -960,7 +960,7 @@ export default function CalendarView({
         {bonus.status !== BONUS_STATUS.ATTESA && (
           <RiquadroTI anno={year}
             bonus={bonus} rischio={rischio} posizione={posizione} costo={costo}
-            mancaPareggio={mancaPareggio} mancaOre={mancaOre} tiFinora={tiFinora} annualGross={annualGross}
+            mancaPareggio={mancaPareggio} scalino={scalino} tiFinora={tiFinora} annualGross={annualGross}
             settings={settings} onUpdateSettings={onUpdateSettings} onPerche={() => setContiBonusAperti(true)}
             avvisoMontante={montanteMismatch && (
               <span className="bonus-strip-note bonus-strip-note--warn">

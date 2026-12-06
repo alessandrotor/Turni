@@ -4,6 +4,7 @@ import { giornoDelBackup } from '../utils/backup-contenuto';
 import { ESITO } from '../services/export';
 import { elencoOrariDaCorreggere, applicaCorrezioneOrari } from '../services/correzioni';
 import EliminaDati from './EliminaDati';
+import { registraBackup } from '../utils/promemoria-backup';
 import Icona from './Icona';
 
 // Backup, ripristino e correzione degli orari a :50: le sezioni di Impostazioni che non
@@ -32,7 +33,10 @@ export default function SezioneBackup({ datiInMemoria = null }) {
     setBackupMsg(null);
     setBackupTesto(null);
     try {
-      const { turni, esito, testo } = await esportaBackup(datiInMemoria);
+      const { turni, id, esito, testo } = await esportaBackup(datiInMemoria);
+      // Anche il download non verificabile conta: lo si dice e si offre il testo, ma
+      // contarlo come mancato farebbe tornare il promemoria a chi il file ce l'ha.
+      if (esito !== ESITO.ANNULLATO) registraBackup(id);
 
       if (esito === ESITO.SALVATO) {
         setBackupMsg({ testo: `Backup salvato: ${turni} turni.` });
@@ -91,6 +95,7 @@ export default function SezioneBackup({ datiInMemoria = null }) {
     setBackupMsg(null);
     try {
       const { turni, scartati } = applicaBackup(daRipristinare);
+      registraBackup(Object.keys(daRipristinare.turniBuoni), daRipristinare.dati.esportatoIl); // vengono da un backup
       setDaRipristinare(null);
       const coda = scartati.length
         ? ` ${scartati.length} vo${scartati.length === 1 ? 'ce non è stata' : 'ci non sono state'} ripristinat${scartati.length === 1 ? 'a' : 'e'}: nel file non erano leggibili.`

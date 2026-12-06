@@ -292,6 +292,13 @@ quanto costa scoprire a dicembre che non spettava.
   (freccia che esce) e tasse rese (freccia che entra), lunghi quanto valgono, e
   il saldo accanto. Il saldo da solo taceva la trattenuta che poi in busta c'è.
   Le cifre sono le voci di `stimaConguaglio`.
+  **Vicino alla soglia, o dentro la buca, la risposta sono le ORE** (dicembre
+  2026, `ScalinoOre.jsx`): al posto di «ancora ~N ore» e della barra, due
+  tasselli («~6 h e tieni il tratt. integrativo», «24 h in tutto da oggi,
+  per uscire dallo scalino»: le 6 comprese, chiesto da chi mantiene il progetto) e il disegno del netto ora per ora, che alla soglia cade e risale
+  fino al pari. La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
+  punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
+  sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`
   **Quando la stima di dicembre salta da sola, lo si dice**: si ricorda
   l'ultima stima con l'impronta di turni e impostazioni, e se si sposta di
   almeno 250 € senza turni nuovi una riga dice di quanto e perché, per una
@@ -662,6 +669,14 @@ le regole sul ripristino di un backup (`utils/backup-contenuto.js`,
   (`utils/archivio-persistente.js`): mai all'apertura, una volta per sessione.
   Non è una garanzia, il backup resta la sola copia fuori dal telefono.
   → `check-archivio-persistente.mjs`
+- **Il backup lo ricordano i turni, non un timer** (dicembre 2026,
+  `PromemoriaBackup.jsx`): dai 20 turni che non stanno in nessun backup una
+  striscia in alto lo dice, con «Fai il backup» e «Non adesso». L'ultimo backup
+  si ricorda coi suoi turni (anche quello ripristinato: viene da un backup), e
+  «Non adesso» tace finché non se ne aggiungono altri 20: il «no» è legato ai
+  dati, non a un «l'ho già visto». Fra gli avvisi in alto sta dopo l'avviso
+  iOS e il promemoria della configurazione (`chiParlaInAlto`).
+  `ricordareBackup()`, → `check-promemoria-backup.mjs`
 - **O tutto o niente, e comunque si dice cosa è successo.** Quattro `setItem` in
   fila non sono una sostituzione: se il secondo fallisce per quota — un backup
   grosso su uno storage quasi pieno è il caso tipico — restano i turni nuovi con
