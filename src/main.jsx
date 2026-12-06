@@ -4,6 +4,7 @@ import './index.css';
 import './stili/impostazioni.css';
 import './stili/calendario-soldi.css';
 import './stili/promemoria-backup.css';
+import './stili/ci-perdo.css';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { avviaAggiornamenti } from './services/aggiornamento.js';

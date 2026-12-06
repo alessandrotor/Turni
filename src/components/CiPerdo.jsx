@@ -1,7 +1,9 @@
 // «Mi riprendono il tratt. integrativo: ci perdo?» dentro l'app (novembre 2026,
 // mockup B1). Chi arriva senza turni — da un link, da Google, da un collega —
-// ha in testa questa domanda e nessun dato inserito: una riga accanto a «Turni
-// da un messaggio», niente cifre finché non la tocca. Toccata, una finestra
+// ha in testa questa domanda e nessun dato inserito: una riga SOTTO il
+// calendario (dicembre 2026: in cima, accanto a «Turni da un messaggio» e col
+// tono d'allarme, era la prima cosa che vedeva chi apriva l'app vuota), niente
+// cifre finché non la tocca. Toccata, una finestra
 // chiede un dato solo (il lordo dell'anno, col contratto accanto) e risponde
 // con la stessa bilancia del riquadro. Appena ci sono turni la riga sparisce:
 // risponde il riquadro, coi numeri veri.
@@ -109,8 +111,9 @@ export default function CiPerdo({ settings, riga }) {
   return (
     <>
       {riga && (
-        <button type="button" className="btn-import" onClick={() => setAperta(true)}>
-          <Icona nome="soldi" /> Mi riprendono il tratt. integrativo: ci perdo?
+        <button type="button" className="ci-perdo-riga" onClick={() => setAperta(true)}>
+          <span className="ci-perdo-riga-icona"><Icona nome="bilancia" /></span>
+          <span>Temi la trattenuta di dicembre? <strong>Fai il conto ›</strong></span>
         </button>
       )}
       {aperta && <Finestra settings={settings} onChiudi={chiudi} />}
