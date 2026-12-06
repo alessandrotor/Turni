@@ -13,7 +13,7 @@
 
 import { calcBonusMargin } from '../bonus.js';
 import { costoSoglia, mancaAlPareggio } from '../restituzione.js';
-import { scalinoInOre, lordoOraInPiu } from '../scalino-ore.js';
+import { scalinoInOre, lordoOraInPiu, scalinoInLordo } from '../scalino-ore.js';
 
 let falliti = 0;
 const esito = (ok, etichetta, dettaglio = '') => {
@@ -61,6 +61,23 @@ for (const [nome, S] of PROFILI) {
   // Oltre il pareggio, o senza paga: niente da disegnare.
   esito(scalinoInOre(c.pareggio + 10, S, c) === null, `${nome}: oltre il pari non c'è scalino`);
   esito(scalinoInOre(g, { ...S, hourlyRate: 0 }) === null, `${nome}: senza paga oraria non si dicono ore`);
+}
+
+// Lo stesso scalino in lordo, per «Ci perdo?».
+console.log('');
+console.log('Lo scalino in lordo (Ci perdo?)');
+console.log('');
+for (const [nome, S] of PROFILI) {
+  const c = costoSoglia(S);
+  const L = scalinoInLordo(c.tetto + 100, S, c);
+  const al = (x) => L.punti.find((p) => p.lordo === x);
+  esito(al(c.tetto).netto === 0, `${nome}: la curva parte dal netto al tetto`);
+  esito(Math.abs(-al(c.tetto + 1).netto - c.perditaMax) < 1, `${nome}: la caduta è \`perditaMax\``, `${al(c.tetto + 1).netto}`);
+  esito(al(c.pareggio).netto >= 0 && L.punti.filter((p) => p.lordo > c.tetto && p.lordo < c.pareggio).every((p) => p.netto < 0),
+    `${nome}: sotto lo zero solo fra tetto e pareggio`);
+  esito(L.fuori === null && L.tu.lordo === c.tetto + 100, `${nome}: chi è nello scalino ci sta dentro`);
+  const lontano = scalinoInLordo(c.pareggio + 3000, S, c);
+  esito(lontano.fuori === 'dopo' && lontano.tu.lordo === lontano.a, `${nome}: chi è lontano si segna sul bordo`);
 }
 
 console.log('');

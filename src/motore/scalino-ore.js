@@ -63,3 +63,29 @@ export function scalinoInOre(proiezioneAnnua, settings = {}, costo = null) {
     punti,
   };
 }
+
+/**
+ * Lo stesso scalino visto in LORDO dell'anno, per la finestra «Ci perdo?» (dicembre
+ * 2026), che chiede un lordo e non ore: la curva del netto attorno alla soglia e
+ * dove sta `lordo`. La finestra mostra solo l'intorno dello scalino (largo 200 €
+ * su 16.000 non si vedrebbe): chi sta fuori si segna sul bordo, con `fuori`.
+ *
+ * @returns {null | { da: number, a: number, tetto: number, pareggio: number,
+ *   punti: {lordo: number, netto: number}[],  // netto rispetto al tetto (euro)
+ *   tu: {lordo: number, netto: number}, fuori: null|'prima'|'dopo' }}
+ */
+export function scalinoInLordo(lordo, settings = {}, costo = null) {
+  const c = costo || costoSoglia(settings);
+  if (!(c.perditaMax > 0) || c.pareggio === null) return null;
+  const g = Math.max(0, Number(lordo) || 0);
+  const bordo = Math.max(450, 2 * c.larghezzaBuca);
+  const da = c.tetto - bordo, a = c.pareggio + bordo;
+  const netto = (x) => Math.round((calcNetAnnual(x, settings).net - c.nettoTetto) * 100) / 100;
+  const xs = [];
+  for (let i = 0; i <= 40; i++) xs.push(da + ((a - da) * i) / 40);
+  xs.push(c.tetto, c.tetto + 1, c.pareggio);
+  const punti = [...new Set(xs)].sort((p, q) => p - q).map((x) => ({ lordo: x, netto: netto(x) }));
+  const fuori = g < da ? 'prima' : g > a ? 'dopo' : null;
+  const dove = Math.min(a, Math.max(da, g));
+  return { da, a, tetto: c.tetto, pareggio: c.pareggio, punti, tu: { lordo: dove, netto: netto(dove) }, fuori };
+}
