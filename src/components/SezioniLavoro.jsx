@@ -27,21 +27,11 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
           <p className="settings-section-desc">
             Quante ore dovresti lavorare ogni settimana secondo il tuo contratto.
             Le ore oltre questa soglia diventano <strong>supplementari</strong>; oltre
-            le ore full-time (sotto) diventano <strong>straordinari</strong>, con una
-            maggiorazione diversa.
+            le ore full-time (sotto) diventano <strong>straordinari</strong>, e
+            potrebbero avere una maggiorazione diversa.
           </p>
-          {mensilizzato && (
-            <p className="settings-section-desc">
-              Il CCNL {ccnlPreset.label} è <strong>mensilizzato</strong>: in busta la
-              retribuzione è un numero fisso di ore al mese ({oreMensili} h), e sono
-              supplementari le ore che superano quel totale nel mese — non quelle oltre
-              le {weeklyHours || 0} h della singola settimana. Il mese, per la busta, va
-              da lunedì a domenica: la settimana a cavallo conta tutta nel mese in cui
-              comincia.
-            </p>
-          )}
           <div className="form-group">
-            <label className="form-label" htmlFor="expected-hours">Ore settimanali</label>
+            <label className="form-label" htmlFor="expected-hours">Le tue ore a settimana</label>
             <input
               id="expected-hours"
               type="number"
@@ -59,7 +49,7 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
             />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="fulltime-hours">Ore settimanali full-time</label>
+            <label className="form-label" htmlFor="fulltime-hours">Ore di un full-time</label>
             <input
               id="fulltime-hours"
               type="number"
@@ -70,10 +60,7 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
               value={form.fullTimeWeeklyHours || ''}
               onChange={set('fullTimeWeeklyHours')}
             />
-            <p className="form-hint">
-              Se lavori part-time: le ore oltre questa soglia sono straordinari, non
-              supplementari. Uguale alle "ore settimanali" se sei già full-time.
-            </p>
+            <p className="form-hint">Oltre queste, straordinario. Di solito 40.</p>
           </div>
         </>
       ) : (
@@ -116,7 +103,7 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
           finché le ore sono regolari, ma su lavoro a turni la previsione
           può sbagliare di parecchio, e qui la si corregge. */}
       <div className="form-group">
-        <label className="form-label" htmlFor="annual-manual">Reddito annuo lordo previsto (opzionale)</label>
+        <label className="form-label" htmlFor="annual-manual">Lordo dell'anno, se lo sai</label>
         <div className="input-with-symbol">
           <span className="input-symbol">€</span>
           <input
@@ -129,12 +116,7 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
             onChange={set('annualGrossManual')}
           />
         </div>
-        <p className="form-hint">
-          Da qui dipendono aliquota IRPEF, detrazioni e bonus. Se lo lasci vuoto viene stimato
-          da solo, prendendo il più alto fra la proiezione da contratto e i turni già inseriti
-          annualizzati. Compilalo se sai che il resto dell'anno sarà diverso dai mesi appena
-          passati — con i turni capita spesso.
-        </p>
+        <p className="form-hint">Vuoto, lo stima l'app dai turni. Mettilo se il resto dell'anno andrà diversamente.</p>
       </div>
     </details>
   );
