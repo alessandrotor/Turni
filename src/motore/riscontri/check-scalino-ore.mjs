@@ -13,7 +13,9 @@
 
 import { calcBonusMargin } from '../bonus.js';
 import { costoSoglia, mancaAlPareggio } from '../restituzione.js';
-import { scalinoInOre, lordoOraInPiu, scalinoInLordo } from '../scalino-ore.js';
+import { scalinoInOre, lordoOraInPiu, scalinoInLordo, oreAncora } from '../scalino-ore.js';
+import { computePayByShift } from '../pay.js';
+import { computeAnnualGrossFromShifts, projectAnnualIncome } from '../net.js';
 
 let falliti = 0;
 const esito = (ok, etichetta, dettaglio = '') => {
@@ -78,6 +80,54 @@ for (const [nome, S] of PROFILI) {
   esito(L.fuori === null && L.tu.lordo === c.tetto + 100, `${nome}: chi è nello scalino ci sta dentro`);
   const lontano = scalinoInLordo(c.pareggio + 3000, S, c);
   esito(lontano.fuori === 'dopo' && lontano.tu.lordo === lontano.a, `${nome}: chi è lontano si segna sul bordo`);
+}
+
+// «Puoi lavorare ancora ~N h» (`oreAncora`): lo spazio sotto le 24 di ogni settimana
+// fino al 31 dicembre, più il margine. Il caso che conta è quello vero di dicembre
+// 2026: un montante a fine novembre che lascia poco margine, le settimane di
+// dicembre segnate, l'ultima vuota. Riempire le ore restanti come dice il totale
+// (fino alle 24 e il margine nell'ultima settimana) resta sotto la soglia A MESE
+// CHIUSO; un quarto d'ora oltre il margine la supera.
+console.log('');
+console.log('Le ore che restano (oreAncora)');
+console.log('');
+{
+  const S = { ccnl: 'turismo', expectedWeeklyHours: 24, hourlyRate: 9.218, overtimeSurchargePct: 30,
+    holidaySurchargePct: 20, periodoConteggio: 'calendario', hasTredicesima: true, hasQuattordicesima: true,
+    hireDate: '2025-01-01', priorTaxableIncome: 14610, priorIncomeDate: '2026-11-30' };
+  const t = (id, date, ore) => ({ id, date, startTime: '09:00', endTime: `${String(9 + Math.floor(ore)).padStart(2, '0')}:${String(Math.round((ore % 1) * 60)).padStart(2, '0')}`, breakMinutes: 0 });
+  const dic = [];
+  // 1-6 a 24 h, 7-13 a 24 h più l'Immacolata lavorata, 14-20 e 21-27 a 24 h con
+  // Natale e S. Stefano come festività; 28-31 vuota.
+  const giorni = { 1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 6, 9: 6, 10: 6, 11: 6, 8: 5, 14: 6, 15: 6, 16: 6, 17: 6,
+    21: 6, 22: 6, 23: 6, 24: 6 };
+  for (const [g, o] of Object.entries(giorni)) dic.push(t('d' + g, `2026-12-${String(g).padStart(2, '0')}`, o));
+  dic.push({ id: 'n25', date: '2026-12-25', type: 'festivita', durationMinutes: 240 }, { id: 'n26', date: '2026-12-26', type: 'festivita', durationMinutes: 240 });
+  const anno = (turni, oggi) => {
+    const pm = computePayByShift(turni, S, { oggi });
+    const ag = computeAnnualGrossFromShifts(2026, turni, S, pm, oggi);
+    return projectAnnualIncome(ag.total, ag.extras, S, 2026, { oggi, coperto: ag.coperto }).value;
+  };
+  const oggi = new Date(2026, 11, 9, 12);
+  const c = costoSoglia(S);
+  const s = scalinoInOre(anno(dic, oggi), S, c, { turni: dic, oggi });
+  const a = s?.ancora;
+  esito(a && a.margine === s.xSoglia && Math.abs(a.ore - (24 + s.xSoglia)) < 1e-9,
+    'il totale è lo spazio delle settimane (24 h nell\'ultima) più il margine', a ? `${a.ore.toFixed(2)} h, margine ${a.margine.toFixed(2)}` : 'nessun totale');
+  esito(a && a.margine > 0.5 && a.margine < 4, 'il caso di prova sta vicino alla soglia', a ? `${a.margine.toFixed(2)} h` : '');
+  const ultima = (ore) => ['28', '29', '30', '31'].map((g, i) => t('u' + g, `2026-12-${g}`, i < 3 ? 6 : ore - 18));
+  const chiuso = new Date(2027, 0, 2, 12);
+  const q = Math.floor(a.margine * 4) / 4;
+  esito(anno([...dic, ...ultima(24 + q)], chiuso) <= c.tetto, 'fatte le ore del totale, a mese chiuso si resta sotto la soglia');
+  esito(anno([...dic, ...ultima(24 + q + 0.25)], chiuso) > c.tetto, 'un quarto d\'ora oltre il margine, la soglia si supera');
+  // Togliere 3 h a una settimana piena dà 3 h di spazio in più; il festivo lavorato e
+  // le festività non lo tolgono.
+  const meno = dic.map((x) => (x.id === 'd14' ? t('d14', x.date, 3) : x));
+  esito(Math.abs(oreAncora(meno, S, oggi, 0).ore - oreAncora(dic, S, oggi, 0).ore - 3) < 1e-9,
+    'tre ore tolte a una settimana piena sono tre ore di spazio');
+  esito(oreAncora(dic.filter((x) => x.id !== 'd8' && x.type !== 'festivita'), S, oggi, 0).ore === oreAncora(dic, S, oggi, 0).ore,
+    'il festivo lavorato e le festività non riempiono la settimana');
+  esito(oreAncora(dic, { ...S, onCall: true }, oggi, 1) === null, 'a chiamata non si dà un totale');
 }
 
 console.log('');

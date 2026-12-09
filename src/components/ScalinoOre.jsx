@@ -55,8 +55,41 @@ function Curva({ s }) {
   );
 }
 
+// Ore e minuti al quarto d'ora per difetto, come le stampa la busta: «1 h 45».
+const oreMinuti = (h) => {
+  const q = Math.floor(h * 4 + 1e-9) / 4;
+  const ore = Math.floor(q), min = Math.round((q - ore) * 60);
+  return ore && min ? `${ore} h ${min}` : ore ? `${ore} h` : `${min} min`;
+};
+const virgola = (h) => (Math.round(h * 10) / 10).toLocaleString('it-IT');
+
+// Il totale delle ore che restano (mockup «E», dicembre 2026): un numero solo, e
+// accanto la condizione senza la quale non vale. Cifre di `oreAncora` (motore).
+function Ancora({ a, settimana, perche }) {
+  return (
+    <div>
+      <div style={{ border: `1.5px solid ${ARANCIO}`, background: `${ARANCIO}12`, borderRadius: 12, padding: '.6rem .8rem', margin: '.45rem 0 .6rem' }}>
+        <div style={{ fontSize: '.95rem' }}>Da oggi a fine anno puoi lavorare ancora</div>
+        <div style={{ fontSize: '2.3rem', fontWeight: 800, color: ARANCIO, lineHeight: 1.1 }}>~{Math.floor(a.ore)} h</div>
+        <div style={{ fontSize: '.95rem' }}>e tieni il tratt. integrativo</div>
+      </div>
+      {a.ultimoMese && (
+        <div style={{ fontSize: '.9rem', margin: '0 .1rem .5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Segnate a dicembre</span><b>{virgola(a.segnateMese)} h</b></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Al massimo, a dicembre</span><b>~{Math.floor(a.segnateMese + a.ore)} h</b></div>
+        </div>
+      )}
+      <p className="bonus-strip-note" style={{ margin: '.2rem 0' }}>
+        Purché nessuna settimana superi le {settimana ? `${virgola(settimana)} h` : 'ore del contratto'} di più di <b>{oreMinuti(a.margine)}</b> in tutto.
+        Oltre, perdi il tratt. integrativo. {perche}
+      </p>
+    </div>
+  );
+}
+
 export default function ScalinoOre({ scalino: s, perche }) {
   const sotto = s.xSoglia > 0;
+  if (sotto && s.ancora) return <Ancora a={s.ancora} settimana={s.oreSettimana} perche={perche} />;
   return (
     <div>
       <div style={{ fontWeight: 700, fontSize: '1.05rem', margin: '.45rem 0 .5rem' }}>

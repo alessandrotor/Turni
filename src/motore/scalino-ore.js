@@ -9,6 +9,11 @@
 
 import { calcNetAnnual } from './net.js';
 import { costoSoglia } from './restituzione.js';
+import { calcShiftMinutes } from './pay.js';
+import { tipoTurno, TIPO, isAssenza } from './assenze.js';
+import { isHoliday } from './holidays.js';
+import { isMensilizzato } from './ccnl.js';
+import { formatDate } from './date.js';
 
 /** Quanto vale in lordo un'ora in più: la paga con la maggiorazione dei supplementari. */
 export function lordoOraInPiu(settings = {}) {
@@ -31,9 +36,10 @@ export function lordoOraInPiu(settings = {}) {
  *   perdita: number,     // la caduta alla soglia (`perditaMax`)
  *   oreSettimana: number|null, // ore «in più» = oltre queste, a settimana (null a chiamata)
  *   punti: {ore: number, netto: number}[],  // netto in più dopo `ore` ore
+ *   ancora: null | ReturnType<typeof oreAncora>,  // il totale che resta, con turni e oggi
  * }}
  */
-export function scalinoInOre(proiezioneAnnua, settings = {}, costo = null) {
+export function scalinoInOre(proiezioneAnnua, settings = {}, costo = null, { turni = null, oggi = null } = {}) {
   const c = costo || costoSoglia(settings);
   const ora = lordoOraInPiu(settings);
   const g = Math.max(0, Number(proiezioneAnnua) || 0);
@@ -66,7 +72,51 @@ export function scalinoInOre(proiezioneAnnua, settings = {}, costo = null) {
     // «~5 h» si leggeva come «ancora 5 h di turni» (dicembre 2026).
     oreSettimana: settings.onCall ? null : (Number(settings.expectedWeeklyHours) > 0 ? Number(settings.expectedWeeklyHours) : null),
     punti,
+    ancora: turni && oggi && g <= c.tetto ? oreAncora(turni, settings, oggi, xSoglia) : null,
   };
+}
+
+/**
+ * «Da oggi a fine anno puoi lavorare ancora ~N h» (dicembre 2026, mockup «E» scelto da
+ * chi mantiene il progetto: «dire solo quante ore puoi lavorare»).
+ *
+ * Il totale è lo spazio che resta sotto le ore del contratto in ogni settimana da
+ * quella di oggi a quella del 31 dicembre, più il margine in supplementari della
+ * soglia (`xSoglia`). Le ore dentro il contratto sono già nella mensilità (il monte
+ * ore), quindi non spostano il lordo previsto; quelle oltre, a settimana, sì.
+ * Per questo il totale vale con una condizione, che chi lo mostra deve scrivere:
+ * nessuna settimana oltre il contratto di più del margine, in tutto.
+ *
+ * Non riempiono le ore della settimana (come in `computePayByShift`): la festività
+ * non lavorata e il festivo lavorato, pagato a parte. Le ferie sì.
+ * Solo per il mensilizzato: altrove ogni ora ordinaria è pagata e sposta il lordo.
+ *
+ * @returns {null | { ore: number, margine: number, segnateMese: number,
+ *   ultimoMese: boolean }} ore e margine esatti, in ore; `segnateMese` sono le ore
+ *   segnate nel mese di oggi, come le somma la barra del mese; `ultimoMese` vero a
+ *   dicembre, quando «ancora» e «a fine mese» sono la stessa cosa.
+ * → check-scalino-ore.mjs
+ */
+export function oreAncora(turni, settings, oggi, margine) {
+  const sett = Number(settings.expectedWeeklyHours) || 0;
+  if (!(sett > 0) || settings.onCall || !isMensilizzato(settings)) return null;
+  const anno = oggi.getFullYear();
+  const fine = `${anno}-12-31`;
+  const nonRiempie = (t) => tipoTurno(t) === TIPO.FESTIVITA || (!isAssenza(t) && isHoliday(t.date, settings));
+  let spazio = 0;
+  let lunedi = new Date(anno, oggi.getMonth(), oggi.getDate() - ((oggi.getDay() + 6) % 7));
+  while (formatDate(lunedi) <= fine) {
+    const dal = formatDate(lunedi);
+    const al = formatDate(new Date(lunedi.getFullYear(), lunedi.getMonth(), lunedi.getDate() + 6));
+    let minuti = 0;
+    for (const t of turni) if (t.date >= dal && t.date <= al && !nonRiempie(t)) minuti += calcShiftMinutes(t);
+    spazio += Math.max(0, sett * 60 - minuti);
+    lunedi = new Date(lunedi.getFullYear(), lunedi.getMonth(), lunedi.getDate() + 7);
+  }
+  const mese = formatDate(oggi).slice(0, 7);
+  const segnate = turni.filter((t) => String(t.date).slice(0, 7) === mese)
+    .reduce((m, t) => m + calcShiftMinutes(t), 0);
+  return { ore: spazio / 60 + margine, margine, segnateMese: segnate / 60, ultimoMese: oggi.getMonth() === 11 };
 }
 
 /**

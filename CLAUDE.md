@@ -301,7 +301,14 @@ quanto costa scoprire a dicembre che non spettava.
   le ore dentro le 24 sono già nel monte ore e non spostano la busta (9/12/2026).
   E la previsione a mese in corso non conta il festivo lavorato come copertura
   del contratto: è pagato fuori dal monte, e contarlo toglieva 46 € e tre ore
-  allo scalino. `giaCoperto()`, → `check-copertura-festivo.mjs` La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
+  allo scalino. `giaCoperto()`, → `check-copertura-festivo.mjs`
+  **Sotto la soglia, un numero solo** (mockup «E», 9/12/2026, chiesto da chi
+  mantiene il progetto: «dire solo quante ore puoi lavorare»): «Da oggi a fine
+  anno puoi lavorare ancora ~34 h», cioè lo spazio sotto le 24 di ogni
+  settimana fino al 31 dicembre più il margine in supplementari, e subito sotto
+  la condizione senza cui il totale è falso: nessuna settimana oltre il
+  contratto di più del margine, in tutto. Tasselli e disegno restano per chi è
+  già nella buca. Solo mensilizzato. `oreAncora()`, → `check-scalino-ore.mjs` La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
   punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
   sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`
   **Quando la stima di dicembre salta da sola, lo si dice**: si ricorda

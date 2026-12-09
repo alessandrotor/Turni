@@ -291,7 +291,7 @@ export default function CalendarView({
     () => mancaAlPareggio(proiezione, settings, costo),
     [proiezione, settings, costo],
   );
-  const scalino = useMemo(() => scalinoInOre(proiezione, settings, costo), [proiezione, settings, costo]);
+  const scalino = useMemo(() => scalinoInOre(proiezione, settings, costo, { turni: allShifts, oggi: year === oggiAnno ? oggi : null }), [proiezione, settings, costo, allShifts, year, oggiAnno, oggi]);
 
   // Coi centesimi del motore: arrotondare all'euro e scrivere «,00» fingeva precisione.
   const fmt0 = (n) => formatCurrency(n);
