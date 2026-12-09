@@ -400,7 +400,7 @@ export function computeAnnualGrossFromShifts(year, allShifts, settings = {}, pay
     daSommare = mensile * Math.max(0, incassate - nelMontante);
   }
   const applyMontante = montante > 0 && (!cutoff || sameYear);
-  const coperto = giaCoperto(counted, payByShift, y, now, monthlyBaseGross(settings));
+  const coperto = giaCoperto(counted, payByShift, y, now, monthlyBaseGross(settings), settings);
   return { total: fromShifts + (applyMontante ? montante : 0) + daSommare, extras, coperto };
 }
 

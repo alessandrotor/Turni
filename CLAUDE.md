@@ -294,9 +294,14 @@ quanto costa scoprire a dicembre che non spettava.
   Le cifre sono le voci di `stimaConguaglio`.
   **Vicino alla soglia, o dentro la buca, la risposta sono le ORE** (dicembre
   2026, `ScalinoOre.jsx`): al posto di «ancora ~N ore» e della barra, due
-  tasselli («~6 h e tieni il tratt. integrativo», «24 h in tutto da oggi,
+  tasselli («~6 h in più, e tieni il tratt. integrativo», «24 h in tutto da oggi,
   per uscire dallo scalino»: le 6 comprese, chiesto da chi mantiene il progetto) e il disegno del netto ora per ora, che alla soglia cade e risale
-  fino al pari. La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
+  fino al pari. **«In più» vuol dire oltre le ore settimanali del contratto**, e
+  il riquadro lo scrive: «~5 h» si leggeva come «ancora 5 h di turni», mentre
+  le ore dentro le 24 sono già nel monte ore e non spostano la busta (9/12/2026).
+  E la previsione a mese in corso non conta il festivo lavorato come copertura
+  del contratto: è pagato fuori dal monte, e contarlo toglieva 46 € e tre ore
+  allo scalino. `giaCoperto()`, → `check-copertura-festivo.mjs` La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
   punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
   sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`
   **Quando la stima di dicembre salta da sola, lo si dice**: si ricorda

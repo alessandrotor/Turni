@@ -60,15 +60,16 @@ export default function ScalinoOre({ scalino: s, perche }) {
   return (
     <div>
       <div style={{ fontWeight: 700, fontSize: '1.05rem', margin: '.45rem 0 .5rem' }}>
-        {sotto ? 'Quante ore puoi ancora fare?' : 'Quante ore per uscirne?'}
+        {sotto ? 'Quante ore in più puoi ancora fare?' : 'Quante ore in più per uscirne?'}
       </div>
       <div style={{ display: 'flex', gap: '.6rem' }}>
-        {sotto && <Tassello colore={ARANCIO} numero={`~${s.oreSoglia} h`} testo="e tieni il tratt. integrativo" />}
+        {sotto && <Tassello colore={ARANCIO} numero={`~${s.oreSoglia} h`} testo="in più, e tieni il tratt. integrativo" />}
         <Tassello colore={VERDE} numero={`${s.orePari} h`} testo={sotto ? 'in tutto da oggi, per uscire dallo scalino' : 'da oggi, per uscire dallo scalino'} />
       </div>
       <Curva s={s} />
       <p className="bonus-strip-note" style={{ textAlign: 'center', margin: '.35rem 0 .2rem' }}>
-        quanto ti resta in tasca, ora dopo ora, da qui a fine anno. {perche}
+        {s.oreSettimana && <>In più vuol dire oltre le {String(s.oreSettimana).replace('.', ',')} h della settimana: quelle dentro sono già nello stipendio e non cambiano la busta. </>}
+        Il disegno: quanto ti resta in tasca, ora dopo ora, fino a fine anno. {perche}
       </p>
     </div>
   );

@@ -29,6 +29,7 @@ export function lordoOraInPiu(settings = {}) {
  *   xSoglia: number, xPari: number,  // le stesse, esatte, per il disegno
  *   livelloPari: number, // netto in più al pari, rispetto a oggi (euro)
  *   perdita: number,     // la caduta alla soglia (`perditaMax`)
+ *   oreSettimana: number|null, // ore «in più» = oltre queste, a settimana (null a chiamata)
  *   punti: {ore: number, netto: number}[],  // netto in più dopo `ore` ore
  * }}
  */
@@ -60,6 +61,10 @@ export function scalinoInOre(proiezioneAnnua, settings = {}, costo = null) {
     xPari,
     livelloPari: Math.round((c.nettoTetto - base) * 100) / 100,
     perdita: c.perditaMax,
+    // Le ore dentro il contratto sono già nella mensilità (il monte ore): un turno
+    // in più dentro le 24 non sposta la busta. Il riquadro lo deve dire, perché
+    // «~5 h» si leggeva come «ancora 5 h di turni» (dicembre 2026).
+    oreSettimana: settings.onCall ? null : (Number(settings.expectedWeeklyHours) > 0 ? Number(settings.expectedWeeklyHours) : null),
     punti,
   };
 }
