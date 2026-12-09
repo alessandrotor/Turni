@@ -306,8 +306,9 @@ quanto costa scoprire a dicembre che non spettava.
   mantiene il progetto: «dire solo quante ore puoi lavorare»): «Da oggi a fine
   anno puoi lavorare ancora ~34 h», cioè lo spazio sotto le 24 di ogni
   settimana fino al 31 dicembre più il margine in supplementari, e subito sotto
-  la condizione senza cui il totale è falso: nessuna settimana oltre il
-  contratto di più del margine, in tutto. Tasselli e disegno restano per chi è
+  la condizione senza cui il totale è falso: al massimo il margine oltre le
+  24, sommando tutte le settimane. «Di più di 1 h 45 in tutto» si leggeva come
+  1 h 45 a settimana, sia da chi mantiene il progetto sia da un'altra IA. Tasselli e disegno restano per chi è
   già nella buca. Solo mensilizzato. `oreAncora()`, → `check-scalino-ore.mjs` La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
   punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
   sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`
