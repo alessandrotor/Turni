@@ -153,6 +153,8 @@ function AvvisoSalto({ salto }) {
   );
 }
 
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+
 export default function RiquadroTI({ anno = null,
   bonus, rischio, posizione, costo, mancaPareggio, scalino, tiFinora, annualGross,
   settings, onUpdateSettings, onPerche, avvisoMontante,
@@ -306,6 +308,16 @@ export default function RiquadroTI({ anno = null,
       {cong && !dicembre && (
         <Riga icona="dicembre" colore={cong.colore} titolo={cong.titolo} sotto={SOTTO_CONGUAGLIO[conguaglio.direzione] ?? SOTTO_CONGUAGLIO.incerta}
           valore={cong.valore} onClick={onApriConguaglio} />
+      )}
+      {/* Vicino alla soglia il conguaglio dipende dal tratt. integrativo già preso, e
+          dei mesi del montante l'app conosce solo il totale lordo: diviso in parti
+          uguali, a chi aveva mesi alterni dava «mai preso» (dicembre 2026). Una riga,
+          non una domanda: tace appena la cifra c'è. */}
+      {cong && daCopiare && !sospeso && (vicino || posizione === POSIZIONE.DENTRO) && (
+        <p className="bonus-strip-note" style={{ margin: '.1rem 0 .4rem' }}>
+          Fino a {MESI[conguaglio.meseMontante]} l'app vede solo il totale delle buste, quindi questa cifra è una stima.{' '}
+          <button type="button" className="linklike" onClick={onApriConguaglio}>Scrivi il tratt. integrativo già preso</button>
+        </p>
       )}
       {!sospeso && daRestituire > 0 && !bilancia && (
         <Riga icona="restituisci" colore={ROSSO} titolo={posizione === POSIZIONE.DENTRO ? 'Trattenuta a dicembre' : 'Se la superi, trattenuta a dicembre'}
