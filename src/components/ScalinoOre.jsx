@@ -80,8 +80,8 @@ function Ancora({ a, settimana, perche }) {
         </div>
       )}
       <p className="bonus-strip-note" style={{ margin: '.2rem 0' }}>
-        Ma al massimo <b>{oreMinuti(a.margine)}</b> oltre le {settimana ? `${virgola(settimana)} h` : 'ore del contratto'} della settimana,
-        sommando tutte le settimane: non {oreMinuti(a.margine)} per ognuna. Oltre, perdi il tratt. integrativo. {perche}
+        Di queste, al massimo <b>{oreMinuti(a.margine)}</b> oltre le {settimana ? `${virgola(settimana)} h` : 'ore del contratto'} settimanali,
+        {a.ultimoMese ? 'in tutto il mese' : 'in tutto, fino a fine anno'}. Oltre, perdi il tratt. integrativo. {perche}
       </p>
     </div>
   );
