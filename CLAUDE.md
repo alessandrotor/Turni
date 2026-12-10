@@ -644,6 +644,12 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
 - **Ferie e permessi** stanno DENTRO la voce «Retribuzione»; la **malattia** è
   una voce a sé; la **festività non lavorata** è un giustificativo a sé.
   → `check-assenze.mjs`, `check-festivita.mjs`
+  **La festività non lavorata che cade di DOMENICA paga una giornata in più**
+  a chi è pagato a mese: 1/26 della paga mensile, fuori dal monte ore (L.
+  260/1949 art. 5 c. 3; busta di novembre 2026, «Festività non godute 1 GG»).
+  Senza, il mese stava 36,59 € sotto la busta e il reddito presunto, che lo
+  moltiplica, finiva dall'altra parte dei 15.000. Parte dalla giornata segnata
+  come festività. `festivitaDomenica()`, → `check-festivita-domenica.mjs`
   **Il riposo settimanale non è ferie**: un periodo di ferie propone un giorno
   di riposo ogni settimana già tolto, il giorno in cui lo storico lavora meno
   (la domenica solo senza storico: nel Turismo chi fa turni la lavora spesso).

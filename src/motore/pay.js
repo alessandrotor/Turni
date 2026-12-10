@@ -63,6 +63,21 @@ export function isSunday(dateStr) {
   return parseDate(dateStr).getDay() === 0;
 }
 
+// La FESTIVITÀ CHE CADE DI DOMENICA, non lavorata, a chi è pagato a mese: una
+// giornata in più, 1/26 della paga mensile (L. 260/1949 art. 5 c. 3, «ulteriore
+// retribuzione corrispondente all'aliquota giornaliera»; 26 è il divisore
+// giornaliero del Turismo). Le altre festività non lavorate stanno già dentro il
+// monte ore; questa no, perché la domenica sarebbe stata riposo comunque. Si
+// paga solo se la giornata è segnata come festività: il conto parte dai giorni.
+// Busta di novembre 2026 (1° novembre di domenica): «Festività non godute
+// 1,00 GG». Il 4 ottobre 2026, domenica anche lui, era LAVORATO: altra regola.
+// → check-festivita-domenica.mjs
+const DIVISORE_GIORNALIERO = 26;
+export function festivitaDomenica(shift, settings) {
+  if (tipoTurno(shift) !== TIPO.FESTIVITA || !isSunday(shift.date) || !isHoliday(shift.date, settings)) return 0;
+  return getRateForDate(shift.date, settings) * monthlyContractHours(settings) / DIVISORE_GIORNALIERO;
+}
+
 // Maggiorazioni di un turno, DISTINTE per tipo (percentuali): domenicale,
 // festiva, manuale. Se è sia domenica sia festivo valgono `holidaySundayMode`
 // ('max' default | 'sum' | 'holiday'); in 'max' a parità la quota va al festivo.
@@ -280,8 +295,9 @@ export function computePayByShift(allShifts, settings, { oggi = null } = {}) {
 
       // Sul mensilizzato i minuti ordinari lavorati valgono `quota`: il mese
       // paga il monte ore, non le ore lavorate (vedi `quotaOrdinaria`).
-      const shiftBase = assenza ? m * ratePerMin * (pctAssenza / 100)
-        : (ordinariMin * (festivoLavorato ? 1 : quota) + supplementareMin + straordinarioMin) * ratePerMin;
+      const shiftBase = (assenza ? m * ratePerMin * (pctAssenza / 100)
+        : (ordinariMin * (festivoLavorato ? 1 : quota) + supplementareMin + straordinarioMin) * ratePerMin)
+        + (mensile ? festivitaDomenica(s, settings) : 0);
       // Quota di `base` delle ore oltre soglia: la busta scrive le supplementari
       // intere al 130%, non il solo +30%.
       const overtimeBase = supplementareMin * ratePerMin;
