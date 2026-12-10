@@ -12,7 +12,7 @@
 import { formatCurrency } from '../motore/pay';
 import { euroCella, scriviForchetta, saldoConSegno } from '../utils/formato';
 import { BONUS_STATUS, margineInOre } from '../motore/bonus';
-import { CAUSA, POSIZIONE } from '../motore/restituzione';
+import { CAUSA, POSIZIONE, sullaLinea } from '../motore/restituzione';
 import { righeDiDicembre } from '../motore/conguaglio';
 import { patchTiSospeso } from '../motore/net';
 import { useEffect, useState } from 'react';
@@ -174,6 +174,9 @@ export default function RiquadroTI({ anno = null,
   const tetto = bonus.thresholdFullGross;
   const sospeso = rischio.causa === CAUSA.RINUNCIATO;
   const vicino = bonus.status === BONUS_STATUS.PIENO && bonus.nearThreshold;
+  // A pochi euro dalla soglia la stima non sa da che parte si finisce: lo si dice,
+  // invece di un verdetto «sopra» o «sotto» (10/12/2026). → check-sulla-linea.mjs
+  const linea = !sospeso && posizione !== POSIZIONE.OLTRE && sullaLinea(bonus.income, settings, costo);
   const quanto = (euro, ore) => (ore !== null && ore !== undefined ? `~${ore} ore` : euroCella(euro));
 
   // 1) LO STATO: un titolo breve e la risposta in grande. I tre casi non sono tre intensità
@@ -208,14 +211,14 @@ export default function RiquadroTI({ anno = null,
       );
     }
   } else if (posizione === POSIZIONE.DENTRO) {
-    titolo = 'appena sopra la soglia'; tono = ARANCIO;
+    titolo = linea ? 'sei sulla linea' : 'appena sopra la soglia'; tono = ARANCIO;
     grande = (
       <Grande icona="orologio" colore={ARANCIO} sotto={<>per tornare in pari. {perche}</>}>
         ancora {quanto(mancaPareggio, null)}
       </Grande>
     );
   } else if (bonus.status === BONUS_STATUS.PIENO) {
-    titolo = vicino ? 'sei vicino alla soglia' : 'resti sotto la soglia'; tono = vicino ? ARANCIO : VERDE;
+    titolo = linea ? 'sei sulla linea' : vicino ? 'sei vicino alla soglia' : 'resti sotto la soglia'; tono = (linea || vicino) ? ARANCIO : VERDE;
     grande = bonus.marginToFull > 0 && (
       <Grande icona="orologio" colore={tono} sotto={<>prima della soglia, in tutto l'anno. {perche}</>}>
         ancora {quanto(bonus.marginToFull, bonus.oreResidue)}
@@ -256,6 +259,13 @@ export default function RiquadroTI({ anno = null,
         </span>
       </div>
 
+      {linea && (
+        <p className="bonus-strip-note" style={{ margin: '.3rem 0' }}>
+          La stima è a pochi euro dalla soglia, meno di quanto può spostare una busta: da che parte
+          finisci lo dirà quella di dicembre. Le ore entro le {settings?.expectedWeeklyHours || 24} della
+          settimana non cambiano niente; ogni ora oltre ti porta più su.
+        </p>
+      )}
       {inOre ? <ScalinoOre scalino={scalino} perche={perche} /> : grande}
 
       {tetto > 0 && !sospeso && !inOre && (

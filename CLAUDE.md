@@ -312,6 +312,11 @@ quanto costa scoprire a dicembre che non spettava.
   già nella buca. Solo mensilizzato. `oreAncora()`, → `check-scalino-ore.mjs` La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
   punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
   sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`
+  **Sulla linea niente verdetto** (10/12/2026, chiesto da chi mantiene il
+  progetto): entro `MARGINE_INCERTO` di lordo dalla soglia, da una parte o
+  dall'altra, il titolo è «sei sulla linea» e una riga dice che lo deciderà la
+  busta di dicembre: l'app stimava 15.011 € di reddito, la busta 14.999, e
+  scriveva «appena sopra». `sullaLinea()`, → `check-sulla-linea.mjs`
   **Quando la stima di dicembre salta da sola, lo si dice**: si ricorda
   l'ultima stima con l'impronta di turni e impostazioni, e se si sposta di
   almeno 250 € senza turni nuovi una riga dice di quanto e perché, per una

@@ -227,6 +227,25 @@ export function posizioneRispettoSoglia(proiezioneAnnua, settings = {}, costo = 
 }
 
 /**
+ * Margine, in euro di LORDO dell'anno, sotto il quale la stima non può dire da
+ * che parte della soglia si finisce. Il 10/12/2026, coi turni veri, l'app diceva
+ * 15.011 € di reddito e la busta di novembre portava a 14.999: dodici euro, e il
+ * riquadro scriveva «appena sopra la soglia» come un verdetto. Le voci che la
+ * stima non vede (arrotondamenti, una voce variabile in busta, la detrazione
+ * avanzata sulla 13ª) spostano decine di euro: 50 € di lordo, ~4 ore di
+ * supplementare, è la misura di quel rumore, non un dato di busta.
+ * → check-sulla-linea.mjs
+ */
+export const MARGINE_INCERTO = 50;
+
+/** Vero se il lordo previsto sta entro `MARGINE_INCERTO` dalla soglia, da una parte o dall'altra. */
+export function sullaLinea(proiezioneAnnua, settings = {}, costo = null) {
+  const c = costo || costoSoglia(settings);
+  const g = Number(proiezioneAnnua);
+  return Number.isFinite(g) && g > 0 && Math.abs(g - c.tetto) <= MARGINE_INCERTO;
+}
+
+/**
  * Quanto manca, in euro di lordo, per uscire dalla buca dal basso.
  * Zero se non si è dentro: così l'interfaccia non deve rifare il confronto.
  */
