@@ -58,7 +58,7 @@ export function detrazioneMesePerMese({
     const effettiva = Math.max(paga, base);
     const { lordo, extraMese, premioMese } = lordoDelMese(effettiva, anno, m, s);
     const giorni = new Date(anno, m + 1, 0).getDate();
-    const prog = { lordo: progressivo, mesi: mesiPagati, mese: m };
+    const prog = { lordo: progressivo, mesi: mesiPagati, mese: m, anno };
     const netto = nettoDelMeseConPremio({ lordo, extraMese, premioMese }, s, giorni, anno,
       capienzaProgressiva(lordo - premioMese, s, prog));
     const stimaLorda = netto.esitoTi?.lordoPresunto ?? lordo * 12;

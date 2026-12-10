@@ -2,7 +2,8 @@
 // CCNL Turismo, 2026). Le regole qui sotto sono sue, non della legge: un altro
 // programma paghe può fare diversamente, e allora ha il suo file accanto.
 
-import { EXTRA_MONTHS } from '../mensilita.js';
+import { meseMensilita } from '../mensilita.js';
+import { monthlyBaseGross, extraMonthAccrual } from '../net.js';
 
 /**
  * Il LORDO PRESUNTO dell'anno, su cui il datore decide ogni mese trattamento integrativo e
@@ -16,8 +17,21 @@ import { EXTRA_MONTHS } from '../mensilita.js';
 function lordoPresuntoAnno(lordoMese, settings = {}, progressivo = null) {
   const mese = progressivo?.mese;
   if (!Number.isInteger(mese) || mese < 0 || mese > 11) return null;
-  const daPagare = settings.hasTredicesima && mese < EXTRA_MONTHS.tredicesima ? 1 : 0;
-  return (Number(progressivo.lordo) || 0) + (Number(lordoMese) || 0) * (12 - mese + daPagare);
+  const meseTredicesima = meseMensilita('tredicesima', settings);
+  const daPagare = settings.hasTredicesima && mese < meseTredicesima ? 1 : 0;
+  // La 13ª pagata PRIMA di dicembre (a novembre, `meseTredicesima`) sta nel
+  // lordo del mese ma non si ripete: si conta una volta, e per i mesi che
+  // restano si moltiplica il resto. La busta di novembre 2026 lo mostra: la
+  // detrazione torna su «progressivo + imponibile ordinario × 1», con la 13ª
+  // fuori dal moltiplicatore (tassata a parte, «Tass. aut.»). A dicembre il
+  // moltiplicatore è 1 e non cambia niente: chi non imposta il mese resta come prima.
+  // → check-tredicesima-novembre.mjs
+  const lordo = Number(lordoMese) || 0;
+  const tredicesima = settings.hasTredicesima && mese === meseTredicesima && meseTredicesima < 11
+    ? Math.min(lordo, monthlyBaseGross(settings) * (Number.isInteger(progressivo.anno)
+      ? extraMonthAccrual('tredicesima', progressivo.anno, settings) : 1))
+    : 0;
+  return (Number(progressivo.lordo) || 0) + (lordo - tredicesima) * (12 - mese + daPagare) + tredicesima;
 }
 
 /**

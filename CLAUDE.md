@@ -542,6 +542,15 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   Attenzione a non confonderla con la proiezione annua, che RESTA e serve ad
   altro: il margine del bonus e il rischio di restituzione sono domande
   sull'anno. Il pannello del netto le tiene su due righe separate apposta.
+- **La 13ª può arrivare a NOVEMBRE**, ed è un'eventualità, non la regola: di
+  norma resta dicembre, e chi non tocca «La tredicesima arriva a» in
+  Impostazioni non vede cambiare un numero (`meseMensilita()`). La busta di
+  novembre 2026 la paga intera a novembre, tassata a parte, e la detrazione
+  torna con la 13ª contata UNA volta nel reddito presunto: non moltiplicata coi
+  mesi che restano e non più attesa a dicembre. Prima la contava tre volte, e
+  il netto usciva 21 € sotto la busta. Resta uno scarto di ~2 €: l'avanzo di
+  detrazione del mese che la busta scala dall'imposta della 13ª.
+  → `check-tredicesima-novembre.mjs`
 - **Si annualizza solo ciò che ricorre davvero.** Un montante fermato a luglio
   contiene già la 14ª erogata a giugno — il progressivo del cedolino la
   comprende — e sommarla un'altra volta gonfiava il maturato di mezza

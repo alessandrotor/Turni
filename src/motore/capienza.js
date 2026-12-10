@@ -17,7 +17,7 @@ import { programmaPaghe } from './programmi-paghe/index.js';
 /**
  * @param {number} lordoMese lordo del mese
  * @param {Impostazioni} settings
- * @param {{lordo:number, mesi:number, mese?:number}|null} progressivo lordo e
+ * @param {{lordo:number, mesi:number, mese?:number, anno?:number}|null} progressivo lordo e
  *   numero dei mesi dell'anno PRIMA di questo, e l'indice 0-11 di questo (da
  *   `progressiviDellAnno` in conguaglio.js)
  * @returns {{capiente:boolean, media:number|null, lordoPresunto:number|null}}

@@ -8,7 +8,7 @@ import { calcTotalPay } from './pay.js';
 import { parseDate, richiediOggi } from './date.js';
 // Le regole fiscali dell'anno stanno in `fisco/`, un file per anno.
 import { TAX_2026, FISCO_ULTIMO, fiscoDi } from './fisco/index.js';
-import { EXTRA_MONTHS, dataAssunzione, monthAccrues } from './mensilita.js';
+import { EXTRA_MONTHS, meseMensilita, nomeMeseMensilita, dataAssunzione, monthAccrues } from './mensilita.js';
 import { giaCoperto, restoDaContratto } from './copertura.js';
 import { programmaPaghe } from './programmi-paghe/index.js';
 
@@ -272,7 +272,7 @@ export function lordoDelMese(pagaTurni, anno, mese, settings = {}, { enableNetCa
     ? monthlyBaseGross(settings) * (
         (settings.hasQuattordicesima && mese === EXTRA_MONTHS.quattordicesima
           ? extraMonthAccrual('quattordicesima', anno, settings) : 0)
-        + (settings.hasTredicesima && mese === EXTRA_MONTHS.tredicesima
+        + (settings.hasTredicesima && mese === meseMensilita('tredicesima', settings)
           ? extraMonthAccrual('tredicesima', anno, settings) : 0)
       )
     : 0;
@@ -294,7 +294,7 @@ export function taxableToGross(taxable, settings = {}) {
   return Math.max(0, Number(taxable) || 0) / (1 - deductibleContribRate(settings));
 }
 
-export { EXTRA_MONTHS };
+export { EXTRA_MONTHS, meseMensilita };
 
 // Retribuzione mensile "base" da contratto: ore settimanali × paga oraria ×
 // divisore del CCNL (Turismo: 172 h su 40 settimanali = 4,30 settimane, non
@@ -338,7 +338,7 @@ export function receivedExtraMonthsCount(settings, monthIndex, year) {
   if (settings.hasQuattordicesima && monthIndex >= EXTRA_MONTHS.quattordicesima) {
     n += extraMonthAccrual('quattordicesima', year, settings);
   }
-  if (settings.hasTredicesima && monthIndex >= EXTRA_MONTHS.tredicesima) {
+  if (settings.hasTredicesima && monthIndex >= meseMensilita('tredicesima', settings)) {
     n += extraMonthAccrual('tredicesima', year, settings);
   }
   return n;
@@ -538,13 +538,13 @@ export function projectAnnualIncome(
   aggiungi(Number.isInteger(mesiRestanti) ? `I ${fmtMesi(mesiRestanti)} che restano` : 'Il resto dell’anno', resto,
     coperto != null ? 'da contratto, meno le ore già segnate' : mesiRestanti > 0 ? `${fmtNum(mesiRestanti)} × la mensilità da contratto` : null);
 
-  for (const kind of ['quattordicesima', 'tredicesima']) {
+  for (const kind of /** @type {const} */ (['quattordicesima', 'tredicesima'])) {
     const frazione = rateo(kind);
     if (frazione <= 0) continue;
     // Già incassata = sta dentro «Maturato finora», non va riaggiunta qui.
-    if (meseIncassate >= EXTRA_MONTHS[kind]) continue;
+    if (meseIncassate >= meseMensilita(kind, settings)) continue;
     const nome = kind === 'tredicesima' ? 'Tredicesima' : 'Quattordicesima';
-    const mese = kind === 'tredicesima' ? 'dicembre' : 'giugno';
+    const mese = nomeMeseMensilita(kind, settings);
     aggiungi(`${nome} di ${mese}`, mensile * frazione, notaRateo(frazione));
   }
 

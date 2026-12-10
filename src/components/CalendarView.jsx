@@ -15,7 +15,7 @@ import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './Avvi
 import { ENABLE_MESE_PAGA } from '../config/features';
 import { accettatoInvioFoto, accettaInvioFoto } from '../utils/invio-foto';
 import { minutiGiornoAssenza } from '../motore/assenze';
-import { EXTRA_MONTHS, projectAnnualIncome } from '../motore/net';
+import { meseMensilita, projectAnnualIncome } from '../motore/net';
 import { ENABLE_NET_CALC } from '../config/features';
 import useMonthlyNet from '../hooks/useMonthlyNet';
 
@@ -354,7 +354,7 @@ export default function CalendarView({
   // Quello che la busta aggiunge ai turni, dal motore (`lordoDelMese`): con
   // le competenze dei turni somma al lordo mostrato in barra e nel riepilogo.
   const vociOltreTurni = [
-    extraThisMonth > 0 && { label: month === EXTRA_MONTHS.tredicesima ? 'Tredicesima' : 'Quattordicesima', value: extraThisMonth },
+    extraThisMonth > 0 && { label: month === meseMensilita('tredicesima', settings) ? 'Tredicesima' : 'Quattordicesima', value: extraThisMonth },
     fixedMonthlyTotal > 0 && { label: 'Voci fisse', value: fixedMonthlyTotal },
     perMonthBonus > 0 && (showNetPanel || !onUpdateSettings) && { label: `Bonus di ${formatMonthYear(currentMonth)}`, value: perMonthBonus },
   ].filter(Boolean);

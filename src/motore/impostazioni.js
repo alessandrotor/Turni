@@ -30,6 +30,7 @@ export const IMPOSTAZIONI = {
   dailyOvertimeThreshold: ['lavoratore', 'a chiamata: ore al giorno oltre cui c\'è la maggiorazione'],
   hireDate: ['lavoratore', 'data di assunzione, \'YYYY-MM-DD\': ratei di 13ª/14ª, giorni di detrazione'],
   hasTredicesima: ['lavoratore', 'la 13ª spetta'],
+  meseTredicesima: ['lavoratore', 'mese della 13ª (0-11): 10 = novembre; vuoto o altro = dicembre'],
   hasQuattordicesima: ['lavoratore', 'la 14ª spetta'],
   overtimeSurchargePct: ['lavoratore', '% in più sul supplementare'],
   straordinarioSurchargePct: ['lavoratore', '% in più sullo straordinario; vuoto = come il supplementare'],

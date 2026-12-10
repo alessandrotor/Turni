@@ -182,7 +182,7 @@ export function SezioneMensilita({ form, set, setCheck }) {
         {/* Lo spazio esplicito serve: JSX mangia il ritorno a capo fra un
             tag e il testo della riga dopo, e si leggeva «tredicesimaarriva». */}
         Attiva le mensilità aggiuntive previste dal tuo CCNL. La <strong>tredicesima</strong>{' '}
-        arriva a dicembre, la <strong>quattordicesima</strong> a giugno; ciascuna vale circa una
+        arriva di solito a dicembre, la <strong>quattordicesima</strong> a giugno; ciascuna vale circa una
         mensilità (ore settimanali × paga oraria). Vengono incluse nel reddito annuo (quindi
         nell'aliquota fiscale) e mostrate nel mese in cui arrivano.
       </p>
@@ -203,8 +203,20 @@ export function SezioneMensilita({ form, set, setCheck }) {
           checked={form.hasTredicesima}
           onChange={setCheck('hasTredicesima')}
         />
-        <span>Tredicesima (dicembre)</span>
+        <span>Tredicesima ({form.meseTredicesima === '10' ? 'novembre' : 'dicembre'})</span>
       </label>
+
+      {/* Di solito a dicembre; qualche datore la paga a novembre. È un'eventualità:
+          chi non la tocca resta a dicembre, come prima. → check-tredicesima-novembre.mjs */}
+      {form.hasTredicesima && (
+        <div className="form-group">
+          <label className="form-label" htmlFor="mese-tredicesima">La tredicesima arriva a</label>
+          <select id="mese-tredicesima" className="form-input" value={form.meseTredicesima} onChange={set('meseTredicesima')}>
+            <option value="11">dicembre (di solito)</option>
+            <option value="10">novembre</option>
+          </select>
+        </div>
+      )}
 
       <label className="check-row">
         <input

@@ -243,7 +243,7 @@ export function confronta(fx, { allShifts = [], settings = {} } = {}) {
   // Il progressivo della busta dà il reddito presunto del datore (capienza.js):
   // l'imponibile INPS stampato comprende il mese, quindi lo si toglie.
   const impInps = Number(fx.progressivi?.impInps) || 0;
-  const cap = impInps > 0 ? capienzaProgressiva(b.lordo, settings, { lordo: Math.max(0, impInps - Math.round(b.lordo)), mesi: mese, mese }) : null;
+  const cap = impInps > 0 ? capienzaProgressiva(b.lordo, settings, { lordo: Math.max(0, impInps - Math.round(b.lordo)), mesi: mese, mese, anno }) : null;
   const n = nettoDelMese(b.lordo, settings, giorni, b.extra, cap);
   const righe = [];
 

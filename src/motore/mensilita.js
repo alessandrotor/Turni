@@ -4,6 +4,25 @@ export const EXTRA_MONTHS = {
   tredicesima: 11,     // dicembre
 };
 
+/**
+ * Il mese (0-11) in cui arriva una mensilità, per QUESTO lavoratore. Di norma
+ * quello di `EXTRA_MONTHS`; ma c'è chi la 13ª la riceve a novembre (busta di
+ * novembre 2026, datore del progetto) e lo dice in Impostazioni con
+ * `meseTredicesima: 10`. Solo novembre o dicembre: altro non si è visto.
+ * Chi non lo imposta resta a dicembre, come prima. → check-tredicesima-novembre.mjs
+ *
+ * @param {'tredicesima'|'quattordicesima'} kind
+ * @param {{meseTredicesima?: number|string}} [settings]
+ */
+export function meseMensilita(kind, settings = {}) {
+  if (kind === 'tredicesima' && Number(settings?.meseTredicesima) === 10) return 10;
+  return EXTRA_MONTHS[kind];
+}
+
+/** Il nome del mese della mensilità, per le etichette. */
+export const nomeMeseMensilita = (kind, settings) =>
+  ({ 5: 'giugno', 10: 'novembre', 11: 'dicembre' })[meseMensilita(kind, settings)];
+
 /** @param {string} [iso] data di assunzione 'YYYY-MM-DD' @returns {{y:number,m:number,d:number}|null} */
 export function dataAssunzione(iso) {
   const raw = String(iso || '');

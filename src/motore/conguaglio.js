@@ -54,7 +54,7 @@ export function saldoConguaglio(mesi, impostazioni = {}, { tiMontanteNoto = null
     // Il premio di risultato è tassato a parte (premio-risultato.js): fuori
     // dall'IRPEF dell'anno e dal reddito su cui si misura la capienza.
     const premio = Number(m.premio) || 0;
-    const cap = capienzaProgressiva(m.lordo - premio, settings, { lordo: lordoAnno, mesi: conLordo, mese: i });
+    const cap = capienzaProgressiva(m.lordo - premio, settings, { lordo: lordoAnno, mesi: conLordo, mese: i, anno });
     const n = nettoDelMeseConPremio({ lordo: m.lordo, extraMese: m.extra || 0, premioMese: premio }, settings, m.giorni, anno, cap);
     conLordo += 1;
     irpefMesi[i] = n.irpefNetta;
@@ -222,7 +222,7 @@ export function mesiDellAnno({
 export function progressiviDellAnno(args) {
   let lordo = 0, mesi = 0;
   return mesiDellAnno(args).mesi.map((m, mese) => {
-    const p = { lordo, mesi, mese };
+    const p = { lordo, mesi, mese, anno: args.anno };
     if (m.lordo > 0) { lordo += m.lordo; mesi += 1; }
     return p;
   });

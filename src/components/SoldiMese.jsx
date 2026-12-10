@@ -1,7 +1,7 @@
 import CifraCheCambia from './CifraCheCambia';
 import { formatCurrency } from '../motore/pay';
 import { formatMinutesShort } from '../utils/formato';
-import { EXTRA_MONTHS, rateiMensilita } from '../motore/mensilita';
+import { meseMensilita, rateiMensilita } from '../motore/mensilita';
 import { MONTH_NAMES } from '../utils/dates';
 
 // IL NUMERO PER CUI SI APRE L'APP, nella barra agganciata in alto: segue lo
@@ -19,7 +19,7 @@ import { MONTH_NAMES } from '../utils/dates';
 
 export default function SoldiMese({ lordo, senzaMensilita, extraMese, anno, mese, settings, oggi, minuti, chiave, titolo }) {
   const conMensilita = extraMese > 0;
-  const kind = mese === EXTRA_MONTHS.tredicesima ? 'tredicesima' : 'quattordicesima';
+  const kind = mese === meseMensilita('tredicesima', settings) ? 'tredicesima' : 'quattordicesima';
   const nome = kind === 'tredicesima' ? '13ª' : '14ª';
   const ratei = conMensilita ? rateiMensilita(kind, anno, settings, oggi) : null;
   const inCorso = ratei?.mesi.find((m) => m.stato === 'in corso');
