@@ -36,6 +36,7 @@ export function lordoOraInPiu(settings = {}) {
  *   perdita: number,     // la caduta alla soglia (`perditaMax`)
  *   oreSettimana: number|null, // ore «in più» = oltre queste, a settimana (null a chiamata)
  *   punti: {ore: number, netto: number}[],  // netto in più dopo `ore` ore
+ *   oraPerOra: {ore: number, netto: number}[],  // netto dell'anno in più dopo ogni ora intera
  *   ancora: null | ReturnType<typeof oreAncora>,  // il totale che resta, con turni e oggi
  * }}
  */
@@ -72,6 +73,11 @@ export function scalinoInOre(proiezioneAnnua, settings = {}, costo = null, { tur
     // «~5 h» si leggeva come «ancora 5 h di turni» (dicembre 2026).
     oreSettimana: settings.onCall ? null : (Number(settings.expectedWeeklyHours) > 0 ? Number(settings.expectedWeeklyHours) : null),
     punti,
+    // Ora per ora, a ore intere: il netto dell'anno in più o in meno rispetto a
+    // oggi con N ore oltre il contratto (10/12/2026, chiesto da chi mantiene il
+    // progetto: «mostrare ogni ora quanto fa recuperare»). → check-scalino-ore.mjs
+    oraPerOra: Array.from({ length: Math.ceil(oreMax) }, (_, i) => i + 1)
+      .map((h) => ({ ore: h, netto: Math.round(netto(g + h * ora) - base) })),
     ancora: turni && oggi && g <= c.tetto ? oreAncora(turni, settings, oggi, xSoglia) : null,
   };
 }

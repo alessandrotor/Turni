@@ -302,6 +302,13 @@ quanto costa scoprire a dicembre che non spettava.
   E la previsione a mese in corso non conta il festivo lavorato come copertura
   del contratto: è pagato fuori dal monte, e contarlo toglieva 46 € e tre ore
   allo scalino. `giaCoperto()`, → `check-copertura-festivo.mjs`
+  La malattia invece copre le sue ore intere: quanto se ne perde (carenza,
+  percentuali) lo decidono CCNL o azienda, quindi la previsione toglie solo
+  ciò che tolgono le impostazioni della malattia, non verificate su una busta
+  (10/12/2026). → `check-proiezione-malattia.mjs`
+  Sotto i tasselli, un cursore «ora per ora» dice il netto dell'anno per ogni
+  ora in più oltre le 24 (`oraPerOra` di `scalinoInOre()`), chiesto da chi
+  mantiene il progetto: «mostrare ogni ora quanto fa recuperare».
   **Sotto la soglia, un numero solo** (mockup «E», 9/12/2026, chiesto da chi
   mantiene il progetto: «dire solo quante ore puoi lavorare»): «Da oggi a fine
   anno puoi lavorare ancora ~34 h», cioè lo spazio sotto le 24 di ogni

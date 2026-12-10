@@ -5,6 +5,7 @@
 // ora per ora: sale, alla soglia cade, risale fino al pari.
 // Qui non si calcola niente: punti e ore sono di `scalinoInOre` (motore).
 
+import { useState } from 'react';
 import { euroCella } from '../utils/formato';
 
 const VERDE = '#059669', ARANCIO = '#d97706', ROSSO = '#dc2626';
@@ -55,6 +56,28 @@ function Curva({ s }) {
   );
 }
 
+// Ora per ora: un cursore e una riga, «con 3 h in più: −112 € netti nell'anno».
+// Il disegno dice la forma, questa riga la cifra di ogni ora (10/12/2026).
+// Cifre di `scalinoInOre().oraPerOra` (motore).
+function OraPerOra({ righe, settimana }) {
+  const [n, setN] = useState(1);
+  const r = righe[Math.min(n, righe.length) - 1];
+  if (!r) return null;
+  const colore = r.netto > 0 ? VERDE : r.netto < 0 ? ROSSO : 'var(--c-text-2)';
+  return (
+    <div style={{ margin: '.5rem 0 .3rem' }}>
+      <div style={{ fontSize: '.95rem' }}>
+        Con <b>{r.ore} h</b> in più{settimana ? ` oltre le ${String(settimana).replace('.', ',')} della settimana` : ''}:{' '}
+        <b style={{ color: colore, fontVariantNumeric: 'tabular-nums' }}>
+          {r.netto > 0 ? '+' : r.netto < 0 ? '−' : ''}{euroCella(Math.abs(r.netto))}
+        </b> netti nell'anno
+      </div>
+      <input type="range" min="1" max={righe.length} step="1" value={n}
+        onChange={(e) => setN(Number(e.target.value))} aria-label="Ore in più" style={{ width: '100%' }} />
+    </div>
+  );
+}
+
 // Ore e minuti al quarto d'ora per difetto, come le stampa la busta: «1 h 45».
 const oreMinuti = (h) => {
   const q = Math.floor(h * 4 + 1e-9) / 4;
@@ -65,7 +88,7 @@ const virgola = (h) => (Math.round(h * 10) / 10).toLocaleString('it-IT');
 
 // Il totale delle ore che restano (mockup «E», dicembre 2026): un numero solo, e
 // accanto la condizione senza la quale non vale. Cifre di `oreAncora` (motore).
-function Ancora({ a, settimana, perche }) {
+function Ancora({ a, settimana, perche, righe }) {
   return (
     <div>
       <div style={{ border: `1.5px solid ${ARANCIO}`, background: `${ARANCIO}12`, borderRadius: 12, padding: '.6rem .8rem', margin: '.45rem 0 .6rem' }}>
@@ -73,6 +96,7 @@ function Ancora({ a, settimana, perche }) {
         <div style={{ fontSize: '2.3rem', fontWeight: 800, color: ARANCIO, lineHeight: 1.1 }}>~{Math.floor(a.ore)} h</div>
         <div style={{ fontSize: '.95rem' }}>e tieni il tratt. integrativo</div>
       </div>
+      {righe && <OraPerOra righe={righe} settimana={settimana} />}
       {a.ultimoMese && (
         <div style={{ fontSize: '.9rem', margin: '0 .1rem .5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Segnate a dicembre</span><b>{virgola(a.segnateMese)} h</b></div>
@@ -89,7 +113,7 @@ function Ancora({ a, settimana, perche }) {
 
 export default function ScalinoOre({ scalino: s, perche }) {
   const sotto = s.xSoglia > 0;
-  if (sotto && s.ancora) return <Ancora a={s.ancora} settimana={s.oreSettimana} perche={perche} />;
+  if (sotto && s.ancora) return <Ancora a={s.ancora} settimana={s.oreSettimana} perche={perche} righe={s.oraPerOra} />;
   return (
     <div>
       <div style={{ fontWeight: 700, fontSize: '1.05rem', margin: '.45rem 0 .5rem' }}>
@@ -100,6 +124,7 @@ export default function ScalinoOre({ scalino: s, perche }) {
         <Tassello colore={VERDE} numero={`${s.orePari} h`} testo={sotto ? 'in tutto da oggi, per uscire dallo scalino' : 'da oggi, per uscire dallo scalino'} />
       </div>
       <Curva s={s} />
+      {s.oraPerOra && <OraPerOra righe={s.oraPerOra} settimana={s.oreSettimana} />}
       <p className="bonus-strip-note" style={{ textAlign: 'center', margin: '.35rem 0 .2rem' }}>
         {s.oreSettimana && <>In più vuol dire oltre le {String(s.oreSettimana).replace('.', ',')} h della settimana: quelle dentro sono già nello stipendio e non cambiano la busta. </>}
         Il disegno: quanto ti resta in tasca, ora dopo ora, fino a fine anno. {perche}

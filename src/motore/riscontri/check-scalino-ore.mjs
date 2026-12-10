@@ -54,6 +54,15 @@ for (const [nome, S] of PROFILI) {
   esito(fuori.length > 1 && fuori.every((p, i) => p.netto >= s.livelloPari - 0.01 && (i === 0 || p.netto >= fuori[i - 1].netto)),
     `${nome}: dal pari in poi si sta meglio, e sempre di più`);
 
+  // Ora per ora: la stessa curva, un'ora intera alla volta, rispetto a oggi.
+  const opo = s.oraPerOra;
+  esito(opo.length >= s.orePari && opo.every((r, i) => r.ore === i + 1),
+    `${nome}: ora per ora, da 1 fino almeno al pari`, `${opo.length} righe`);
+  const alla = opo[s.oreSoglia - 1].netto;
+  esito(opo.slice(0, s.oreSoglia).every((r) => r.netto > 0) && opo[s.oreSoglia].netto < 0
+    && opo[s.orePari - 1].netto >= alla,
+    `${nome}: ora per ora, si guadagna fino alla soglia, si cade, e al pari si torna dov'eri alla soglia`);
+
   // Dentro la buca: niente ore sotto la soglia, il pari coincide con `mancaAlPareggio`.
   const d = c.tetto + 50;
   const sd = scalinoInOre(d, S, c);

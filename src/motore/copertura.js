@@ -15,7 +15,8 @@
 
 import { isMensilizzato } from './ccnl.js';
 import { isHoliday } from './holidays.js';
-import { isAssenza } from './assenze.js';
+import { isAssenza, tipoTurno, TIPO } from './assenze.js';
+import { getRateForDate } from './pay.js';
 
 /**
  * Euro di ore ordinarie già segnate dal mese di `oggi` in poi, ciascun mese al
@@ -37,7 +38,17 @@ export function giaCoperto(turni, mappa, anno, oggi, mensile, settings = null) {
     if (fuoriMonte(s)) continue;
     const m = Number(String(s.date).slice(5, 7)) - 1;
     const v = mappa[s.id];
-    if (m >= da && v) perMese[m] += (v.base || 0) - (v.overtimeBase || 0) - (v.straordinarioBase || 0);
+    if (!(m >= da && v)) continue;
+    // La MALATTIA copre le sue ore per intero, anche quando la paga è ridotta o
+    // nulla (carenza): il mese non torna «da contratto» a riempirle. Prima la
+    // copertura era il pagato, cioè zero, e il resto del mese le ripagava: due
+    // giorni di malattia non pagati a dicembre 2026 non spostavano la stima
+    // dell'anno di un euro. Quanto si prende lo decidono CCNL o azienda, ed è
+    // nelle impostazioni della malattia (`percentualeAssenza`).
+    // → check-proiezione-malattia.mjs
+    perMese[m] += tipoTurno(s) === TIPO.MALATTIA
+      ? (v.malattiaMinutes || 0) * getRateForDate(s.date, settings || {}) / 60
+      : (v.base || 0) - (v.overtimeBase || 0) - (v.straordinarioBase || 0);
   }
   return perMese.reduce((t, e) => t + Math.min(mensile, Math.max(0, e)), 0);
 }
