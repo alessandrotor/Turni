@@ -14,6 +14,12 @@
 //
 // IL 4 OTTOBRE 2026, domenica anche lui, NON contraddice: quel giorno era
 // lavorato, e il festivo lavorato è un'altra regola (check-festivo-supplementare).
+// E chi lavora a turni? Vale la domenica del calendario: la Cassazione la dà al
+// lavoratore a retribuzione fissa che «in tali giorni riposi» (Cass. lav.
+// 17543/2011), cioè quella domenica non ha lavorato. La festività che cade nel
+// riposo di un altro giorno della settimana non la copre nessuna fonte trovata
+// (dicembre 2026), quindi non si paga. Solo festività nazionali: non Pasqua,
+// non il patrono (Cass. lav. 4772/2004).
 //
 // Senza la giornata, a novembre il lordo usciva 36,59 € sotto la busta e il
 // reddito presunto dell'anno, che moltiplica il mese, 67 € sotto: 14.980 contro
@@ -42,6 +48,9 @@ esito(cent(festivitaDomenica(festa('2026-11-01'), S)) === GIORNATA_BUSTA, '1° n
 esito(festivitaDomenica(festa('2026-08-15'), S) === 0, 'Ferragosto 2026, sabato: niente, è nel monte ore');
 esito(festivitaDomenica(festa('2026-12-25'), S) === 0, 'Natale 2026, venerdì: niente');
 esito(festivitaDomenica(festa('2026-11-08'), S) === 0, 'una domenica qualunque segnata come festività: niente, non è festa');
+esito(festivitaDomenica(festa('2026-04-05'), S) === 0, 'Pasqua 2026: niente, non è una festività da pagare in più');
+esito(festivitaDomenica(festa('2025-06-29'), { ...S, patronSaintDate: '06-29' }) === 0, 'il patrono di domenica: niente (Cass. 4772/2004)');
+esito(festivitaDomenica(festa('2026-10-04'), S) > 0, '4 ottobre 2026 NON lavorato: sì, è nazionale dal 2026');
 esito(festivitaDomenica({ id: 'l', date: '2026-10-04', startTime: '16:30', endTime: '22:30', breakMinutes: 0 }, S) === 0,
   '4 ottobre 2026 lavorato: non è questa regola');
 

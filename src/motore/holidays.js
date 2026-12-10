@@ -42,6 +42,20 @@ const DAL_ANNO = [
   [10, 4, 2026], // San Francesco d'Assisi, patrono d'Italia
 ];
 
+// Solo le festività NAZIONALI della L. 260/1949: niente Pasqua (è già una
+// domenica), niente Pasquetta (sempre lunedì), niente santo patrono. Servono
+// alla festività che cade di domenica, che la legge paga solo per queste
+// (Cass. lav. 4772/2004: non il patrono). → check-festivita-domenica.mjs
+export function isFestivitaNazionale(dateStr) {
+  const s = String(dateStr || '');
+  if (s.length < 10) return false;
+  const year = Number(s.slice(0, 4));
+  const month = Number(s.slice(5, 7));
+  const day = Number(s.slice(8, 10));
+  return FIXED.some(([mo, dd]) => mo === month && dd === day)
+    || DAL_ANNO.some(([mo, dd, da]) => mo === month && dd === day && year >= da);
+}
+
 // True se la data ISO 'YYYY-MM-DD' è una festività (nazionale, Pasqua/Pasquetta,
 // o santo patrono locale se impostato in settings.patronSaintDate come 'MM-DD').
 export function isHoliday(dateStr, settings = {}) {

@@ -1,6 +1,6 @@
 // Estensioni esplicite: senza, Node puro non importa questo modulo.
 import { minutiVeri, parseDate, getWeekStart, formatDate, payrollMonthKey } from './date.js';
-import { isHoliday } from './holidays.js';
+import { isHoliday, isFestivitaNazionale } from './holidays.js';
 import { isMensilizzato, monthlyContractHours } from './ccnl.js';
 import { isAssenza, tipoTurno, percentualeAssenza, giorniEventoMalattia, TIPO } from './assenze.js';
 import { giorniDiRiposo } from './periodo-assenza.js';
@@ -67,14 +67,18 @@ export function isSunday(dateStr) {
 // giornata in più, 1/26 della paga mensile (L. 260/1949 art. 5 c. 3, «ulteriore
 // retribuzione corrispondente all'aliquota giornaliera»; 26 è il divisore
 // giornaliero del Turismo). Le altre festività non lavorate stanno già dentro il
-// monte ore; questa no, perché la domenica sarebbe stata riposo comunque. Si
+// monte ore; questa no. Vale la DOMENICA del calendario, anche per chi lavora a
+// turni: la legge dice «domenica», e la Cassazione la dà a chi «in tali giorni
+// riposi» (Cass. lav. 17543/2011). La festività che cade nel riposo di un
+// altro giorno non è coperta da nessuna fonte trovata: non si paga. Solo le
+// festività nazionali, non Pasqua né il patrono (Cass. lav. 4772/2004). Si
 // paga solo se la giornata è segnata come festività: il conto parte dai giorni.
 // Busta di novembre 2026 (1° novembre di domenica): «Festività non godute
 // 1,00 GG». Il 4 ottobre 2026, domenica anche lui, era LAVORATO: altra regola.
 // → check-festivita-domenica.mjs
 const DIVISORE_GIORNALIERO = 26;
 export function festivitaDomenica(shift, settings) {
-  if (tipoTurno(shift) !== TIPO.FESTIVITA || !isSunday(shift.date) || !isHoliday(shift.date, settings)) return 0;
+  if (tipoTurno(shift) !== TIPO.FESTIVITA || !isSunday(shift.date) || !isFestivitaNazionale(shift.date)) return 0;
   return getRateForDate(shift.date, settings) * monthlyContractHours(settings) / DIVISORE_GIORNALIERO;
 }
 
