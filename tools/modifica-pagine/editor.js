@@ -2,14 +2,27 @@
 // GitHub, sul ramo experimental. Da lì il sito di prova si aggiorna da solo.
 // La parte che tocca il file è in sorgente.js: qui c'è solo l'interfaccia.
 
-import { analizza, copiaSegnata, sostituisci, leggiMeta, pezziMeta, cifreNuove, shaGit } from './sorgente.js';
+import { analizza, copiaSegnata, sostituisci, riordina, leggiMeta, pezziMeta, cifreNuove, shaGit } from './sorgente.js';
+import { preparaSpostamenti, ordiniCambiati } from './sposta.js';
 
 const REPO = 'alessandrotor/Turni';
 const RAMO = 'experimental';
 const API = `https://api.github.com/repos/${REPO}`;
-// Le pagine aperte alla modifica. Si parte da una, per provare (dicembre 2026).
+// Le pagine aperte alla modifica: tutte quelle pubbliche (dicembre 2026).
 const PAGINE = [
+  { percorso: 'public/benvenuto/index.html', indirizzo: '/benvenuto/', nome: 'Vetrina' },
+  { percorso: 'public/benvenuto/grazie/index.html', indirizzo: '/benvenuto/grazie/', nome: 'Vetrina: grazie' },
+  { percorso: 'ci-perdo/index.html', indirizzo: '/ci-perdo/', nome: 'Ci perdo?' },
+  { percorso: 'public/guide/index.html', indirizzo: '/guide/', nome: 'Guide: indice' },
+  { percorso: 'public/guide/conguaglio-dicembre/index.html', indirizzo: '/guide/conguaglio-dicembre/', nome: 'Guida: conguaglio di dicembre' },
+  { percorso: 'public/guide/dicembre-stipendio-basso/index.html', indirizzo: '/guide/dicembre-stipendio-basso/', nome: 'Guida: stipendio basso a dicembre' },
   { percorso: 'public/guide/due-datori/index.html', indirizzo: '/guide/due-datori/', nome: 'Guida: due datori' },
+  { percorso: 'public/guide/leggere-la-cu/index.html', indirizzo: '/guide/leggere-la-cu/', nome: 'Guida: leggere la CU' },
+  { percorso: 'public/guide/maggiorazioni-turismo/index.html', indirizzo: '/guide/maggiorazioni-turismo/', nome: 'Guida: maggiorazioni Turismo' },
+  { percorso: 'public/guide/superare-15000/index.html', indirizzo: '/guide/superare-15000/', nome: 'Guida: superare i 15.000' },
+  { percorso: 'public/guide/trattamento-integrativo-non-dovuto/index.html', indirizzo: '/guide/trattamento-integrativo-non-dovuto/', nome: 'Guida: tratt. integrativo non dovuto' },
+  { percorso: 'public/privacy/index.html', indirizzo: '/privacy/', nome: 'Privacy' },
+  { percorso: 'public/termini/index.html', indirizzo: '/termini/', nome: 'Termini' },
 ];
 const CHIAVE = 'modifica_pagine_chiave';
 
@@ -89,7 +102,7 @@ $('formAccesso').addEventListener('submit', async (e) => {
     await gh('');
     localStorage.setItem(CHIAVE, chiave);
     $('accesso').hidden = true;
-    apri(PAGINE[0]);
+    apri(PAGINE.find((p) => p.percorso === $('pagina').value));
   } catch {
     mostraAccesso('Questa chiave non apre il progetto Turni. Controlla di averla copiata tutta e di aver scelto il progetto Turni.');
   }
@@ -164,6 +177,7 @@ function prepara(messaggio) {
   });
   d.addEventListener('drop', (e) => { if (e.target.closest?.('[contenteditable]')) e.preventDefault(); });
   d.addEventListener('focusin', () => { $('strumenti').hidden = false; });
+  pagina.ordini = preparaSpostamenti(d, pagina.analisi.riordinabili, $('sposta'), () => segnaModificato());
   stato('');
   const n = pagina.originali.size;
   if (messaggio) return avviso(...messaggio);
@@ -265,7 +279,9 @@ function fileNuovo() {
     pezzi.push({ inizio: im.inizio, fine: im.fine, testo: m.src });
   }
   pezzi.push(...pezziMeta(pagina.meta, { titolo: $('titolo').value.trim(), descrizione: $('descrizione').value.trim() }));
-  return { html: sostituisci(pagina.html, pezzi), quanti: pezzi.length };
+  const ordini = ordiniCambiati(d, pagina.ordini);
+  const html = riordina(sostituisci(pagina.html, pezzi), ordini);
+  return { html, quanti: pezzi.length + Object.keys(ordini).length };
 }
 
 async function salva(html, immagini, messaggio) {
@@ -284,7 +300,8 @@ async function salva(html, immagini, messaggio) {
 
 $('salva').addEventListener('click', async () => {
   if (!pagina) return;
-  const { html, quanti } = fileNuovo();
+  let html, quanti;
+  try { ({ html, quanti } = fileNuovo()); } catch (e) { return avviso(`Non riesco a salvare: ${e.message}`, 'errore'); }
   if (!quanti || html === pagina.html) { segnaModificato(false); return avviso('Non c\'è niente di cambiato da salvare.'); }
   const prima = { html: pagina.html, sha: pagina.sha };
   const fatto = await salva(html, [...immaginiNuove.values()], `Pagine: ${pagina.info.nome} ritoccata dall'editor`);
@@ -309,4 +326,6 @@ $('annulla').addEventListener('click', async () => {
 // ── Avvio ────────────────────────────────────────────────────────────────
 for (const p of PAGINE) $('pagina').append(new Option(p.nome, p.percorso));
 $('pagina').addEventListener('change', () => apri(PAGINE.find((p) => p.percorso === $('pagina').value)));
-if (chiave) apri(PAGINE[0]); else mostraAccesso();
+const scelta = PAGINE.find((p) => p.indirizzo === new URLSearchParams(location.search).get('pagina')) || PAGINE[0];
+$('pagina').value = scelta.percorso;
+if (chiave) apri(scelta); else mostraAccesso();

@@ -170,10 +170,11 @@ cedolini Zucchetti con lo strato di testo; per il resto c'è l'inserimento a man
 
 «Modifica pagine» (`tools/modifica-pagine/`, dicembre 2026, chiesto da chi
 mantiene il progetto) apre una pagina pubblica com'è, lascia riscrivere titoli
-e paragrafi, cambiare una foto e il titolo per Google, e salva con una sola
+e paragrafi, spostare paragrafi, sezioni e riquadri (`sposta.js`), cambiare
+una foto e il titolo per Google, e salva con una sola
 modifica su `experimental` tramite GitHub. Salva il FILE com'era cambiando solo
 i pezzi toccati (`sorgente.js`): dati per Google, `data-solo-app` e note restano
-al byte. Non sta in `public/`: la aggiunge `scripts/aggiungi-modifica.mjs` nei
+al byte, e un blocco spostato porta con sé il suo testo esatto (`riordina()`). Non sta in `public/`: la aggiunge `scripts/aggiungi-modifica.mjs` nei
 soli flussi della prova, con una CSP sua che ammette `api.github.com`. Che non
 arrivi mai su segnaturni.it lo tiene `check-modifica-pagine.mjs`.
 

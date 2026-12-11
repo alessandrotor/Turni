@@ -18,7 +18,7 @@
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { analizza, copiaSegnata, sostituisci, leggiMeta, pezziMeta, cifreNuove } from '../tools/modifica-pagine/sorgente.js';
+import { analizza, copiaSegnata, sostituisci, riordina, leggiMeta, pezziMeta, cifreNuove } from '../tools/modifica-pagine/sorgente.js';
 import { CSP_EDITOR } from './aggiungi-modifica.mjs';
 
 let falliti = 0;
@@ -34,7 +34,7 @@ function tutti(dir, filtro, out = []) {
 
 console.log('\nModifica pagine: si cambia solo ciò che si tocca\n');
 
-const pagine = tutti('public', (p) => p.endsWith('index.html'));
+const pagine = [...tutti('public', (p) => p.endsWith('index.html')), 'ci-perdo/index.html'];
 for (const f of pagine) {
   const html = leggi(f);
   const a = analizza(html);
@@ -51,7 +51,22 @@ for (const f of pagine) {
   // La copia segnata ha un segno per blocco, e senza script.
   const segnata = copiaSegnata(html, a, '/x/');
   ok &&= (segnata.match(/ data-mp="\d+"/g) || []).length === a.blocchi.length && !/<script\b/i.test(segnata);
-  verifica(`${f}: ${a.blocchi.length} blocchi, ${a.immagini.length} immagini`, ok);
+  // Spostare: rimettere tutto com'era lascia il file identico; scambiare due
+  // blocchi li scambia col loro testo esatto e non tocca il resto; e uno
+  // spostamento dopo un paragrafo riscritto trova ancora i suoi pezzi.
+  const perChiave = new Map(a.elementi.map((e) => [e.chiave, e]));
+  ok &&= a.riordinabili.length > 0 && riordina(html, Object.fromEntries(a.riordinabili.map((c) =>
+    [c, perChiave.get(c).figli.map((x) => a.elementi[x].chiave)]))) === html;
+  const padre = perChiave.get(a.riordinabili[a.riordinabili.length - 1]);
+  const [x, y] = padre.figli.slice(0, 2).map((i) => a.elementi[i]);
+  const ordine = padre.figli.map((i) => a.elementi[i].chiave); [ordine[0], ordine[1]] = [ordine[1], ordine[0]];
+  const scambiato = riordina(html, { [padre.chiave]: ordine });
+  ok &&= scambiato === html.slice(0, x.apre) + html.slice(y.apre, y.chiude) + html.slice(x.chiude, y.apre)
+    + html.slice(x.apre, x.chiude) + html.slice(y.chiude);
+  const riscritto = sostituisci(html, [{ ...b, testo: 'NUOVO <b>grassetto</b>' }]);
+  ok &&= riordina(riscritto, { [padre.chiave]: ordine }).includes('NUOVO <b>grassetto</b>')
+    && riordina(riscritto, { [padre.chiave]: ordine }).length === riscritto.length;
+  verifica(`${f}: ${a.blocchi.length} blocchi, ${a.immagini.length} immagini, ${a.riordinabili.length} gruppi da riordinare`, ok);
 }
 
 const prova = '<html><head><title>A &amp; B — S</title><meta name="description" content="Vecchia &quot;d&quot;">'
@@ -68,6 +83,13 @@ verifica('un blocco con un disegno o un pulsante dentro non si tocca', !testi.so
 verifica('in un elenco con paragrafi si tocca il paragrafo, non la voce', testi.includes('Uno') && testi.includes('Due <b>tre</b>'));
 verifica('un paragrafo che si chiude da solo non si tocca (non si sa dove finisce)', !testi.some((t) => t.startsWith('Senza')));
 verifica('il marcatore di «solo pagine» resta fuori dal pezzo che si riscrive', testi.includes('Resta <span style="color:red">rosso</span>'));
+const ul = a.elementi.find((e) => e.nome === 'ul');
+verifica('si riordinano le voci di un elenco', a.riordinabili.includes(ul.chiave));
+verifica('non si riordina dove fra i blocchi c\'è testo o uno si chiude da solo',
+  !a.riordinabili.includes(a.elementi.find((e) => e.nome === 'body').chiave));
+let rifiutato = false;
+try { riordina(prova, { [a.elementi.find((e) => e.nome === 'body').chiave]: [] }); } catch { rifiutato = true; }
+verifica('uno spostamento dove non si può viene rifiutato, non tentato', rifiutato);
 verifica('si cambia una foto, non una con più versioni (srcset)', a.immagini.length === 1 && prova.slice(a.immagini[0].inizio, a.immagini[0].fine) === 'foto.jpg');
 
 const m = leggiMeta(prova);
@@ -101,7 +123,7 @@ verifica('l\'editor manda dati solo a GitHub', indirizzi.every((u) => ['https://
   && /connect-src 'self' https:\/\/api\.github\.com;/.test(CSP_EDITOR));
 const percorsi = [...editor.matchAll(/percorso: '([^']+)'/g)].map((x) => x[1]);
 verifica('le pagine aperte alla modifica esistono e sono pagine pubbliche', percorsi.length > 0
-  && percorsi.every((p) => p.startsWith('public/') && existsSync(p)));
+  && percorsi.every((p) => (p.startsWith('public/') || p === 'ci-perdo/index.html') && existsSync(p)));
 if (existsSync('dist')) verifica('la build da sola non contiene l\'editor', !existsSync('dist/modifica'));
 
 console.log(falliti ? `\n${falliti} casi non tornano.` : '\n✓ tutti i casi tornano.');

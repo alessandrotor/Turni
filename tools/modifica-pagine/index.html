@@ -17,6 +17,14 @@
     <button type="button" data-cmd="italic" title="Corsivo"><i>C</i></button>
     <button type="button" data-cmd="link" title="Collegamento">Link</button>
   </span>
+  <span class="strumenti" id="sposta" hidden>
+    <span data-proprio><span class="etichetta" data-cosa>Sposta</span>
+    <button type="button" data-verso="su" title="Sposta su (Alt+↑)">↑</button>
+    <button type="button" data-verso="giu" title="Sposta giù (Alt+↓)">↓</button></span>
+    <span data-riquadro hidden><span class="etichetta">Riquadro</span>
+    <button type="button" data-verso="su" data-cosa-riquadro title="Sposta su il riquadro">↑</button>
+    <button type="button" data-verso="giu" data-cosa-riquadro title="Sposta giù il riquadro">↓</button></span>
+  </span>
   <button type="button" id="apriGoogle" class="secondario">Titolo per Google</button>
   <span id="stato" class="stato" role="status"></span>
   <button type="button" id="annulla" class="secondario" hidden>Annulla l'ultimo salvataggio</button>

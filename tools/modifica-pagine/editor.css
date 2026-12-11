@@ -29,3 +29,4 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 .accesso form{display:flex;gap:8px;margin-top:14px}
 .accesso input{flex:1;padding:9px 10px;border:1px solid var(--linea);border-radius:8px}
 .errore{color:#b3261e}
+.strumenti .etichetta{align-self:center;color:var(--grigio);font-size:13.5px;margin:0 2px 0 6px}
