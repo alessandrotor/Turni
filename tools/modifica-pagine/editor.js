@@ -127,7 +127,7 @@ async function apri(info) {
 
 function mostra(info, html, sha, messaggio = null) {
   const analisi = analizza(html);
-  pagina = { info, html, sha, analisi, meta: leggiMeta(html), originali: new Map() };
+  pagina = { info, html, sha, analisi, meta: leggiMeta(html), originali: new Map(), inizio: new WeakSet() };
   const vista = $('vista');
   vista.hidden = false;
   vista.onload = () => prepara(messaggio);
@@ -152,6 +152,7 @@ function prepara(messaggio) {
     // pagina in un altro modo: quel blocco non si tocca.
     if (normale(el.textContent) !== normale(testoDi(pagina.html.slice(b.inizio, b.fine)))) { saltati++; return; }
     pagina.originali.set(el.dataset.mp, el.innerHTML);
+    el.querySelectorAll('*').forEach((n) => pagina.inizio.add(n));
     el.contentEditable = 'true';
     el.spellcheck = true;
     el.addEventListener('input', () => { segnaModificato(); controllaCifre(el); });
@@ -249,12 +250,18 @@ for (const id of ['titolo', 'descrizione']) $(id).addEventListener('input', () =
 // ── Salvataggio ──────────────────────────────────────────────────────────
 // Si ricostruisce il file partendo da com'era, cambiando solo i pezzi toccati.
 const PERMESSI = new Set(['b', 'strong', 'i', 'em', 'a', 'br', 'span', 'small', 'sup', 'sub', 'code', 'u']);
-function pulito(el, originali) {
+function pulito(el) {
   const copia = el.cloneNode(true);
-  copia.querySelectorAll('*').forEach((n) => {
+  // Copia e originale hanno la stessa struttura: l'elemento k della copia è
+  // l'elemento k a schermo, e si sa se c'era già all'apertura. Riconoscerlo
+  // dal suo HTML non basta: uno <span> in cui hai scritto ha un HTML nuovo, e
+  // veniva tolto come se l'avesse aggiunto il browser (11/12/2026, il piè di
+  // pagina di «Due datori»).
+  const veri = [...el.querySelectorAll('*')];
+  [...copia.querySelectorAll('*')].forEach((n, k) => {
     const tag = n.tagName.toLowerCase();
+    if (pagina.inizio.has(veri[k])) return;   // c'era già: resta com'è
     if (!PERMESSI.has(tag)) { n.replaceWith(...n.childNodes); return; }
-    if (originali.has(n.outerHTML)) return;   // c'era già com'è: resta com'è
     // Nuovo (grassetto, link): niente stile o attributi aggiunti dal browser.
     for (const a of [...n.attributes]) if (!(tag === 'a' && a.name === 'href')) n.removeAttribute(a.name);
     if (tag === 'span') n.replaceWith(...n.childNodes);
@@ -269,10 +276,8 @@ function fileNuovo() {
     const k = el.dataset.mp;
     const prima = pagina.originali.get(k);
     if (el.innerHTML === prima) return;
-    const t = document.createElement('template'); t.innerHTML = prima;
-    const originali = new Set([...t.content.querySelectorAll('*')].map((n) => n.outerHTML));
     const b = pagina.analisi.blocchi[k];
-    pezzi.push({ inizio: b.inizio, fine: b.fine, testo: pulito(el, originali) });
+    pezzi.push({ inizio: b.inizio, fine: b.fine, testo: pulito(el) });
   });
   for (const [k, m] of immaginiNuove) {
     const im = pagina.analisi.immagini[k];
