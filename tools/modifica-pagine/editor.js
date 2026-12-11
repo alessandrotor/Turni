@@ -127,7 +127,7 @@ async function apri(info) {
 
 function mostra(info, html, sha, messaggio = null) {
   const analisi = analizza(html);
-  pagina = { info, html, sha, analisi, meta: leggiMeta(html), originali: new Map(), inizio: new WeakSet() };
+  pagina = { info, html, sha, analisi, meta: leggiMeta(html), originali: new Map(), inizio: new WeakSet(), foto: new Map() };
   const vista = $('vista');
   vista.hidden = false;
   vista.onload = () => prepara(messaggio);
@@ -153,6 +153,7 @@ function prepara(messaggio) {
     if (normale(el.textContent) !== normale(testoDi(pagina.html.slice(b.inizio, b.fine)))) { saltati++; return; }
     pagina.originali.set(el.dataset.mp, el.innerHTML);
     el.querySelectorAll('*').forEach((n) => pagina.inizio.add(n));
+    pagina.foto.set(el.dataset.mp, [...el.querySelectorAll('*')].map((n) => ({ n, attr: attributi(n), testo: n.textContent.trim() })));
     el.contentEditable = 'true';
     el.spellcheck = true;
     el.addEventListener('input', () => { segnaModificato(); controllaCifre(el); });
@@ -269,6 +270,25 @@ function pulito(el) {
   return copia.innerHTML;
 }
 
+const attributi = (n) => [...n.attributes].map((a) => `${a.name}=${a.value}`).sort().join(' ');
+
+// La rete di sicurezza: dentro un paragrafo toccato, ogni pezzo di codice che
+// c'era all'apertura deve esserci ancora, con gli stessi attributi. Può
+// mancare solo se hai cancellato anche il suo testo. Se no il salvataggio si
+// ferma: meglio un salvataggio rifiutato che un pezzo perso in silenzio.
+function controllaIntegro(el) {
+  const prima = testoDi(pagina.originali.get(el.dataset.mp) ?? '');
+  const conta = (t, x) => t.split(x).length - 1;
+  for (const { n, attr, testo } of pagina.foto.get(el.dataset.mp) ?? []) {
+    const perso = !el.contains(n);
+    // Il testo c'è ancora tante volte quante prima: è sparito il codice, non le parole.
+    if (perso && testo && conta(el.textContent, testo) >= conta(prima, testo))
+      throw new Error(`nel blocco «${el.textContent.trim().slice(0, 40)}…» il browser ha tolto la formattazione di «${testo.slice(0, 30)}». Premi Ctrl+Z finché torna com'era e riprova scrivendo in un altro punto.`);
+    if (!perso && attributi(n) !== attr)
+      throw new Error(`nel blocco «${el.textContent.trim().slice(0, 40)}…» il browser ha cambiato la formattazione di «${testo.slice(0, 30)}». Premi Ctrl+Z finché torna com'era e riprova.`);
+  }
+}
+
 function fileNuovo() {
   const d = doc();
   const pezzi = [];
@@ -276,6 +296,7 @@ function fileNuovo() {
     const k = el.dataset.mp;
     const prima = pagina.originali.get(k);
     if (el.innerHTML === prima) return;
+    controllaIntegro(el);
     const b = pagina.analisi.blocchi[k];
     pezzi.push({ inizio: b.inizio, fine: b.fine, testo: pulito(el) });
   });
