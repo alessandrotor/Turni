@@ -63,11 +63,22 @@ for (const [nome, S] of PROFILI) {
     && opo[s.orePari - 1].netto >= alla,
     `${nome}: ora per ora, si guadagna fino alla soglia, si cade, e al pari si torna dov'eri alla soglia`);
 
+  // Le barre della perdita: dalla prima ora oltre la soglia, tutte sotto zero
+  // (si perde rispetto a fermarsi alla soglia), sempre meno, fino al pari.
+  const pop = s.perditaOraPerOra;
+  esito(pop[0].ore === s.oreSoglia + 1 && pop[0].netto < 0 && pop[0].netto >= -c.perditaMax - 1
+    && pop.every((r, i) => i === 0 || (r.ore === pop[i - 1].ore + 1 && r.netto >= pop[i - 1].netto))
+    && pop.filter((r) => r.ore < s.xPari).every((r) => r.netto < 0)
+    && pop.find((r) => r.ore === s.orePari).netto >= -0.5,
+    `${nome}: perdita ora per ora, dalla soglia sempre meno fino al pari`, `${pop[0].netto} € → ${pop.at(-1).netto} €`);
+
   // Dentro la buca: niente ore sotto la soglia, il pari coincide con `mancaAlPareggio`.
   const d = c.tetto + 50;
   const sd = scalinoInOre(d, S, c);
   esito(sd && sd.oreSoglia === 0 && sd.orePari === Math.ceil(mancaAlPareggio(d, S, c) / ora - 0.02),
     `${nome}: dentro la buca, solo le ore per il pari`, `${sd?.orePari} h`);
+  esito(sd.perditaOraPerOra[0].ore === 0 && sd.perditaOraPerOra[0].netto < 0,
+    `${nome}: dentro la buca, le barre partono da oggi`);
 
   // Oltre il pareggio, o senza paga: niente da disegnare.
   esito(scalinoInOre(c.pareggio + 10, S, c) === null, `${nome}: oltre il pari non c'è scalino`);

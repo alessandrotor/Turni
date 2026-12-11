@@ -317,16 +317,19 @@ quanto costa scoprire a dicembre che non spettava.
   percentuali) lo decidono CCNL o azienda, quindi la previsione toglie solo
   ciò che tolgono le impostazioni della malattia, non verificate su una busta
   (10/12/2026). → `check-proiezione-malattia.mjs`
-  Sotto i tasselli, un cursore «ora per ora» dice il netto dell'anno per ogni
-  ora in più oltre le 24 (`oraPerOra` di `scalinoInOre()`), chiesto da chi
-  mantiene il progetto: «mostrare ogni ora quanto fa recuperare».
+  Sotto i tasselli, le BARRE della perdita (11/12/2026, chieste da chi
+  mantiene il progetto al posto del disegno e del cursore: «per ogni ora in
+  più ti diceva quanto perdevi»): una barra per ogni ora intera oltre la
+  soglia, appesa allo zero, lunga quanto si perde rispetto a fermarsi appena
+  sotto; si accorciano fino al pari, poi verdi verso l'alto. Toccata una
+  barra, una riga dice la sua cifra. `perditaOraPerOra` di `scalinoInOre()`.
   **Sotto la soglia, un numero solo** (mockup «E», 9/12/2026, chiesto da chi
   mantiene il progetto: «dire solo quante ore puoi lavorare»): «Da oggi a fine
   anno puoi lavorare ancora ~34 h», cioè lo spazio sotto le 24 di ogni
   settimana fino al 31 dicembre più il margine in supplementari, e subito sotto
   la condizione senza cui il totale è falso: al massimo il margine oltre le
   24, sommando tutte le settimane. «Di più di 1 h 45 in tutto» si leggeva come
-  1 h 45 a settimana, sia da chi mantiene il progetto sia da un'altra IA. Tasselli e disegno restano per chi è
+  1 h 45 a settimana, sia da chi mantiene il progetto sia da un'altra IA. Tasselli e barre restano per chi è
   già nella buca. Solo mensilizzato. `oreAncora()`, → `check-scalino-ore.mjs` La riga «Perché in mezzo ci perdi?» apre la bilancia. Ore e
   punti sono di `scalinoInOre()`, con le ore pagate come supplementari: le ore
   sotto la soglia sono le stesse di «ancora ~N ore». → `check-scalino-ore.mjs`

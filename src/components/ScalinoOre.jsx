@@ -1,8 +1,8 @@
 // Lo scalino dei 15.000 in ORE, nel riquadro del tratt. integrativo (dicembre
 // 2026, mockup «D» scelto da chi mantiene il progetto). La domanda è «quante ore
 // posso ancora fare?», e la risposta sono due numeri: quante ne stanno sotto la
-// soglia e quante ne servono per uscire dalla buca. Sotto, il disegno del netto
-// ora per ora: sale, alla soglia cade, risale fino al pari.
+// soglia e quante ne servono per uscire dalla buca. Sotto, le barre: quanto si
+// perde, ora per ora oltre la soglia, fino al pari.
 // Qui non si calcola niente: punti e ore sono di `scalinoInOre` (motore).
 
 import { useState } from 'react';
@@ -19,61 +19,51 @@ function Tassello({ colore, numero, testo }) {
   );
 }
 
-// Il disegno: x in ore, y nel netto in più rispetto a oggi.
-function Curva({ s }) {
-  const W = 340, SX = 24, DX = 330, ALTO = 14, BASSO = 96;
-  const oreMax = s.punti[s.punti.length - 1].ore;
-  const nette = s.punti.map((p) => p.netto).concat(0, s.livelloPari);
-  const min = Math.min(...nette), max = Math.max(...nette);
-  const X = (h) => SX + (h / oreMax) * (DX - SX);
-  const Y = (e) => BASSO - ((e - min) / ((max - min) || 1)) * (BASSO - ALTO);
-  const tratto = (da, a) => s.punti.filter((p) => p.ore >= da - 1e-9 && p.ore <= a + 1e-9)
-    .map((p) => `${X(p.ore).toFixed(1)},${Y(p.netto).toFixed(1)}`).join(' ');
-  const sotto = s.xSoglia > 0;
-  // Il primo punto dopo la caduta: dove comincia il tratto rosso.
-  const dopo = sotto ? s.punti.find((p) => p.ore > s.xSoglia + 1e-9) : s.punti[0];
-  const yPari = Y(s.livelloPari);
-  const buca = `${X(sotto ? s.xSoglia : 0)},${yPari} ${tratto(dopo.ore, s.xPari)} ${X(s.xPari)},${yPari}`;
+// Le barre della perdita (11/12/2026, chieste da chi mantiene il progetto: «per
+// ogni ora in più ti diceva quanto perdevi»): una barra per ora intera oltre la
+// soglia, appesa allo zero, lunga quanto si perde rispetto a fermarsi appena
+// sotto. Si accorciano ora dopo ora; dal pari, verdi e verso l'alto. Toccata
+// una barra, la riga sotto dice la sua cifra. Cifre di `perditaOraPerOra` (motore).
+function Barre({ righe, settimana }) {
+  const [scelta, setScelta] = useState(0);
+  const W = 340, SX = 6, DX = 334, ZERO = 26, FONDO = 112;
+  const peggio = Math.max(1, ...righe.map((r) => -r.netto));
+  const passo = (DX - SX) / righe.length;
+  const H = (e) => (Math.abs(e) / peggio) * (FONDO - ZERO);
+  const pari = righe.find((r) => r.netto >= 0);
+  const r = righe[Math.min(scelta, righe.length - 1)];
+  const colore = r.netto < 0 ? ROSSO : VERDE;
+  const oltre = settimana ? ` oltre le ${String(settimana).replace('.', ',')} h della settimana` : '';
   return (
-    <svg viewBox={`0 0 ${W} 128`} style={{ width: '100%', display: 'block', marginTop: '.4rem' }} role="img"
-      aria-label={`Netto in più ora per ora: ${sotto ? `alla soglia, dopo ${s.oreSoglia} ore, cala di ${euroCella(s.perdita)}; ` : ''}torna in pari dopo ${s.orePari} ore`}>
-      <polygon points={buca} fill="#fecaca" opacity=".7" />
-      <line x1={X(sotto ? s.xSoglia : 0)} y1={yPari} x2={X(s.xPari)} y2={yPari} stroke={VERDE} strokeWidth="1.5" strokeDasharray="4 3" />
-      <line x1={SX} y1="108" x2={DX} y2="108" stroke="var(--c-border)" />
-      {sotto && <polyline points={tratto(0, s.xSoglia)} fill="none" stroke={ARANCIO} strokeWidth="3.5" strokeLinecap="round" />}
-      {sotto && <line x1={X(s.xSoglia)} y1={yPari} x2={X(dopo.ore)} y2={Y(dopo.netto)} stroke={ROSSO} strokeWidth="2" strokeDasharray="3 3" />}
-      <polyline points={tratto(dopo.ore, s.xPari)} fill="none" stroke={ROSSO} strokeWidth="3.5" strokeLinecap="round" />
-      <polyline points={tratto(s.xPari, oreMax)} fill="none" stroke={VERDE} strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx={X(0)} cy={Y(0)} r="4.5" fill="var(--c-text)" />
-      <g fontSize="13" fontWeight="700">
-        {sotto && <text x={X(s.xSoglia) + 5} y={(yPari + Y(dopo.netto)) / 2 + 5} fill={ROSSO}>−{euroCella(s.perdita)}</text>}
-        <text x={X(s.xPari) - 4} y={yPari - 7} fill={VERDE} textAnchor="end">torni in pari</text>
-        <text x={X(0)} y={Y(0) - 9} fill="var(--c-text)" textAnchor="middle">oggi</text>
-        {sotto && <text x={X(s.xSoglia)} y="124" fill={ARANCIO} textAnchor="middle">+{s.oreSoglia} h</text>}
-        <text x={X(s.xPari)} y="124" fill={VERDE} textAnchor="middle">+{s.orePari} h</text>
-      </g>
-    </svg>
-  );
-}
-
-// Ora per ora: un cursore e una riga, «con 3 h in più: −112 € netti nell'anno».
-// Il disegno dice la forma, questa riga la cifra di ogni ora (10/12/2026).
-// Cifre di `scalinoInOre().oraPerOra` (motore).
-function OraPerOra({ righe, settimana }) {
-  const [n, setN] = useState(1);
-  const r = righe[Math.min(n, righe.length) - 1];
-  if (!r) return null;
-  const colore = r.netto > 0 ? VERDE : r.netto < 0 ? ROSSO : 'var(--c-text-2)';
-  return (
-    <div style={{ margin: '.5rem 0 .3rem' }}>
-      <div style={{ fontSize: '.95rem' }}>
-        Con <b>{r.ore} h</b> in più{settimana ? ` oltre le ${String(settimana).replace('.', ',')} della settimana` : ''}:{' '}
-        <b style={{ color: colore, fontVariantNumeric: 'tabular-nums' }}>
-          {r.netto > 0 ? '+' : r.netto < 0 ? '−' : ''}{euroCella(Math.abs(r.netto))}
-        </b> netti nell'anno
+    <div style={{ margin: '.4rem 0 .3rem' }}>
+      <svg viewBox={`0 0 ${W} 152`} style={{ width: '100%', display: 'block' }} role="img"
+        aria-label={`Quanto perdi ora per ora: con ${righe[0].ore} ore in più ${euroCella(-righe[0].netto)}${pari ? `, in pari dopo ${pari.ore} ore` : ''}`}>
+        {righe.map((x, i) => {
+          const h = H(x.netto), sel = i === scelta;
+          return (
+            <g key={x.ore} onClick={() => setScelta(i)} style={{ cursor: 'pointer' }}>
+              <rect x={SX + i * passo} y={0} width={passo} height={152} fill="transparent" />
+              <rect x={SX + i * passo + passo * 0.14} y={x.netto < 0 ? ZERO : ZERO - h} width={passo * 0.72} height={Math.max(1.5, h)}
+                rx="1.5" fill={x.netto < 0 ? ROSSO : VERDE} opacity={sel ? 1 : 0.45} />
+            </g>
+          );
+        })}
+        <line x1={SX} y1={ZERO} x2={DX} y2={ZERO} stroke="var(--c-text-2)" strokeWidth="1" />
+        <g fontSize="12" fontWeight="700" pointerEvents="none">
+          <text x={SX + passo / 2} y={ZERO + H(righe[0].netto) + 13} fill={ROSSO}>−{euroCella(-righe[0].netto)}</text>
+          {pari && <text x={SX + (righe.indexOf(pari) + 0.5) * passo} y={ZERO - 15} fill={VERDE} textAnchor="middle">in pari</text>}
+          <text x={SX} y="148" fill="var(--c-text-2)">{righe[0].ore ? `+${righe[0].ore} h` : 'oggi'}</text>
+          {pari && <text x={SX + (righe.indexOf(pari) + 0.5) * passo} y="148" fill={VERDE} textAnchor="middle">+{pari.ore} h</text>}
+        </g>
+      </svg>
+      <div style={{ fontSize: '.95rem', marginTop: '.2rem' }}>
+        {r.ore ? <>Con <b>{r.ore} h</b> in più{oltre}</> : <>Così come sei oggi</>}:{' '}
+        {r.netto < 0
+          ? <>perdi <b style={{ color: colore }}>{euroCella(-r.netto)}</b> rispetto a fermarti sotto la soglia</>
+          : r.netto === 0 ? <b style={{ color: colore }}>sei in pari</b>
+            : <>hai <b style={{ color: colore }}>{euroCella(r.netto)}</b> in più che a fermarti sotto la soglia</>}
       </div>
-      <input type="range" min="1" max={righe.length} step="1" value={n}
-        onChange={(e) => setN(Number(e.target.value))} aria-label="Ore in più" style={{ width: '100%' }} />
+      <div className="bonus-strip-note" style={{ margin: '.1rem 0 0' }}>Netti nell'anno. Tocca una barra per vedere la sua ora.</div>
     </div>
   );
 }
@@ -96,7 +86,7 @@ function Ancora({ a, settimana, perche, righe }) {
         <div style={{ fontSize: '2.3rem', fontWeight: 800, color: ARANCIO, lineHeight: 1.1 }}>~{Math.floor(a.ore)} h</div>
         <div style={{ fontSize: '.95rem' }}>e tieni il tratt. integrativo</div>
       </div>
-      {righe && <OraPerOra righe={righe} settimana={settimana} />}
+      {righe && <Barre righe={righe} settimana={settimana} />}
       {a.ultimoMese && (
         <div style={{ fontSize: '.9rem', margin: '0 .1rem .5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Segnate a dicembre</span><b>{virgola(a.segnateMese)} h</b></div>
@@ -113,7 +103,7 @@ function Ancora({ a, settimana, perche, righe }) {
 
 export default function ScalinoOre({ scalino: s, perche }) {
   const sotto = s.xSoglia > 0;
-  if (sotto && s.ancora) return <Ancora a={s.ancora} settimana={s.oreSettimana} perche={perche} righe={s.oraPerOra} />;
+  if (sotto && s.ancora) return <Ancora a={s.ancora} settimana={s.oreSettimana} perche={perche} righe={s.perditaOraPerOra} />;
   return (
     <div>
       <div style={{ fontWeight: 700, fontSize: '1.05rem', margin: '.45rem 0 .5rem' }}>
@@ -123,11 +113,10 @@ export default function ScalinoOre({ scalino: s, perche }) {
         {sotto && <Tassello colore={ARANCIO} numero={`~${s.oreSoglia} h`} testo="in più, e tieni il tratt. integrativo" />}
         <Tassello colore={VERDE} numero={`${s.orePari} h`} testo={sotto ? 'in tutto da oggi, per uscire dallo scalino' : 'da oggi, per uscire dallo scalino'} />
       </div>
-      <Curva s={s} />
-      {s.oraPerOra && <OraPerOra righe={s.oraPerOra} settimana={s.oreSettimana} />}
+      <Barre righe={s.perditaOraPerOra} settimana={s.oreSettimana} />
       <p className="bonus-strip-note" style={{ textAlign: 'center', margin: '.35rem 0 .2rem' }}>
         {s.oreSettimana && <>In più vuol dire oltre le {String(s.oreSettimana).replace('.', ',')} h della settimana: quelle dentro sono già nello stipendio e non cambiano la busta. </>}
-        Il disegno: quanto ti resta in tasca, ora dopo ora, fino a fine anno. {perche}
+        {perche}
       </p>
     </div>
   );
