@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Modifica pagine: SOLO sul sito di prova. Non sta in public/, quindi la
+     build non la mette nel sito; la aggiunge scripts/aggiungi-modifica.mjs nei
+     soli flussi della prova. → check-modifica-pagine.mjs -->
+<title>Modifica pagine — Segnaturni (prova)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="editor.css">
+<script type="module" src="editor.js"></script>
+</head><body>
+<div id="barra" class="barra">
+  <b class="nome">Modifica pagine</b>
+  <select id="pagina" aria-label="Pagina da modificare"></select>
+  <span class="strumenti" id="strumenti" hidden>
+    <button type="button" data-cmd="bold" title="Grassetto"><b>G</b></button>
+    <button type="button" data-cmd="italic" title="Corsivo"><i>C</i></button>
+    <button type="button" data-cmd="link" title="Collegamento">Link</button>
+  </span>
+  <button type="button" id="apriGoogle" class="secondario">Titolo per Google</button>
+  <span id="stato" class="stato" role="status"></span>
+  <button type="button" id="annulla" class="secondario" hidden>Annulla l'ultimo salvataggio</button>
+  <button type="button" id="salva" class="primario" disabled>Salva</button>
+</div>
+<div id="avviso" class="avviso" hidden></div>
+<div id="google" class="google" hidden>
+  <label>Titolo nella scheda e su Google <small id="nTitolo"></small>
+    <input id="titolo" autocomplete="off"></label>
+  <label>Descrizione su Google <small id="nDescrizione"></small>
+    <textarea id="descrizione" rows="3"></textarea></label>
+  <p class="nota">Google mostra di solito i primi 60 caratteri del titolo e i primi 155 della descrizione.</p>
+</div>
+<section id="accesso" class="accesso" hidden>
+  <h1>Entra per modificare le pagine</h1>
+  <p>Le modifiche si salvano nel progetto su GitHub, quindi serve una chiave del tuo account. Si fa una volta sola, poi questo computer se la ricorda.</p>
+  <ol>
+    <li>Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">questa pagina di GitHub</a>.</li>
+    <li>In <b>Token name</b> scrivi «Modifica pagine». In <b>Expiration</b> scegli una durata, per esempio 90 giorni.</li>
+    <li>In <b>Repository access</b> scegli <b>Only select repositories</b> e poi <b>Turni</b>.</li>
+    <li>In <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> scegli <b>Read and write</b>.</li>
+    <li>Premi <b>Generate token</b>, copia la chiave (comincia con <code>github_pat_</code>) e incollala qui sotto.</li>
+  </ol>
+  <form id="formAccesso"><input id="chiave" type="password" placeholder="github_pat_…" autocomplete="off" required>
+    <button class="primario">Entra</button></form>
+  <p id="erroreAccesso" class="errore"></p>
+</section>
+<iframe id="vista" title="La pagina da modificare" hidden></iframe>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+</body></html>

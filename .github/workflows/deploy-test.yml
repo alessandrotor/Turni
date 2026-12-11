@@ -58,6 +58,11 @@ jobs:
       - name: Riscontri (bloccano il deploy se uno fallisce)
         run: npm run riscontri
 
+      # «Modifica pagine» (tools/modifica-pagine/): solo nel sito di prova, e
+      # dopo i riscontri, che controllano il pacchetto SENZA. → check-modifica-pagine.mjs
+      - name: Modifica pagine (solo prova)
+        run: node scripts/aggiungi-modifica.mjs dist
+
       - name: Deploy su Pages (branch test)
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:

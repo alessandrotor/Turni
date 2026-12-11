@@ -126,6 +126,10 @@ jobs:
       - name: File che su Pages arrivavano da sé
         run: |
           node .strumenti/scripts/genera-htaccess.mjs dist
+          # «Modifica pagine» solo nella prova (push su experimental), mai in
+          # produzione o in Beta. Lo script viene dal ramo pubblicato: un ramo
+          # che non lo ha non lo aggiunge. → check-modifica-pagine.mjs
+          if [ "$PROVA" = true ] && [ -f scripts/aggiungi-modifica.mjs ]; then node scripts/aggiungi-modifica.mjs dist --apache; fi
           # Su Pages robots.txt è una Function (functions/robots.txt.js).
           if [ "$CHIUSO" = true ]; then printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
           else

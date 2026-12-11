@@ -1,0 +1,31 @@
+:root{--blu:#2c5fe8;--blu-scuro:#1c3f9e;--inchiostro:#14213d;--grigio:#53607a;--linea:#dbe5f5;--azzurro:#e9f2ff}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--inchiostro);display:flex;flex-direction:column;background:#f4f7fc}
+button,select,input,textarea{font:inherit}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--linea)}
+.barra .nome{font-weight:800;margin-right:4px}
+.barra select{padding:6px 8px;border:1px solid var(--linea);border-radius:8px;background:#fff;max-width:230px}
+.strumenti{display:inline-flex;gap:4px}
+.strumenti button{min-width:36px;padding:6px 9px;border:1px solid var(--linea);border-radius:8px;background:#fff;cursor:pointer}
+.strumenti button:hover{background:var(--azzurro)}
+.stato{color:var(--grigio);margin-left:auto}
+.primario,.secondario{border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700}
+.primario{background:var(--blu);color:#fff;border:0}
+.primario:disabled{background:#b9c6e6;cursor:default}
+.secondario{background:#fff;color:var(--blu-scuro);border:1px solid var(--linea)}
+.avviso{padding:9px 14px;background:#fff6e0;border-bottom:1px solid #f0dca8;font-size:14px}
+.avviso.errore{background:#fdecec;border-color:#f3c4c2}
+.avviso.fatto{background:#e6f6ee;border-color:#bfe5d1}
+.google{display:grid;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--linea)}
+.google label{display:grid;gap:4px;font-weight:600}
+.google small{font-weight:400;color:var(--grigio)}
+.google input,.google textarea{width:100%;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;font-weight:400}
+.google .nota{margin:0;color:var(--grigio);font-size:13.5px}
+iframe{flex:1;width:100%;border:0;background:#fff}
+.accesso{max-width:620px;margin:32px auto;padding:24px 26px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(28,63,158,.1)}
+.accesso h1{font-size:24px;margin:0 0 10px}
+.accesso li{margin:4px 0}
+.accesso form{display:flex;gap:8px;margin-top:14px}
+.accesso input{flex:1;padding:9px 10px;border:1px solid var(--linea);border-radius:8px}
+.errore{color:#b3261e}
