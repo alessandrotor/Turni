@@ -76,7 +76,7 @@ function dayCategory(day) {
 // Riepilogo dell'anno sui dati già inseriti: un calendarietto (un colore per giorno) più i totali.
 // Le cifre economiche vengono dalle stesse funzioni di Calendario (`computeAnnualGrossFromShifts`,
 // `projectAnnualIncome`), così le due pagine non divergono.
-export default function StatsView({ allShifts, settings, payByShift, onNavigate, onOpenMonth, onOpenDay }) {
+export default function StatsView({ allShifts, settings, payByShift, payMapSoglia, onNavigate, onOpenMonth, onOpenDay }) {
   const yearsWithData = useMemo(() => {
     const set = new Set((allShifts || []).map(s => Number(s.date.slice(0, 4))));
     return Array.from(set).sort((a, b) => a - b);
@@ -94,8 +94,9 @@ export default function StatsView({ allShifts, settings, payByShift, onNavigate,
   // `oggi` da useOggi: un `new Date()` qui dentro si congelava al primo render.
   const oggi = useOggi();
   const annualGross = useMemo(
-    () => computeAnnualGrossFromShifts(year, allShifts, settings, payByShift, oggi),
-    [year, allShifts, settings, payByShift, oggi],
+    // Per la soglia il caso dubbio si conta: la mappa prudente (`payMapPerSoglia`).
+    () => computeAnnualGrossFromShifts(year, allShifts, settings, payMapSoglia || payByShift, oggi),
+    [year, allShifts, settings, payMapSoglia, payByShift, oggi],
   );
   const projection = useMemo(
     () => projectAnnualIncome(annualGross.total, annualGross.extras, settings, year, {

@@ -609,6 +609,13 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   settembre dava 11,55 h contro 14,25. → `check-supplementare-settimanale.mjs`
   **Le ferie riempiono la settimana per prime; la festività non lavorata no**
   (è già dentro il monte ore: contarla dava ad agosto 22,5 h contro 17,5).
+  **Il festivo LAVORATO nella settimana è un caso dubbio**, e si conta in due
+  modi (15/12/2026, chi mantiene il progetto: per le cifre piccole e incerte la
+  soglia del tratt. integrativo conta il caso dubbio, la busta lo lascia fuori).
+  Per il mese resta fuori dalle 24 (busta di giugno 2026, turni ricostruiti);
+  per il reddito dell'anno le riempie, come fa il software paghe a dicembre.
+  `payMapPerSoglia()`, → `check-festivo-prudente.mjs`. La busta di dicembre
+  2026 deciderà quale tenere.
   **La domenicale non si cumula col supplementare**: la maggiore assorbe la
   minore, come fra domenica e festivo. La domenica chiude la settimana, quindi
   è spesso proprio lei a passare le 24: settembre ne pagava 5,75 su 15,5.

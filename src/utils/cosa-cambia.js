@@ -2,7 +2,7 @@
 // differenza fra il mese PRIMA e DOPO, con lo stesso motore di pay.js e net.js). Funzione pura.
 
 import { isMensilizzato, monthlyContractHours } from '../motore/ccnl.js';
-import { calcShiftMinutes, calcTotalPay, computePayByShift, hasAnyRate } from '../motore/pay.js';
+import { calcShiftMinutes, calcTotalPay, computePayByShift, hasAnyRate, payMapPerSoglia } from '../motore/pay.js';
 import {
   lordoDelMese,
   computeAnnualGrossFromShifts,
@@ -129,11 +129,12 @@ export function calcolaCosaCambia({
   let costoMax = null;
 
   if (rateAvailable) {
-    const payMapBefore = mapPrima;
+    // Per la soglia il caso dubbio si conta (`payMapPerSoglia`), come nel riquadro.
+    const payMapBefore = payMapPerSoglia(shiftsBefore, settings, { oggi });
     const annualBefore = computeAnnualGrossFromShifts(year, shiftsBefore, settings, payMapBefore, oggi);
     const projBefore = projectAnnualIncome(annualBefore.total, annualBefore.extras, settings, year, { oggi, coperto: annualBefore.coperto });
 
-    const payMapAfter = mapDopo;
+    const payMapAfter = payMapPerSoglia(shiftsAfter, settings, { oggi });
     const annualAfter = computeAnnualGrossFromShifts(year, shiftsAfter, settings, payMapAfter, oggi);
     const projAfter = projectAnnualIncome(annualAfter.total, annualAfter.extras, settings, year, { oggi, coperto: annualAfter.coperto });
 

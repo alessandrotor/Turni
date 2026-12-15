@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import useLocalStorage from './hooks/useLocalStorage';
 import { getMonthStart, parseDate, payrollMonthKey, formatDate } from './utils/dates';
-import { computePayByShift } from './motore/pay';
+import { computePayByShift, payMapPerSoglia } from './motore/pay';
 import { isMensilizzato } from './motore/ccnl';
 import { computeAnnualGrossFromShifts, projectAnnualIncome } from './motore/net';
 import { ENABLE_NET_CALC, ENABLE_STATS, ENABLE_MESE_PAGA } from './config/features';
@@ -276,14 +276,13 @@ export default function App() {
   // Mappa paga per turno, calcolata UNA volta (O(N) su tutta la storia) e passata giù.
   const oggi = useOggi();
   const payByShift = useMemo(() => computePayByShift(allShifts, settings, { oggi }), [allShifts, settings, oggi]);
-
+  const payMapSoglia = useMemo(() => payMapPerSoglia(allShifts, settings, { oggi }), [allShifts, settings, oggi]);
   const year = currentMonth.getFullYear();
 
-  // Reddito annuo lordo maturato nell'anno visualizzato, più il montante. Dipende dall'ANNO,
-  // non dal mese. Stessa funzione della pagina Statistiche (`computeAnnualGrossFromShifts`).
+  // Lordo dell'anno + montante, con la mappa PRUDENTE della soglia (`payMapPerSoglia`).
   const annualGross = useMemo(
-    () => computeAnnualGrossFromShifts(year, allShifts, settings, payByShift, oggi),
-    [allShifts, settings, year, payByShift, oggi],
+    () => computeAnnualGrossFromShifts(year, allShifts, settings, payMapSoglia, oggi),
+    [allShifts, settings, year, payMapSoglia, oggi],
   );
 
   // Reddito dell'anno PROIETTATO a dicembre, non l'incassato: le soglie del trattamento
@@ -491,6 +490,7 @@ export default function App() {
             allShifts={allShifts}
             settings={settings}
             payByShift={payByShift}
+            payMapSoglia={payMapSoglia}
             onNavigate={setView}
             onOpenMonth={(y, m) => { setFocusDate(null); setCurrentMonth(new Date(y, m, 1)); setView('calendar'); }}
             // Dal giorno del calendarietto si va al Calendario ESATTAMENTE su quel giorno: la

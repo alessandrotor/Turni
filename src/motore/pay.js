@@ -147,10 +147,13 @@ function assenzePrima(a, b) {
 // malattia riempiono la settimana; la festività NON lavorata no (è già nel monte
 // ore). Fuori anche il festivo lavorato e le ore già straordinarie. Il permesso
 // `presunto` di cosa-cambia.js riempie il mese, non la settimana.
-function supplementarePerSettimana(allShifts, settings, sogliaMin, straordinario) {
+// `conFestivo`: il festivo lavorato RIEMPIE la settimana (resta pagato come festivo,
+// non diventa supplementare). Solo per la soglia, vedi `payMapPerSoglia`.
+function supplementarePerSettimana(allShifts, settings, sogliaMin, straordinario, conFestivo = false) {
   const settimane = new Map();
   for (const s of allShifts) {
-    if (s.presunto || tipoTurno(s) === TIPO.FESTIVITA || (!isAssenza(s) && isHoliday(s.date, settings))) continue;
+    if (s.presunto || tipoTurno(s) === TIPO.FESTIVITA) continue;
+    if (!conFestivo && !isAssenza(s) && isHoliday(s.date, settings)) continue;
     const k = formatDate(getWeekStart(parseDate(s.date)));
     if (!settimane.has(k)) settimane.set(k, []);
     settimane.get(k).push(s);
@@ -162,7 +165,8 @@ function supplementarePerSettimana(allShifts, settings, sogliaMin, straordinario
     for (const s of turni) {
       const prima = cumulo;
       cumulo += calcShiftMinutes(s) - (straordinario?.get(s.id) || 0);
-      const extra = isAssenza(s) ? 0 : minutesInBand(prima, cumulo, sogliaMin, Infinity);
+      const festivo = !isAssenza(s) && isHoliday(s.date, settings);
+      const extra = isAssenza(s) || festivo ? 0 : minutesInBand(prima, cumulo, sogliaMin, Infinity);
       if (extra > 0) esito.set(s.id, extra);
     }
   }
@@ -205,7 +209,7 @@ function quotaOrdinaria(turni, settings, monteMin, supplementare, straordinario,
 //  - altrimenti: oltre le ore da contratto nella settimana (lun-dom).
 // Lo straordinario (oltre il full-time, `straordinarioSurchargePct`; vuoto = come i
 // supplementari) non si applica a chi lavora a chiamata.
-export function computePayByShift(allShifts, settings, { oggi = null } = {}) {
+export function computePayByShift(allShifts, settings, { oggi = null, festivoNellaSettimana = false } = {}) {
   const otPct = Number(settings?.overtimeSurchargePct) || 0;
   const extraPctRaw = settings?.straordinarioSurchargePct;
   const extraPct = (extraPctRaw === '' || extraPctRaw == null) ? otPct : (Number(extraPctRaw) || 0);
@@ -224,7 +228,8 @@ export function computePayByShift(allShifts, settings, { oggi = null } = {}) {
   const straordinarioSett = mensile && applyExtra
     ? straordinarioPerSettimana(allShifts, settings, fullTimeThresholdMin) : null;
   const supplementareSett = mensile && applyOvertime
-    ? supplementarePerSettimana(allShifts, settings, (Number(settings?.expectedWeeklyHours) || 0) * 60, straordinarioSett)
+    ? supplementarePerSettimana(allShifts, settings, (Number(settings?.expectedWeeklyHours) || 0) * 60, straordinarioSett,
+      festivoNellaSettimana)
     : null;
 
   // La carenza si conta per EVENTO di malattia: va ricavata da tutti i turni.
@@ -365,6 +370,18 @@ export function computePayByShift(allShifts, settings, { oggi = null } = {}) {
     }
   }
   return result;
+}
+
+// LA MAPPA PRUDENTE, per la soglia del trattamento integrativo e la stima dell'anno.
+// Se il festivo lavorato riempia le 24 ore della settimana non lo dice nessuna busta
+// con i turni completi: il software paghe lo segna (dicembre 2026), la busta di
+// giugno 2026 coi turni ricostruiti no. Regola di chi mantiene il progetto
+// (15/12/2026) per le cifre piccole e incerte: nella stima della soglia il caso
+// dubbio si CONTA, nella busta del mese si lascia FUORI. Questa mappa va solo
+// al reddito dell'anno; lordo e netto del mese restano su `computePayByShift`.
+// → check-festivo-prudente.mjs
+export function payMapPerSoglia(allShifts, settings, { oggi = null } = {}) {
+  return computePayByShift(allShifts, settings, { oggi, festivoNellaSettimana: true });
 }
 
 /**
