@@ -1,14 +1,14 @@
 # Informativa sulla privacy — Segnaturni
 
-**Ultimo aggiornamento:** 19 ottobre 2026
+**Ultimo aggiornamento:** 16 dicembre 2026
 
 Segnaturni serve a tenere traccia dei propri turni di lavoro e a stimare quanto si
 guadagna. Questa informativa dice quali dati escono dal tuo dispositivo, dove
 vanno e perché. È scritta per essere letta, non per essere firmata: non c'è
 niente da accettare.
 
-Vale per il sito turni-9vr.pages.dev e per il sito di prova, anche quando li
-installi come app. Le condizioni d'uso sono in una pagina a parte:
+Vale per segnaturni.it, per le sue guide e per i siti di prova
+(beta.segnaturni.it, prova.segnaturni.it), anche quando li installi come app. Le condizioni d'uso sono in una pagina a parte:
 [Termini d'uso](/termini/).
 
 ## In breve
@@ -19,8 +19,8 @@ nemmeno volendo.
 
 Dal dispositivo escono solo i dati tecnici che servono a qualunque sito per
 essere aperto (l'indirizzo IP, il tipo di browser) e un conteggio anonimo delle
-visite. Turni, orari, paga, contratto, calcoli e le immagini dei tabelloni
-restano dove li hai messi.
+visite. Turni, orari, paga, contratto, calcoli, le immagini dei tabelloni e le
+buste paga che fai leggere all'app restano dove li hai messi.
 
 ## Chi è il titolare
 
@@ -52,6 +52,14 @@ per mostrarti l'elenco da cui scegliere il tuo, poi legge soltanto la tua riga.
 L'immagine non viene conservata: un'immagine condivisa con l'app viene
 cancellata appena letta.
 
+## Busta paga letta dal PDF
+
+Quando fai confrontare all'app una busta paga in PDF, il file **si legge sul
+telefono** e non viene inviato a nessuno. Se scegli di mandare a chi sviluppa
+il risultato del confronto, il testo che parte contiene solo le differenze fra
+la busta e i conti dell'app, mai le cifre intere, il tuo nome o il datore; e
+parte solo se lo mandi tu.
+
 ## Lettura con l'intelligenza artificiale (spenta)
 
 Nel codice di Segnaturni esiste anche una lettura delle foto con Google Gemini, che
@@ -66,18 +74,17 @@ foglio.
 
 | Chi | Perché | Cosa vede | Base giuridica |
 |---|---|---|---|
-| **Cloudflare** (Pages) | ospita il sito e lo protegge dagli abusi | l'indirizzo IP e i dati tecnici della richiesta, come per qualunque sito | legittimo interesse a far funzionare il sito in sicurezza (art. 6.1.f GDPR) |
-| **Matomo**, sul nostro hosting IONOS in UE | conteggio delle visite | pagina visitata, provenienza e tipo di dispositivo, con l'indirizzo IP accorciato: **senza cookie e senza profilazione**, i dati non lasciano l'Unione Europea | legittimo interesse a sapere se il sito viene usato (art. 6.1.f GDPR) |
+| **IONOS** (IONOS SE, Germania) | ospita il sito e il contatore delle visite, su server nell'Unione Europea | l'indirizzo IP e i dati tecnici della richiesta, come per qualunque sito | legittimo interesse a far funzionare il sito in sicurezza (art. 6.1.f GDPR) |
+| **Matomo**, installato sul nostro spazio IONOS | conteggio delle visite | pagina visitata, provenienza e tipo di dispositivo, con l'indirizzo IP accorciato: **senza cookie, senza profilazione e senza incroci con altri dati** | legittimo interesse a sapere se il sito viene usato (art. 6.1.f GDPR) |
 
-Cloudflare tratta questi dati per conto del titolare, secondo le sue condizioni:
-https://www.cloudflare.com/privacypolicy/
+IONOS tratta questi dati per conto del titolare, secondo un accordo scritto
+(art. 28 GDPR). Matomo è un programma installato sul nostro spazio, non un
+servizio di un'altra società: i dati delle visite non li vede nessun altro e
+non lasciano l'Unione Europea.
 
-**Fuori dall'Unione Europea.** Cloudflare è una società statunitense, quindi questi
-dati tecnici possono essere trattati anche negli Stati Uniti. Il trasferimento si basa
-sulla decisione di adeguatezza della Commissione europea per le società aderenti al
-*EU-U.S. Data Privacy Framework*, a cui Cloudflare aderisce, e sulle clausole
-contrattuali tipo previste dalle sue condizioni (art. 45 e 46 GDPR). I tuoi turni e la
-tua busta non fanno questo viaggio: non escono dal telefono.
+Solo la copia di prova usata da chi sviluppa (turni-9vr.pages.dev) sta su
+Cloudflare, una società statunitense; non è un indirizzo pubblicizzato e non
+ha il contatore delle visite.
 
 ## Cookie e memoria del browser
 
@@ -85,12 +92,19 @@ Segnaturni **non usa cookie**, né di profilazione né pubblicitari. Usa soltant
 memoria locale del browser (dove stanno i tuoi dati) e la cache dell'app (che
 la fa funzionare anche senza rete). Sono strumenti tecnici strettamente
 necessari, per i quali la legge non chiede consenso (art. 122 del Codice
-privacy): per questo non c'è nessun banner.
+privacy).
 
-## Statistiche d'uso
+Anche il conteggio delle visite non lascia niente sul telefono. È fatto come
+chiedono le linee guida del Garante del 10 giugno 2021 per poterlo trattare
+come uno strumento tecnico: serve solo a noi e solo per questo sito, l'indirizzo
+IP viene accorciato prima di essere salvato, i dati non vengono incrociati con
+altri né ceduti. Per questo non c'è nessun banner.
 
-**Non ne viene raccolta nessuna.** Non c'è un contatore di quante volte usi una
-funzione, né un identificativo della tua installazione. Il codice che lo faceva
+## Statistiche d'uso dell'app
+
+Oltre al conteggio delle visite alle pagine, **non ne viene raccolta nessuna**.
+Non c'è un contatore di quante volte usi una funzione, né un identificativo
+della tua installazione. Il codice che lo faceva
 nelle versioni di prova è stato tolto il 12 ottobre 2026.
 
 ## Verificalo da solo
@@ -102,7 +116,7 @@ qualunque cosa faccia il codice.
 
 ### Il controllo rapido, da qui
 
-Apri il [controllo indipendente su securityheaders.com](https://securityheaders.com/?q=turni-9vr.pages.dev&followRedirects=on):
+Apri il [controllo indipendente su securityheaders.com](https://securityheaders.com/?q=segnaturni.it&followRedirects=on):
 non è un sito nostro, legge le regole da fuori. Nella pagina che si apre cerca
 la riga `connect-src` dentro `Content-Security-Policy`. Gli indirizzi elencati
 lì sono tutti e soli quelli possibili:
@@ -147,8 +161,11 @@ tu, una volta per volta: l'app non può sfogliare la tua galleria.
 ## Per quanto tempo
 
 I dati sul tuo dispositivo restano finché non li cancelli tu. I dati tecnici
-delle richieste al sito li conserva Cloudflare per il tempo necessario alla
-sicurezza del servizio, secondo le sue condizioni.
+delle richieste al sito li conserva IONOS per il tempo necessario alla
+sicurezza del servizio, secondo le sue condizioni. I dati delle singole visite
+raccolti da Matomo vengono cancellati dopo 13 mesi; restano solo i totali
+(quante visite in un mese, da dove), che non riguardano più nessuno in
+particolare.
 
 ## I tuoi diritti
 
@@ -156,7 +173,7 @@ Poiché i dati restano sul tuo dispositivo, li controlli direttamente: puoi
 vederli, modificarli, esportarli in un file e cancellarli. In Impostazioni,
 **Elimina tutti i dati** li toglie tutti dal dispositivo in una volta.
 
-Per i dati tecnici trattati tramite Cloudflare puoi esercitare i diritti
+Per i dati tecnici delle visite puoi esercitare i diritti
 previsti dagli articoli 15–22 del GDPR (accesso, rettifica, cancellazione,
 limitazione, opposizione) scrivendo al contatto qui sopra.
 
