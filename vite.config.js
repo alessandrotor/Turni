@@ -133,13 +133,15 @@ export default defineConfig({
   // che usa il motore e quindi passa dalla build invece di stare in public/.
   build: {
     rollupOptions: {
-      input: { index: 'index.html', ciPerdo: 'ci-perdo/index.html' },
+      input: { index: 'index.html', ciPerdo: 'ci-perdo/index.html', benvenutoCalcolo: 'src/benvenuto/pagina.js' },
       // Due pezzi fuori dal file dell'app, perché cambiano di rado: l'archivio dei
       // contratti (ccnl.json, ~750 KB, metà del pacchetto) e React. Si caricano
       // all'avvio come prima, ma a ogni versione nuova il telefono riscarica solo
       // il codice cambiato: prima ogni aggiornamento ritirava giù tutto, contratti
       // compresi. → check-pacchetto.mjs
       output: {
+        // La vetrina (public/benvenuto/index.html) è un file a mano e carica il suo calcolo da un indirizzo fisso.
+        entryFileNames: (c) => (c.name === 'benvenutoCalcolo' ? 'benvenuto/calcolo.js' : 'assets/[name]-[hash].js'),
         manualChunks(id) {
           if (id.includes('/src/data/ccnl.json')) return 'contratti';
           if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
