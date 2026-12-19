@@ -791,6 +791,13 @@ Discendono tutte dalla parola d'ordine qui sopra.
   Ci si arriva anche da «Condividi → Segnaturni» (`share_target` nel manifest, solo
   Android con l'app installata): il modulo si apre già pieno. La condivisione è
   una POST e la riceve `public/condividi-sw.js`. → `check-configurazione.mjs`
+- **Gli orari vanno a scatti** (dicembre 2026, chi mantiene il progetto: «tutto
+  si arrotonda ai 15 min»): un 10:00–11:50 è una pausa segnata a occhio. Lo
+  scatto si sceglie in Impostazioni › Orario, e senza scelta si deduce dallo
+  storico, mai più largo del quarto d'ora. Il modulo arrotonda all'uscita dal
+  campo, «Incolla turni» legge «11,50» come 11:30 e dice ciò che arrotonda, i
+  turni già segnati si sistemano con un tocco e «Annulla», mai da soli.
+  `scattoOrari()`, → `check-scatti.mjs`
 - **Il tabellone da un'immagine si legge SUL TELEFONO** (prova, ottobre 2026):
   Tesseract in WebAssembly, scaricato la prima volta da `/ocr` del sito stesso
   (~4,5 MB, fuori dal precache), mai da un CDN; per questo la CSP ha

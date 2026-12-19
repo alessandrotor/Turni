@@ -30,11 +30,12 @@ const currentMonthValue = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
-export default function Settings({ settings, onSave, datiInMemoria = null }) { // datiInMemoria: vedi `datiDelBackup`
+export default function Settings({ settings, onSave, datiInMemoria = null, onCorreggiTurni }) { // datiInMemoria: vedi `datiDelBackup`
   const [form, setForm] = useState({
     hourlyRate: toInput(settings.hourlyRate),
     expectedWeeklyHours: settings.expectedWeeklyHours ?? 40,
     fullTimeWeeklyHours: settings.fullTimeWeeklyHours ?? 40,
+    scattoOrari: settings.scattoOrari ? String(settings.scattoOrari) : '',
     sundaySurchargePct: settings.sundaySurchargePct ?? 0,
     overtimeSurchargePct: settings.overtimeSurchargePct ?? 0,
     straordinarioSurchargePct: settings.straordinarioSurchargePct === '' || settings.straordinarioSurchargePct == null
@@ -181,6 +182,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
       hourlyRate: parseNum(form.hourlyRate),
       expectedWeeklyHours: parseNum(form.expectedWeeklyHours),
       fullTimeWeeklyHours: parseNum(form.fullTimeWeeklyHours),
+      scattoOrari: form.scattoOrari ? Number(form.scattoOrari) : '',
       sundaySurchargePct: parseNum(form.sundaySurchargePct),
       overtimeSurchargePct: parseNum(form.overtimeSurchargePct),
       straordinarioSurchargePct: form.straordinarioSurchargePct === '' ? '' : parseNum(form.straordinarioSurchargePct),
@@ -332,7 +334,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null }) { /
         <h2 className="settings-gruppo">Il tuo contratto</h2>
         <PagaOraria form={form} set={set} setCheck={setCheck} hourlyRate={hourlyRate} weeklyHours={weeklyHours} weeklyPay={weeklyPay} monthlyPay={monthlyPay} ccnlPreset={ccnlPreset} />
 
-        <OrarioLavoro form={form} set={set} setCheck={setCheck} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fullTimeWeeklyHours={fullTimeWeeklyHours} settings={settings} />
+        <OrarioLavoro form={form} set={set} setCheck={setCheck} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fullTimeWeeklyHours={fullTimeWeeklyHours} settings={settings} turni={Object.values(datiInMemoria?.turni || {})} onCorreggiTurni={onCorreggiTurni} />
         <SezioneContratto form={form} set={set} setForm={setForm} setSaved={setSaved} ccnlPreset={ccnlPreset} contributiLegge={contributiLegge} fmtPct={fmtPct} />
         <SezioneMaggiorazioni form={form} set={set} setForm={setForm} controllaMagg={controllaMagg} avvisoMagg={avvisoMagg} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fasciaCcnl={fasciaCcnl} fasciaDiversaDalCcnl={fasciaDiversaDalCcnl} fullTimeWeeklyHours={fullTimeWeeklyHours} haStraordinari={haStraordinari} settings={settings} setSaved={setSaved} />
         <SezioneMensilita form={form} set={set} setCheck={setCheck} />

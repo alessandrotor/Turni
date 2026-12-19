@@ -1,3 +1,4 @@
+import { scattoOrari } from '../utils/scatti';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useModalDismiss from '../hooks/useModalDismiss';
 import useOccupato from '../hooks/useOccupato';
@@ -34,7 +35,7 @@ const FASI = {
   turni: 'Leggo i tuoi turni',
 };
 
-export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome }) {
+export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome, settings }) {
   const [aperto, setAperto] = useState(() => testoCondiviso || immagineCondivisa);
   const [testo, setTesto] = useState('');
   // Il tabellone da un'immagine (prova): fase di lettura, oppure i nomi da
@@ -112,7 +113,7 @@ export default function ImportTesto({ esistenti = [], onConfirm, nome, onNome })
   useOccupato('importTesto', aperto && (!!testo.trim() || !!immagine?.fase));
 
   const letto = useMemo(
-    () => (aperto && testo.trim() ? leggiTestoTurni(testo, { oggi: new Date(), inizio }) : null),
+    () => (aperto && testo.trim() ? leggiTestoTurni(testo, { oggi: new Date(), inizio, scatto: scattoOrari(settings, esistenti) }) : null),
     [aperto, testo, inizio],
   );
 

@@ -16,6 +16,7 @@
 
 import { parseDate, formatDate } from './dates.js';
 import { avvicinaAnno } from './import-turni.js';
+import { arrotondaOrario, minutoScritto } from './scatti.js';
 
 const GIORNO = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, ven: 5, sab: 6 };
 const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -34,7 +35,7 @@ const MARCATORE = new RegExp(
   + `|(?<![\\d:.,/\\-–])(\\d{1,2})[ \\t]+(${MESE})[${L}]*\\.?(?:[ \\t]+(\\d{4}))?`,
   'gi',
 );
-const INTERVALLO = /(\d{1,2})(?:[:.,h]\s?(\d{2}))?\s*(?:-|–|—|\ba\b|\balle\b)\s*(\d{1,2})(?:[:.,h]\s?(\d{2}))?/gi;
+const INTERVALLO = /(\d{1,2})(?:([:.,h])\s?(\d{2}))?\s*(?:-|–|—|\ba\b|\balle\b)\s*(\d{1,2})(?:([:.,h])\s?(\d{2}))?/gi;
 const NON_LAVORO = /\b(riposo|rip|libero|libera|off|smonto|ferie|permess\w*|rol|malattia|assente|assenza)\b/i;
 const PAUSA = /paus\w*\s*(?:di\s*)?(\d{1,3})|(\d{1,3})\s*min\w*\s*(?:di\s*)?paus/i;
 
@@ -59,16 +60,18 @@ function ripulisci(testo) {
 
 /**
  * @param {string} testo
- * @param {{ oggi?: Date, inizio?: string }} [opz] `inizio`: 'AAAA-MM-GG', da dove
- *   contare il primo giorno scritto solo col nome.
+ * @param {{ oggi?: Date, inizio?: string, scatto?: number }} [opz] `inizio`: 'AAAA-MM-GG', da dove
+ *   contare il primo giorno scritto solo col nome. `scatto`: gli scatti degli orari
+ *   (utils/scatti.js); con 15, «11,50» è 11:30 e un 12:10 diventa 12:15, e un avviso lo dice.
  * @returns {{ turni: Array, saltati: Array, nonCapite: Array, avvisi: Array,
  *   serveInizio: boolean, inizioUsato: string|null }}
  */
-export function leggiTestoTurni(testo, { oggi = new Date(), inizio = '' } = {}) {
+export function leggiTestoTurni(testo, { oggi = new Date(), inizio = '', scatto = 1 } = {}) {
   const turni = [];
   const saltati = [];
   const nonCapite = [];
   const avvisi = [];
+  const arrotondati = [];
   let pulito = ripulisci(testo);
   const base = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate());
 
@@ -169,13 +172,16 @@ export function leggiTestoTurni(testo, { oggi = new Date(), inizio = '' } = {}) 
     // Gli intervalli del tratto.
     const trovati = [];
     for (const r of tratto.matchAll(INTERVALLO)) {
-      const h1 = Number(r[1]); const m1 = r[2] ? Number(r[2]) : 0;
-      const h2 = Number(r[3]); const m2 = r[4] ? Number(r[4]) : 0;
+      const h1 = Number(r[1]); const m1 = r[3] ? minutoScritto(Number(r[3]), r[2], scatto) : 0;
+      const h2 = Number(r[4]); const m2 = r[6] ? minutoScritto(Number(r[6]), r[5], scatto) : 0;
       if (h1 > 24 || h2 > 24 || m1 > 59 || m2 > 59) continue;
       if (h1 === h2 && m1 === m2) continue;
       // «Dom 24-6» è la notte fra domenica e lunedì: il turno comincia lunedì a mezzanotte.
       // Messo a domenica 00:00 cadeva sulla notte prima, con la domenicale su ore di lunedì.
-      trovati.push({ dopo: h1 === 24 ? 1 : 0, startTime: hhmm(h1 % 24, m1), endTime: hhmm(h2 % 24, m2) });
+      const [startTime, endTime] = [hhmm(h1 % 24, m1), hhmm(h2 % 24, m2)];
+      const allo = [arrotondaOrario(startTime, scatto), arrotondaOrario(endTime, scatto)];
+      if (allo[0] !== startTime || allo[1] !== endTime) arrotondati.push(`${startTime}–${endTime} → ${allo[0]}–${allo[1]}`);
+      trovati.push({ dopo: h1 === 24 ? 1 : 0, startTime: allo[0], endTime: allo[1] });
     }
     const pausaM = tratto.match(PAUSA);
     const pausa = pausaM ? Number(pausaM[1] || pausaM[2]) : 0;
@@ -196,6 +202,9 @@ export function leggiTestoTurni(testo, { oggi = new Date(), inizio = '' } = {}) 
     for (const r of pulito.matchAll(INTERVALLO)) nonCapite.push({ testo: r[0] });
   }
 
+  if (arrotondati.length) {
+    avvisi.push(`Orari a scatti di ${scatto} minuti: ${arrotondati.slice(0, 3).join(', ')}${arrotondati.length > 3 ? ` e altri ${arrotondati.length - 3}` : ''}.`);
+  }
   return {
     turni,
     saltati,

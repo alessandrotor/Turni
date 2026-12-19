@@ -1,3 +1,4 @@
+import ScattoOrari from './ScattoOrari';
 import Icona from './Icona';
 import ValoreSezione from './ValoreSezione';
 import { riassuntoOrario, riassuntoMaggiorazioni } from '../utils/riassunto-impostazioni';
@@ -8,7 +9,7 @@ import { parseNum } from '../motore/pay';
 // Settings.jsx: qui si disegnano, lo stato e il salvataggio restano là.
 
 // Ore previste / lavoro a chiamata
-export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, mensilizzato, oreMensili, fullTimeWeeklyHours, settings }) {
+export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, mensilizzato, oreMensili, fullTimeWeeklyHours, settings, turni = [], onCorreggiTurni }) {
   return (
     <details className="settings-section">
       <summary className="settings-section-title"><Icona nome="appunti" /> Orario di lavoro <ValoreSezione testo={riassuntoOrario(form)} /></summary>
@@ -62,6 +63,7 @@ export function OrarioLavoro({ form, set, setCheck, ccnlPreset, weeklyHours, men
             />
             <p className="form-hint">Oltre queste, straordinario. Di solito 40.</p>
           </div>
+          <ScattoOrari valore={form.scattoOrari} onChange={set('scattoOrari')} turni={turni} onCorreggiTurni={onCorreggiTurni} />
         </>
       ) : (
         <>

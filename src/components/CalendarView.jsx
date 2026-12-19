@@ -716,7 +716,7 @@ export default function CalendarView({
 
       {/* Da testo: locale, c'è anche senza il servizio di riconoscimento. */}
       <div className="import-bar">
-        <ImportTesto esistenti={allShifts} onConfirm={onImportShifts} nome={settings.workerName} onNome={(workerName) => onUpdateSettings?.({ workerName })} />
+        <ImportTesto esistenti={allShifts} settings={settings} onConfirm={onImportShifts} nome={settings.workerName} onNome={(workerName) => onUpdateSettings?.({ workerName })} />
       </div>
 
       {/* Main shifts view: Timeline or Grid. Scorrere di lato sui giorni cambia

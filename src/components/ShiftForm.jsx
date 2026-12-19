@@ -5,7 +5,7 @@ import useModalDismiss from '../hooks/useModalDismiss';
 import { TIPO, ETICHETTA, tipoTurno, isAssenza, minutiGiornoAssenza } from '../motore/assenze';
 import Icona, { ICONA_TIPO } from './Icona';
 import { proponiOrari, sagomeFrequenti, ORARI_DEFAULT, MAX_SAGOME } from '../utils/orari-proposti';
-import { parseNum } from '../motore/pay'; import { isHoliday } from '../motore/holidays';
+import { parseNum } from '../motore/pay'; import { isHoliday } from '../motore/holidays'; import { scattoOrari, arrotondaOrario } from '../utils/scatti';
 import { calcolaCosaCambia } from '../utils/cosa-cambia';
 import { bozzaDaSalvare } from '../utils/bozza';
 
@@ -107,6 +107,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
   }, [trattieni]);
 
   const set = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }));
+  const scatto = scattoOrari(settings, turni), scatta = (field) => () => setForm(f => ({ ...f, [field]: arrotondaOrario(f[field], scatto) })); // utils/scatti.js
 
   // Mezz'ora avanti o indietro senza aprire l'orologio del telefono.
   const PASSO_ORARIO = 30;
@@ -205,8 +206,8 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
         }
       : {
           ...base,
-          startTime: form.startTime,
-          endTime: form.endTime,
+          startTime: arrotondaOrario(form.startTime, scatto),
+          endTime: arrotondaOrario(form.endTime, scatto),
           breakMinutes: Number(form.breakMinutes) || 0,
           surchargePct: Number(form.surchargePct) || 0,
         };
@@ -457,7 +458,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
                 type="time"
                 className="form-input"
                 value={form.startTime}
-                onChange={set('startTime')}
+                onChange={set('startTime')} onBlur={scatta('startTime')} step={scatto * 60}
                 required
               />
               <div className="orario-passi">
@@ -472,7 +473,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
                 type="time"
                 className="form-input"
                 value={form.endTime}
-                onChange={set('endTime')}
+                onChange={set('endTime')} onBlur={scatta('endTime')} step={scatto * 60}
                 required
               />
               <div className="orario-passi">

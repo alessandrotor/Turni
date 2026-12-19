@@ -510,7 +510,7 @@ export default function App() {
             tornava a «mese di paga» a ogni salvataggio, cancellando in silenzio
             una scelta fatta dal calendario. */}
         {view === 'settings' && (
-          <Settings settings={settings} onSave={updateSettings} datiInMemoria={{ turni: shifts, impostazioni: storedSettings }} />
+          <Settings settings={settings} onSave={updateSettings} datiInMemoria={{ turni: shifts, impostazioni: storedSettings }} onCorreggiTurni={(lista) => setShifts(prev => ({ ...prev, ...Object.fromEntries(lista.map(t => [t.id, t])) }))} />
         )}
 
         {view === 'verifica' && (
