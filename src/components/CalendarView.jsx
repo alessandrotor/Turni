@@ -967,7 +967,7 @@ export default function CalendarView({
                 <Icona nome="avviso" /> Il montante ({fmt0(montante)}) non torna coi mesi segnati {priorMonthLabel ? `fino ${/^a/i.test(priorMonthLabel) ? 'ad' : 'a'} ${priorMonthLabel.toLowerCase()}` : ''} ({fmt0(shiftsCovered)}).
               </span>
             )}
-            conguaglio={conguaglio} forchettaScritta={forchettaScritta} onApriConguaglio={() => setConguaglioAperto(true)}
+            conguaglio={conguaglio} forchettaScritta={forchettaScritta} onApriConguaglio={() => setConguaglioAperto(true)} sullAnno={alTuoLordo ? tabellaSoglia : null}
             puoSimulareBonus={puoSimulareBonus} simulaBonus={simulaBonus} setSimulaBonus={setSimulaBonus}
             monthlyBonusAmount={monthlyBonusAmount} proiezioneBonusOgniMese={proiezioneBonusOgniMese}
             differenzaBonus={differenzaBonus} esitoSimulazione={esitoSimulazione} conguaglioSimulato={conguaglioSimulato}

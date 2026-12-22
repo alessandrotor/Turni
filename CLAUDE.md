@@ -303,7 +303,12 @@ quanto costa scoprire a dicembre che non spettava.
   righe della busta di dicembre come due tasselli: tratt. integrativo ripreso
   (freccia che esce) e tasse rese (freccia che entra), lunghi quanto valgono, e
   il saldo accanto. Il saldo da solo taceva la trattenuta che poi in busta c'è.
-  Le cifre sono le voci di `stimaConguaglio`.
+  Le cifre sono le voci di `stimaConguaglio`. **Dal 22/12/2026 i due tasselli dicono
+  l'ANNO, non la busta** (chi mantiene il progetto: «quello che interessa è se a fine
+  anno si è guadagnato o perso»): rosso il costo della soglia, verde le ore in più, e
+  il saldo rispetto a fermarsi alla soglia (`confrontoConSoglia`). Il conguaglio di
+  dicembre sta in una riga sotto e in cima al «perché?»: prima i tasselli dicevano
+  −30–40 € e il «perché?» «ci guadagni +33 €», due risposte alla stessa domanda.
   **Vicino alla soglia, o dentro la buca, la risposta sono le ORE** (dicembre
   2026, `ScalinoOre.jsx`): al posto di «ancora ~N ore» e della barra, due
   tasselli («~6 h in più, e tieni il tratt. integrativo», «24 h in tutto da oggi,

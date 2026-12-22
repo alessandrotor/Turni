@@ -148,15 +148,16 @@ export function PopupConguaglio({
 export function PopupSoglia({
   erogato, alTuoLordo, proiezione, costo, tabellaSoglia, posizione, mancaPareggio, onChiudi, conguaglio = null,
 }) {
-  // OLTRE LA SOGLIA UN CONTO SOLO, quello della busta di dicembre (22/12/2026, chi mantiene il
-  // progetto: «non possiamo avere tre indicazioni diverse»). Il confronto sull'anno, «ci
-  // guadagni +33 €», accanto a «−34 €» nel riquadro sembrava un'altra cifra per la stessa cosa.
+  // OLTRE LA SOGLIA PRIMA LA BUSTA, POI L'ANNO (22/12/2026, chi mantiene il progetto): in testa
+  // le stesse righe e lo stesso saldo del riquadro, cioè cosa ci si ritrova a dicembre; sotto,
+  // detto come un'altra domanda, il conto dell'anno («ma in totale ci guadagni») e il perché.
+  // Prima c'era solo l'anno, «ci guadagni +33 €» accanto a «−30–40 €»: sembravano in contraddizione.
   const dicembre = alTuoLordo ? righeDiDicembre(conguaglio?.centrale) : null;
   return (
     <Finestra titolo="Come funziona il tratt. integrativo" onChiudi={onChiudi}>
       <p className="form-hint">
-        Spetta fino a ~{euroCella(costo.tetto)} lordi l'anno (15.000 € di reddito): se li superi, a dicembre il datore si riprende
-        tutto, {euroCella(erogato)} finora, ma la detrazione sale e le tasse calano quasi altrettanto.
+        Spetta fino a ~{euroCella(costo.tetto)} lordi l'anno (15.000 € di reddito){dicembre ? '.' : <>: se li superi, a dicembre il datore si riprende
+        tutto, {euroCella(erogato)} finora, ma la detrazione sale e le tasse calano quasi altrettanto.</>}
       </p>
       {/* La tabella è un'ALTRA grandezza rispetto alla cifra qui sopra:
           quella è cassa, questa è il saldo di un anno intero. Senza
@@ -170,17 +171,18 @@ export function PopupSoglia({
           perdi niente» nello stesso popup si contraddicevano, perché
           il primo era il caso peggiore e il secondo era lui.
           L'intestazione dice RISPETTO A COSA. */}
-      {dicembre ? (<>
+      {dicembre && (<>
         <div className="net-group-label">Nella busta di dicembre, di questo passo</div>
         <div className="conti-bonus-righe">
           <div className="bonus-cifre"><span>Tratt. integrativo ripreso</span><strong>−{euroCella(dicembre.ripreso)}</strong></div>
           <div className="bonus-cifre"><span>Tasse trattenute in più, rese</span><strong>+{euroCella(dicembre.reso)}</strong></div>
           <div className="bonus-cifre bonus-cifre--totale"><span><strong>Saldo</strong></span><strong>{saldoConSegno(conguaglio)}</strong></div>
         </div>
-        <p className="form-hint">Dopo dicembre, col 730, può cambiare ancora: l'app non lo può sapere.</p>
-      </>) : (<>
+      </>)}
+      <>
         <div className="net-group-label">
-          {alTuoLordo
+          {dicembre ? `Ma sull'anno intero, a ${euroCella(proiezione)} invece di fermarti a ${euroCella(costo.tetto)}`
+            : alTuoLordo
             ? `A ${euroCella(proiezione)}, rispetto a fermarti a ${euroCella(costo.tetto)}`
             : 'Se superassi i 15.000 di poco, in un anno'}
         </div>
@@ -212,7 +214,13 @@ export function PopupSoglia({
             <strong>{tabellaSoglia.totale > 0 ? '+' : ''}{euroCella(tabellaSoglia.totale)}</strong>
           </div>
         </div>
-      </>)}
+        {dicembre && (
+          <p className="form-hint">
+            Le ore in più si pagano con la paga, come voci normali della busta; il saldo di dicembre
+            sistema solo tratt. integrativo e tasse già passati per le buste dell'anno.
+          </p>
+        )}
+      </>
       {/* LA FASCIA MORTA, non la curva: la domanda vera è «mi conviene
           lavorare di più?». Solo a chi può ancora finirci dentro o ci
           sta; a chi è oltre la tabella sopra ha già risposto. */}

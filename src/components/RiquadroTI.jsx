@@ -67,21 +67,22 @@ function Riga({ icona, colore, titolo, sotto, valore, onClick = null }) {
 // il saldo e taceva la trattenuta, che poi in busta c'è (novembre 2026). Due
 // tasselli lunghi quanto valgono, una freccia che esce e una che entra, e il
 // saldo accanto: le cifre sono le voci del conguaglio (`stimaConguaglio`).
-function Dicembre({ ripreso, reso, saldo, colore, onApri, stima, onCopia, perche, rate }) {
+function Dicembre({ ripreso, reso, saldo, colore, onApri, stima, onCopia, perche, rate,
+  titolo = 'A dicembre, di questo passo', nomeMeno = 'tratt. int.', nomePiu = 'tasse', nota = null }) {
   const tassello = (v, sfondo, raggio, allinea) => ({ flex: Math.max(1, v), minWidth: 0, background: sfondo, borderRadius: raggio,
     padding: '.35rem .5rem', color: '#fff', textAlign: allinea, lineHeight: 1.15 });
   const nome = { display: 'flex', alignItems: 'center', gap: '.25rem', fontSize: '.7rem', opacity: .92, whiteSpace: 'nowrap' };
   return (
     <div style={{ borderTop: '1px solid var(--c-border)', paddingTop: '.55rem', marginTop: '.2rem' }}>
-      <div style={{ fontSize: '.75rem', fontWeight: 800, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIGIO, marginBottom: '.35rem' }}>A dicembre, di questo passo</div>
+      <div style={{ fontSize: '.75rem', fontWeight: 800, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIGIO, marginBottom: '.35rem' }}>{titolo}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '.45rem' }}>
         <div style={{ flex: 1, display: 'flex', gap: 3, minWidth: 0 }}>
           <div style={tassello(ripreso, `linear-gradient(180deg, #ef4444, ${ROSSO})`, '12px 4px 4px 12px', 'left')}>
-            <span style={nome}><Icona nome="carica" colore="#fff" /> tratt. int.</span>
+            <span style={nome}><Icona nome="carica" colore="#fff" /> {nomeMeno}</span>
             <strong style={{ fontSize: '1rem' }}>−{euroCella(ripreso)}</strong>
           </div>
           <div style={tassello(reso, `linear-gradient(180deg, #10b981, ${VERDE})`, '4px 12px 12px 4px', 'right')}>
-            <span style={{ ...nome, justifyContent: 'flex-end' }}>tasse <Icona nome="dicembre" colore="#fff" /></span>
+            <span style={{ ...nome, justifyContent: 'flex-end' }}>{nomePiu} <Icona nome="dicembre" colore="#fff" /></span>
             <strong style={{ fontSize: '1rem' }}>+{euroCella(reso)}</strong>
           </div>
         </div>
@@ -94,6 +95,7 @@ function Dicembre({ ripreso, reso, saldo, colore, onApri, stima, onCopia, perche
       <p className="bonus-strip-note" style={{ margin: '.4rem 0 0' }}>
         {rate ? 'Il tratt. integrativo si può rendere a rate. ' : ''}
         {stima && <>È una stima: <button type="button" className="linklike" onClick={onCopia}>copia dalle buste quello che hai preso</button>. </>}
+        {nota}
         {perche}
       </p>
     </div>
@@ -158,7 +160,7 @@ const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'lug
 export default function RiquadroTI({ anno = null,
   bonus, rischio, posizione, costo, mancaPareggio, scalino, tiFinora, annualGross,
   settings, onUpdateSettings, onPerche, avvisoMontante,
-  conguaglio, forchettaScritta, onApriConguaglio,
+  conguaglio, forchettaScritta, onApriConguaglio, sullAnno = null,
   puoSimulareBonus, simulaBonus, setSimulaBonus, monthlyBonusAmount,
   proiezioneBonusOgniMese, differenzaBonus, esitoSimulazione, conguaglioSimulato,
 }) {
@@ -300,9 +302,23 @@ export default function RiquadroTI({ anno = null,
 
       {/* Prima «di questo passo», poi «se la superi»: due situazioni, due titoli. */}
       {dicembre && cong && (
+        sullAnno ? (() => {
+          // RISPETTO A FERMARSI ALLA SOGLIA (22/12/2026, chi mantiene il progetto: «quello che
+          // interessa è se a fine anno si è guadagnato o perso»). Stessi tasselli, le voci di
+          // `confrontoConSoglia`: in rosso quanto costa la soglia, in verde le ore in più.
+          const soglia = -(sullAnno.bonus + sullAnno.tasse + sullAnno.indennita);
+          const tot = sullAnno.totale;
+          return (
+            <Dicembre titolo="Rispetto a fermarti alla soglia" nomeMeno="soglia" nomePiu="ore in più"
+              ripreso={soglia} reso={sullAnno.lavoro} saldo={`${tot >= 0 ? '+' : '−'}${euroCella(Math.abs(tot))}`}
+              colore={tot >= 0 ? VERDE : ROSSO} onApri={onPerche} stima={daCopiare} onCopia={onApriConguaglio}
+              perche={perche} rate={false}
+              nota={<>In busta a dicembre il conguaglio fa {saldoConSegno(conguaglio)}. </>} />
+          );
+        })() : (
         <Dicembre ripreso={righe.ripreso} reso={righe.reso} saldo={saldoConSegno(conguaglio)}
           colore={cong.colore} onApri={onApriConguaglio} stima={daCopiare} onCopia={onApriConguaglio}
-          perche={perche} rate={rischio.rateizzabile} />
+          perche={perche} rate={rischio.rateizzabile} />)
       )}
       {bilancia && (
         <Riga icona="meno" colore={ROSSO} titolo={inOre ? (posizione === POSIZIONE.DENTRO ? 'Perché ci perdi?' : 'Perché in mezzo ci perdi?') : posizione === POSIZIONE.DENTRO ? 'Ci perdi al massimo' : 'Se la superi, ci perdi al massimo'}
