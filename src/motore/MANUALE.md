@@ -429,6 +429,14 @@ si prende la prima che copre la data.
 (`hasAnyRate`) — non zero: sono due cose diverse, e la UI le mostra
 diversamente.
 
+### 9.1 bis Il contratto nel tempo
+
+`contratto-nel-tempo.js`. `previousWeeklyHours: [{until, hours}]` elenca le ore
+settimanali di prima di un cambio (`until` a fine mese); `contractEndDate` è
+l'ultimo giorno del contratto. `impostazioniDelMese(anno, mese, settings)` dà le
+impostazioni di allora, `mensileDelMese()` la paga da contratto di quel mese, zero
+dopo la fine. Senza i due campi non cambia nulla.
+
 > Il percorso è uno solo: `computePayByShift` → `calcTotalPay`. Una seconda
 > strada per calcolare la paga, senza soglie né contesto, diventerebbe prima o
 > poi un numero diverso da quello riscontrato.
@@ -457,6 +465,10 @@ Il periodo di competenza è **luglio→giugno per la 14ª**, anno solare per la 
 Un mese matura il rateo solo se lavorato **almeno 15 giorni**. Senza `hireDate`
 si assume la mensilità piena. Con assunzione 29/12/2025, la 14ª di giugno 2026
 vale 6/12 — come stampato in busta.
+
+`mensilitaPagate(anno, mese, settings)` dice quali arrivano in un mese: con
+`contractEndDate` i ratei maturati si pagano nell'ultimo. Con ore cambiate ogni
+dodicesimo vale le ore del suo mese. Dalla norma, non da una busta.
 
 `EXTRA_MONTHS = { quattordicesima: 5 /*giugno*/, tredicesima: 11 /*dicembre*/ }`.
 

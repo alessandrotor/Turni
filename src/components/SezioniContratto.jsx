@@ -118,6 +118,16 @@ export function SezioneContratto({ form, set, setForm, setSaved, ccnlPreset, con
         )}
       </div>
 
+      <div className="form-group">
+        <label className="form-label" htmlFor="contract-end">Il contratto finisce il (se ha una fine)</label>
+        <input id="contract-end" type="date" className="form-input" min={form.hireDate || undefined}
+          value={form.contractEndDate} onChange={set('contractEndDate')} />
+        <p className="form-hint">
+          Da lì in poi non prevedo più paga, 13ª, 14ª e detrazioni. Se te lo rinnovano, sposta la data.
+          TFR e ferie non godute non sono compresi.
+        </p>
+      </div>
+
       {ccnlPreset.ammortizzatori && (
         <div className="form-group">
           <label className="form-label" htmlFor="azienda-dipendenti">Dipendenti dell'azienda</label>

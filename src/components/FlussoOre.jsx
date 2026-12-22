@@ -298,7 +298,7 @@ function intervallo(inizio) {
 }
 
 function Settimane({ f, settings, entra }) {
-  const soglia = (Number(settings.expectedWeeklyHours) || 0) * 60;
+  const soglia = f.oreSettimana * 60;
   const pieno = (Number(settings.fullTimeWeeklyHours) || 40) * 60;
   const massimo = Math.max(pieno, ...f.settimane.map((w) => PEZZI.reduce((t, k) => t + w[k], 0)));
   const pc = (min) => `${(min / massimo) * 100}%`;
@@ -351,7 +351,7 @@ function Stipendio({ f, settings }) {
   const oltre = f.voci.find((v) => v.id === 'giaNelMonte')?.minuti || 0;
   const senzaTurni = Math.max(0, pagate - lavorate);
   const pc = (min) => `${(min / Math.max(lavorate, monte, pagate + oltre)) * 100}%`;
-  const sett = Number(settings.expectedWeeklyHours) || 0;
+  const sett = f.oreSettimana;
   /** @type {import('react').CSSProperties} */
   const barra = { display: 'flex', height: 34, borderRadius: 4, overflow: 'hidden' };
   /** @type {import('react').CSSProperties} */

@@ -17,6 +17,7 @@ import {
 import { isHoliday } from '../motore/holidays.js';
 import { tipoTurno, TIPO } from '../motore/assenze.js';
 import { parseDate, payrollMonthKey, getDaysInMonth } from './dates.js';
+import { impostazioniDelMese } from '../motore/contratto-nel-tempo.js';
 import { isMensilizzato } from '../motore/ccnl.js';
 import { getContratto } from './ccnl-elenco.js';
 
@@ -244,7 +245,7 @@ export function confronta(fx, { allShifts = [], settings = {} } = {}) {
   // l'imponibile INPS stampato comprende il mese, quindi lo si toglie.
   const impInps = Number(fx.progressivi?.impInps) || 0;
   const cap = impInps > 0 ? capienzaProgressiva(b.lordo, settings, { lordo: Math.max(0, impInps - Math.round(b.lordo)), mesi: mese, mese, anno }) : null;
-  const n = nettoDelMese(b.lordo, settings, giorni, b.extra, cap);
+  const n = nettoDelMese(b.lordo, impostazioniDelMese(anno, mese, settings), giorni, b.extra, cap);
   const righe = [];
 
   // ── Calcolo: dal lordo della busta ─────────────────────────────────────

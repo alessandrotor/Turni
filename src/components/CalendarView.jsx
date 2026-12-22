@@ -15,7 +15,7 @@ import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './Avvi
 import { ENABLE_MESE_PAGA } from '../config/features';
 import { accettatoInvioFoto, accettaInvioFoto } from '../utils/invio-foto';
 import { minutiGiornoAssenza } from '../motore/assenze';
-import { meseMensilita, projectAnnualIncome } from '../motore/net';
+import { projectAnnualIncome } from '../motore/net'; import { mensilitaPagate } from '../motore/contratto-nel-tempo';
 import { ENABLE_NET_CALC } from '../config/features';
 import useMonthlyNet from '../hooks/useMonthlyNet';
 
@@ -219,7 +219,7 @@ export default function CalendarView({
       // A chiamata non c'è soglia part-time/full-time: una fascia, lo straordinario.
       supplementare: { label: `${settings.onCall ? 'Straordinario' : 'Supplementare'} +${fmtPct(otPct)}%`, tag: 'overtime',
         tip: settings.onCall ? `Ore oltre le ${ore(settings.dailyOvertimeThreshold)} della giornata.`
-          : `Ore oltre le ${ore(settings.expectedWeeklyHours)} settimanali del contratto, fino a ${ore(settings.fullTimeWeeklyHours)}.` },
+          : `Ore oltre le ${ore(f.oreSettimana)} settimanali del contratto, fino a ${ore(settings.fullTimeWeeklyHours)}.` },
       straordinario: { label: `Straordinario +${fmtPct(extraPct)}%`, tag: 'overtime', tip: `Ore oltre le ${ore(settings.fullTimeWeeklyHours)} della settimana.` },
       festivo: { label: 'Lavoro festivo' }, malattia: { label: 'Malattia' },
       domenicale: { label: 'Magg. domenicali', senzaOre: true }, notturno: { label: 'Magg. notturne' }, manuale: { label: 'Magg. manuali', senzaOre: true },
@@ -345,7 +345,7 @@ export default function CalendarView({
     tiInfo, effectiveRatePct, addizionaliPct, showNetPanel: showNetPanelRaw, statoAnno, nettoSenzaFisco,
     riferimento,
   } = useMonthlyNet({
-    year, month, settings, pay, annualGross, annualExtras, coperto, daysInMonth, allShifts, payMap: payByShift,
+    year, month, settings, pay, annualGross, annualExtras, coperto, allShifts, payMap: payByShift,
     tiSimulato: tiSimulati[chiaveMese] ?? null,
   });
   const netVisto = netMonthSimulato || netMonth; // il riquadro del netto mostra la simulazione
@@ -354,7 +354,7 @@ export default function CalendarView({
   // Quello che la busta aggiunge ai turni, dal motore (`lordoDelMese`): con
   // le competenze dei turni somma al lordo mostrato in barra e nel riepilogo.
   const vociOltreTurni = [
-    extraThisMonth > 0 && { label: month === meseMensilita('tredicesima', settings) ? 'Tredicesima' : 'Quattordicesima', value: extraThisMonth },
+    extraThisMonth > 0 && { label: mensilitaPagate(year, month, settings).map((p) => (p.kind === 'tredicesima' ? 'Tredicesima' : 'Quattordicesima')).filter((n, i, a) => a.indexOf(n) === i).join(' e '), value: extraThisMonth },
     fixedMonthlyTotal > 0 && { label: 'Voci fisse', value: fixedMonthlyTotal },
     perMonthBonus > 0 && (showNetPanel || !onUpdateSettings) && { label: `Bonus di ${formatMonthYear(currentMonth)}`, value: perMonthBonus },
   ].filter(Boolean);

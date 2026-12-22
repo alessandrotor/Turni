@@ -8,7 +8,10 @@ import { calcTotalPay } from './pay.js';
 import { parseDate, richiediOggi } from './date.js';
 // Le regole fiscali dell'anno stanno in `fisco/`, un file per anno.
 import { TAX_2026, FISCO_ULTIMO, fiscoDi } from './fisco/index.js';
-import { EXTRA_MONTHS, meseMensilita, nomeMeseMensilita, dataAssunzione, monthAccrues } from './mensilita.js';
+import { EXTRA_MONTHS, meseMensilita, dataFine } from './mensilita.js';
+import {
+  extraMonthAccrual, mensilitaPagate, importoMensilita, mensileDelMese, mesiFinoAllaFine, quotaInForza,
+} from './contratto-nel-tempo.js';
 import { giaCoperto, restoDaContratto } from './copertura.js';
 import { programmaPaghe } from './programmi-paghe/index.js';
 
@@ -269,13 +272,7 @@ export function lordoDelMese(pagaTurni, anno, mese, settings = {}, { enableNetCa
   const voce = settings.monthlyBonus?.[`${anno}-${String(mese + 1).padStart(2, '0')}`];
   const bonus = typeof voce === 'number' ? voce : (voce ? Number(settings.monthlyBonusAmount) || 0 : 0);
   const extraMese = enableNetCalc
-    ? monthlyBaseGross(settings) * (
-        (settings.hasQuattordicesima && mese === EXTRA_MONTHS.quattordicesima
-          ? extraMonthAccrual('quattordicesima', anno, settings) : 0)
-        + (settings.hasTredicesima && mese === meseMensilita('tredicesima', settings)
-          ? extraMonthAccrual('tredicesima', anno, settings) : 0)
-      )
-    : 0;
+    ? mensilitaPagate(anno, mese, settings).reduce((t, p) => t + p.importo, 0) : 0;
   // `senzaMensilita`: il lordo del mese senza 13ª/14ª, il numero grande del calendario a dicembre e giugno.
   const senzaMensilita = (Number(pagaTurni) || 0) + vociFisse + bonus;
   return { lordo: senzaMensilita + extraMese, extraMese, senzaMensilita, premioMese: settings.bonusPremioRisultato ? bonus : 0 };
@@ -294,7 +291,7 @@ export function taxableToGross(taxable, settings = {}) {
   return Math.max(0, Number(taxable) || 0) / (1 - deductibleContribRate(settings));
 }
 
-export { EXTRA_MONTHS, meseMensilita };
+export { EXTRA_MONTHS, meseMensilita, extraMonthAccrual };
 
 // Retribuzione mensile "base" da contratto: ore settimanali × paga oraria ×
 // divisore del CCNL (Turismo: 172 h su 40 settimanali = 4,30 settimane, non
@@ -303,51 +300,6 @@ export function monthlyBaseGross(settings = {}) {
   if (settings.onCall) return 0;
   const rate = Math.max(0, Number(settings.hourlyRate) || 0);
   return rate * monthlyContractHours(settings);
-}
-
-/**
- * Frazione di mensilità aggiuntiva maturata (0..1), in dodicesimi sul periodo di
- * competenza: luglio–giugno per la 14ª, anno solare per la 13ª. Assunzione
- * 29/12/2025 → 14ª di giugno 2026 = 6/12. Senza data di assunzione, 1.
- *
- * @param {'tredicesima'|'quattordicesima'} kind
- * @param {number} year anno in cui la mensilità viene erogata
- * @param {Impostazioni} settings contiene `hireDate` (ISO 'YYYY-MM-DD')
- */
-export function extraMonthAccrual(kind, year, settings = {}) {
-  const hire = dataAssunzione(settings.hireDate);
-  if (!hire) return 1;
-
-  // Inizio del periodo di competenza: luglio dell'anno prima per la 14ª,
-  // gennaio dello stesso anno per la 13ª.
-  const startYear = kind === 'quattordicesima' ? year - 1 : year;
-  const startMonth = kind === 'quattordicesima' ? 6 : 0;
-
-  let matured = 0;
-  for (let i = 0; i < 12; i += 1) {
-    const m = startMonth + i;
-    if (monthAccrues(startYear + Math.floor(m / 12), m % 12, hire)) matured += 1;
-  }
-  return matured / 12;
-}
-
-// Mensilità aggiuntive già arrivate entro il mese (indice 0-11), in mensilità
-// equivalenti: una 14ª maturata a metà pesa 0,5.
-export function receivedExtraMonthsCount(settings, monthIndex, year) {
-  let n = 0;
-  if (settings.hasQuattordicesima && monthIndex >= EXTRA_MONTHS.quattordicesima) {
-    n += extraMonthAccrual('quattordicesima', year, settings);
-  }
-  if (settings.hasTredicesima && monthIndex >= meseMensilita('tredicesima', settings)) {
-    n += extraMonthAccrual('tredicesima', year, settings);
-  }
-  return n;
-}
-
-// Mensilità aggiuntive previste nell'INTERO anno, in mensilità equivalenti.
-export function extraMonthsAccrued(settings, year) {
-  return (settings.hasTredicesima ? extraMonthAccrual('tredicesima', year, settings) : 0)
-    + (settings.hasQuattordicesima ? extraMonthAccrual('quattordicesima', year, settings) : 0);
 }
 
 /**
@@ -387,24 +339,24 @@ export function computeAnnualGrossFromShifts(year, allShifts, settings = {}, pay
   let daSommare = 0;
   if (y <= now.getFullYear()) {
     const monthIndex = y < now.getFullYear() ? 11 : now.getMonth();
-    const mensile = monthlyBaseGross(settings);
-    const incassate = receivedExtraMonthsCount(settings, monthIndex, y);
+    const incassate = importoMensilita(settings, monthIndex, y);
     // Le mensilità erogate entro il mese del montante ci sono già dentro:
     // sommarle le contava due volte.
     const nelMontante = useCutoff
-      ? receivedExtraMonthsCount(settings, Number(cutoffMonth.slice(5, 7)) - 1, y)
+      ? importoMensilita(settings, Number(cutoffMonth.slice(5, 7)) - 1, y)
       : 0;
     // Il mese del montante può stare avanti a oggi (il selettore non ha tetto):
     // vale il più alto dei due.
-    extras = mensile * Math.max(incassate, nelMontante);
-    daSommare = mensile * Math.max(0, incassate - nelMontante);
+    extras = Math.max(incassate, nelMontante);
+    daSommare = Math.max(0, incassate - nelMontante);
   }
   const applyMontante = montante > 0 && (!cutoff || sameYear);
-  const coperto = giaCoperto(counted, payByShift, y, now, monthlyBaseGross(settings), settings);
+  const coperto = giaCoperto(counted, payByShift, y, now, (m) => mensileDelMese(y, m, settings), settings);
   return { total: fromShifts + (applyMontante ? montante : 0) + daSommare, extras, coperto };
 }
 
 // «1 mese» / «5 mesi»; `fmtNum` scrive «8,5».
+const NOMI_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const fmtNum = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 });
 const fmtMesi = (n) => `${fmtNum(n)} mes${n === 1 ? 'e' : 'i'}`;
 
@@ -443,7 +395,11 @@ export function projectAnnualIncome(
   const priorDate = String(settings.priorIncomeDate || '');
   const mesiNelMontante = Number(settings.priorTaxableIncome) > 0 && Number(priorDate.slice(0, 4)) === year
     ? Math.min(12, Math.max(0, Number(priorDate.slice(5, 7)) || 0)) : 0;
-  const fixedAnnual = fixedMonthlyTotal * (12 - mesiNelMontante);
+  // Con una fine del contratto (contratto-nel-tempo.js) i mesi dopo non portano niente.
+  const fine = dataFine(settings);
+  const mesiInForza = fine ? mesiFinoAllaFine(year, settings) : 12;
+  const mesiVoci = Math.max(0, Math.ceil(mesiInForza) - mesiNelMontante);
+  const fixedAnnual = fixedMonthlyTotal * mesiVoci;
   const monthlyBonusAmount = Number(settings.monthlyBonusAmount) || 0;
   const resolveBonusEntry = (v) => (typeof v === 'number' ? v : (v ? monthlyBonusAmount : 0));
   const bonusMap = settings.monthlyBonus || {};
@@ -453,8 +409,8 @@ export function projectAnnualIncome(
   // Il mese in corso vale per i giorni passati, oggi compreso; minimo un mese.
   const giorniMese = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const mesiPerAnnualizzare = year === now.getFullYear()
-    ? Math.max(1, now.getMonth() + now.getDate() / giorniMese) : 12;
-  const notaAnnualizzato = `${fmtMesi(mesiPerAnnualizzare)} × 12 ⁄ ${fmtNum(mesiPerAnnualizzare)}`;
+    ? Math.max(1, Math.min(mesiInForza, now.getMonth() + now.getDate() / giorniMese)) : Math.max(1, mesiInForza);
+  const notaAnnualizzato = `${fmtMesi(mesiPerAnnualizzare)} × ${fmtNum(mesiInForza)} ⁄ ${fmtNum(mesiPerAnnualizzare)}`;
   const bonusYearAll = Object.entries(bonusMap)
     .filter(([k]) => k.slice(0, 4) === String(year) && Number(k.slice(5, 7)) > mesiNelMontante)
     .reduce((s, [, v]) => s + resolveBonusEntry(v), 0);
@@ -463,9 +419,9 @@ export function projectAnnualIncome(
   // riaggiungono per intero.
   const recurring = Math.max(0, annualGross - annualExtras);
   const extrasFullYear = enableNetCalc
-    ? monthlyBaseGross(settings) * extraMonthsAccrued(settings, year)
+    ? importoMensilita(settings, 11, year)
     : 0;
-  const annualize = (v) => (v * 12) / mesiPerAnnualizzare;
+  const annualize = (v) => (v * mesiInForza) / mesiPerAnnualizzare;
   const extras = (v) => v + fixedAnnual + bonusYearAll;
 
   // Le voci stanno qui e non nella UI: una spiegazione che ricalcola per conto
@@ -475,7 +431,7 @@ export function projectAnnualIncome(
     if (Math.abs(valore) >= 0.005) voci.push({ label, valore, nota });
   };
   const conVociFisse = () => {
-    aggiungi(mesiNelMontante ? `Voci fisse × ${12 - mesiNelMontante} mesi dopo il montante` : 'Voci fisse mensili × 12', fixedAnnual);
+    aggiungi(mesiNelMontante ? `Voci fisse × ${mesiVoci} mesi dopo il montante` : `Voci fisse mensili × ${mesiVoci}`, fixedAnnual);
     aggiungi('Bonus segnati nell\'anno', bonusYearAll);
   };
 
@@ -509,28 +465,37 @@ export function projectAnnualIncome(
   // annualizzare il passato. Il mese in corso vale per i giorni che restano.
   // → docs/note-motore-net.md, check-proiezione.mjs
   const annoOggi = now.getFullYear();
-  const mesiRestanti = year < annoOggi ? 0
+  const delMeseOggi = (giorniMese - now.getDate() + 1) / giorniMese;
+  let mesiRestanti = year < annoOggi ? 0
     : year > annoOggi ? 12
-      : (11 - now.getMonth()) + (giorniMese - now.getDate() + 1) / giorniMese;
+      : (11 - now.getMonth()) + delMeseOggi;
+  const mensile = (m) => (enableNetCalc ? mensileDelMese(year, m, settings) : 0);
+  // I mesi che restano uno per uno: il contratto può finire, o cambiare ore.
+  let restoAGiorni = 0;
+  let inForza = 0;
+  for (let m = 0; m < 12; m += 1) {
+    const q = year < annoOggi || (year === annoOggi && m < now.getMonth()) ? 0
+      : year === annoOggi && m === now.getMonth()
+        ? Math.max(0, quotaInForza(year, m, settings) - (now.getDate() - 1) / giorniMese) : quotaInForza(year, m, settings);
+    inForza += q;
+    if (q > 0) restoAGiorni += (mensile(m) / quotaInForza(year, m, settings)) * q;
+  }
+  if (fine) mesiRestanti = inForza;
   // Indice dell'ultimo mese le cui mensilità aggiuntive sono già dentro
   // `annualGross`: -1 per un anno che non è ancora cominciato.
   const meseIncassate = year < annoOggi ? 11 : year > annoOggi ? -1 : now.getMonth();
-  const mensile = enableNetCalc ? monthlyBaseGross(settings) : 0;
   // Quelle già incassate stanno in `annualGross`: si aggiungono solo le altre.
   const extraResidue = enableNetCalc
-    ? mensile * Math.max(0, extraMonthsAccrued(settings, year) - receivedExtraMonthsCount(settings, meseIncassate, year))
+    ? Math.max(0, extrasFullYear - importoMensilita(settings, meseIncassate, year))
     : 0;
-  const resto = coperto == null ? mesiRestanti * mensile : restoDaContratto(year, now, mensile, coperto);
+  const resto = coperto == null ? restoAGiorni : restoDaContratto(year, now, mensile, coperto);
   const value = annualGross + resto + extraResidue;
 
-  // 13ª e 14ª come due righe, ciascuna col proprio rateo.
-  const rateo = (kind) => (settings[kind === 'tredicesima' ? 'hasTredicesima' : 'hasQuattordicesima']
-    ? extraMonthAccrual(kind, year, settings) : 0);
   const notaRateo = (frazione) => {
     const dodicesimi = Math.round(frazione * 12);
     return dodicesimi >= 12
       ? 'rateo intero, 12/12'
-      : `${dodicesimi}/12 — il periodo di competenza comincia prima dell'assunzione`;
+      : `${dodicesimi}/12 — ${fine ? 'i mesi in forza' : "il periodo di competenza comincia prima dell'assunzione"}`;
   };
 
   aggiungi('Maturato finora', annualGross,
@@ -538,14 +503,12 @@ export function projectAnnualIncome(
   aggiungi(Number.isInteger(mesiRestanti) ? `I ${fmtMesi(mesiRestanti)} che restano` : 'Il resto dell’anno', resto,
     coperto != null ? 'da contratto, meno le ore già segnate' : mesiRestanti > 0 ? `${fmtNum(mesiRestanti)} × la mensilità da contratto` : null);
 
-  for (const kind of /** @type {const} */ (['quattordicesima', 'tredicesima'])) {
-    const frazione = rateo(kind);
-    if (frazione <= 0) continue;
-    // Già incassata = sta dentro «Maturato finora», non va riaggiunta qui.
-    if (meseIncassate >= meseMensilita(kind, settings)) continue;
-    const nome = kind === 'tredicesima' ? 'Tredicesima' : 'Quattordicesima';
-    const mese = nomeMeseMensilita(kind, settings);
-    aggiungi(`${nome} di ${mese}`, mensile * frazione, notaRateo(frazione));
+  // 13ª e 14ª una per una, ciascuna col proprio rateo. Quelle già incassate stanno
+  // dentro «Maturato finora».
+  for (let m = meseIncassate + 1; enableNetCalc && m < 12; m += 1) {
+    for (const p of mensilitaPagate(year, m, settings)) {
+      aggiungi(`${p.kind === 'tredicesima' ? 'Tredicesima' : 'Quattordicesima'} di ${NOMI_MESI[m]}`, p.importo, notaRateo(p.frazione));
+    }
   }
 
   conVociFisse();

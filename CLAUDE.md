@@ -658,6 +658,17 @@ l'app direbbe di perdere il trattamento a ~13.600 € di reddito, e chi sta fra
   di 103?»: le ore ordinarie settimana per settimana, e lo stipendio da 4,3
   settimane con l'avanzo a righe rosse (il «+8,3 h · 0 €» dei Flussi ci porta). Riaffetta i campi di
   `computePayByShift`, non conta niente: `flussoOre()`, → `check-flusso-ore.mjs`
+- **Il contratto cambia nel tempo** (22/12/2026, `contratto-nel-tempo.js`): le
+  ore settimanali di prima (`previousWeeklyHours`) tengono fermi i mesi chiusi,
+  e la data di fine (`contractEndDate`) ferma previsione, 13ª/14ª e
+  detrazioni; i ratei maturati arrivano con l'ultima busta. Prima passare da 24
+  a 30 ore riscriveva l'anno, e uno stagionale di settembre si vedeva stimare
+  fino a dicembre. Le ore cambiate si salvano «da questo mese», e «Da quando?» si
+  chiede dopo il salvataggio (`cambiaOre()`), solo con turni nei mesi scorsi. Chi
+  legge le ore di un mese passa da `impostazioniDelMese()`, mai da
+  `expectedWeeklyHours`, che è quello di oggi. Dalla norma, non da una busta;
+  TFR e ferie residue non si calcolano. → `check-contratto-nel-tempo.mjs`,
+  `check-ore-nel-tempo.mjs`
 - **Le assenze riempiono la settimana**, anche quando cadono in coda: in busta
   `4,00 ferie + 99,20 retribuzione = 103,20`. Contarle in ordine cronologico
   faceva perdere ore già maturate a chi andava in ferie a fine periodo.
@@ -746,6 +757,8 @@ le regole sul ripristino di un backup (`utils/backup-contenuto.js`,
   «Non adesso» tace finché non se ne aggiungono altri 20: il «no» è legato ai
   dati, non a un «l'ho già visto». Fra gli avvisi in alto sta dopo l'avviso
   iOS e il promemoria della configurazione (`chiParlaInAlto`).
+  Contano anche i turni corretti e le impostazioni cambiate
+  (`modificheScoperte()`, 22/12/2026).
   `ricordareBackup()`, → `check-promemoria-backup.mjs`
 - **O tutto o niente, e comunque si dice cosa è successo.** Quattro `setItem` in
   fila non sono una sostituzione: se il secondo fallisce per quota — un backup
@@ -822,6 +835,8 @@ Discendono tutte dalla parola d'ordine qui sopra.
   dagli orari letti su tutta l'immagine (passo regolare, quelle vuote si
   ricostruiscono), il giorno della prima colonna è un tocco perché in una
   foto le date spesso non ci sono. Sulla foto vera: 16 turni giusti su 20.
+  Un «:50» letto dalla tabella vale :30 (16,50 = mezz'ora), qui come nella griglia;
+  un :50 scritto a mano invece va allo scatto (:45).
   Un turno oltre le 13 ore è rumore (art. 7 D.Lgs. 66/2003, 11 ore di riposo):
   meglio perso che importato sbagliato.
   → `check-tabellone.mjs`. Nel frattempo la lettura con l'IA è SOSPESA

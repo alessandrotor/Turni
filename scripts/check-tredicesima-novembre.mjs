@@ -21,7 +21,8 @@
 // E COSA NON DEVE CAMBIARE: chi non imposta il mese resta a dicembre, con gli
 // stessi numeri di prima, mese per mese.
 
-import { nettoDelMese, lordoDelMese, receivedExtraMonthsCount } from '../src/motore/net.js';
+import { nettoDelMese, lordoDelMese, monthlyBaseGross } from '../src/motore/net.js';
+import { importoMensilita } from '../src/motore/contratto-nel-tempo.js';
 import { capienzaProgressiva, lordoPresuntoAnno } from '../src/motore/capienza.js';
 import { meseMensilita } from '../src/motore/mensilita.js';
 
@@ -63,8 +64,9 @@ const dicConOpzione = lordoDelMese(1100, 2026, 11, NOV);
 esito(vicino(novConOpzione.extraMese, BUSTA.tredicesima, 0.01), 'a novembre la 13ª è nel lordo', `${novConOpzione.extraMese.toFixed(2)} €`);
 esito(dicConOpzione.extraMese === 0, 'e a dicembre non c\'è più');
 esito(lordoDelMese(1213.76, 2026, 10, BASE).extraMese === 0, 'senza opzione: novembre senza 13ª, come prima');
-esito(receivedExtraMonthsCount(NOV, 10, 2026) === 1.5, 'a fine novembre la 13ª è già incassata', '13ª intera + 14ª a metà (assunto a fine dicembre 2025)');
-esito(receivedExtraMonthsCount(BASE, 10, 2026) === 0.5, 'senza opzione a fine novembre c\'è la sola 14ª');
+const incassate = (s) => Math.round((importoMensilita(s, 10, 2026) / monthlyBaseGross(s)) * 1e6) / 1e6;
+esito(incassate(NOV) === 1.5, 'a fine novembre la 13ª è già incassata', '13ª intera + 14ª a metà (assunto a fine dicembre 2025)');
+esito(incassate(BASE) === 0.5, 'senza opzione a fine novembre c\'è la sola 14ª');
 
 console.log('\nIl netto di novembre, al centesimo sulla busta\n');
 const prog = { lordo: BUSTA.impInpsProgressivo - Math.round(BUSTA.lordo), mesi: 10, mese: 10, anno: 2026 };

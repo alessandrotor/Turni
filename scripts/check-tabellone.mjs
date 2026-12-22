@@ -129,6 +129,7 @@ const rigaA = ['7:00 22:30 05:30\n4\n', '12:30 18:00 05:30\n', '00:00\n', '09:30
 const fasciaA = testoDaFascia(rigaA, 0);
 esito(fasciaA === 'Mar 12:30-18:00\nGio 09:30-15:30\nVen 06:00-11:00\nVen 11:30-14:00',
   'la durata in coda non è un orario; «17:00» letto «7:00» (15 ore e mezza) non diventa un turno', fasciaA.replace(/\n/g, ' | '));
+esito(testoDaFascia(['12:50 18:50', '9:15 13:45'], 0) === 'Lun 12:30-18:30\nMar 09:15-13:45', 'su una tabella «:50» è mezz\'ora: diventa :30');
 esito(testoDaFascia(rigaA, 2).startsWith('Gio 12:30-18:00') && testoDaFascia(rigaA, 6).startsWith('Lun 12:30-18:00'),
   'il giorno della prima colonna sposta tutti gli altri, oltre la domenica compresa');
 // Il righello inclinato come lo disegna CSS rotate(3deg) torna orizzontale.

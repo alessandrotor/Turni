@@ -13,7 +13,8 @@ import { lordoDelMese, projectAnnualIncome, computeAnnualGrossFromShifts } from 
 import { capienzaProgressiva } from './capienza.js';
 import { progressiviDellAnno, stimaConguaglio } from './conguaglio.js';
 import { nettoDelMeseConPremio } from './premio-risultato.js';
-import { getDaysInMonth, richiediOggi } from './date.js';
+import { richiediOggi } from './date.js';
+import { impostazioniDelMese, giorniDelMese } from './contratto-nel-tempo.js';
 import { CONTRATTI } from './contratti/index.js';
 import { fiscoDellAnno, conFisco } from './fisco/index.js';
 import { PROGRAMMI } from './programmi-paghe/index.js';
@@ -33,7 +34,7 @@ import { IMPOSTAZIONI } from './impostazioni.js';
  * @param {number} p.lavoratore.oreSettimanali ore del contratto
  * @param {number} [p.lavoratore.oreTempoPieno=40] soglia dello straordinario
  * @param {number} [p.lavoratore.giorniLavorativi=6] giorni della settimana di lavoro
- * @param {string} [p.lavoratore.assunzione] 'YYYY-MM-DD'
+ * @param {string} [p.lavoratore.assunzione] 'YYYY-MM-DD' @param {string} [p.lavoratore.fineContratto] 'YYYY-MM-DD'
  * @param {boolean} [p.lavoratore.tredicesima] @param {boolean} [p.lavoratore.quattordicesima]
  * @param {{supplementare?: number, straordinario?: number, domenicale?: number, festivo?: number, notturno?: number}} [p.lavoratore.maggiorazioni] percentuali IN PIÙ: supplementare,
  *   straordinario, domenicale, festivo, notturno
@@ -53,6 +54,7 @@ export function impostazioniDa({ contratto = '', lavoratore = /** @type {any} */
     fullTimeWeeklyHours: l.oreTempoPieno ?? 40,
     workingDaysPerWeek: l.giorniLavorativi ?? 6,
     hireDate: l.assunzione,
+    contractEndDate: l.fineContratto,
     hasTredicesima: !!l.tredicesima,
     hasQuattordicesima: !!l.quattordicesima,
     overtimeSurchargePct: m.supplementare ?? 0,
@@ -92,7 +94,7 @@ export function calcolaMese({ periodo, oggi, ...ingressi }) {
   const lordo = lordoDelMese(paga?.total, anno, mese, impostazioni);
   const progressivo = progressiviDellAnno({ anno, allShifts: turni, settings: impostazioni, payMap, oggi })[mese];
   const capienza = capienzaProgressiva(lordo.lordo - lordo.premioMese, impostazioni, progressivo);
-  const netto = nettoDelMeseConPremio(lordo, impostazioni, getDaysInMonth(anno, mese), anno, capienza);
+  const netto = nettoDelMeseConPremio(lordo, impostazioniDelMese(anno, mese, impostazioni), giorniDelMese(anno, mese, impostazioni), anno, capienza);
   return { paga, lordo, netto, impostazioni };
 }
 

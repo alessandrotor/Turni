@@ -1,7 +1,8 @@
 import CifraCheCambia from './CifraCheCambia';
 import { formatCurrency } from '../motore/pay';
 import { formatMinutesShort } from '../utils/formato';
-import { meseMensilita, rateiMensilita } from '../motore/mensilita';
+import { rateiMensilita } from '../motore/mensilita';
+import { mensilitaPagate } from '../motore/contratto-nel-tempo';
 import { MONTH_NAMES } from '../utils/dates';
 
 // IL NUMERO PER CUI SI APRE L'APP, nella barra agganciata in alto: segue lo
@@ -19,9 +20,10 @@ import { MONTH_NAMES } from '../utils/dates';
 
 export default function SoldiMese({ lordo, senzaMensilita, extraMese, anno, mese, settings, oggi, minuti, chiave, titolo }) {
   const conMensilita = extraMese > 0;
-  const kind = mese === meseMensilita('tredicesima', settings) ? 'tredicesima' : 'quattordicesima';
-  const nome = kind === 'tredicesima' ? '13ª' : '14ª';
-  const ratei = conMensilita ? rateiMensilita(kind, anno, settings, oggi) : null;
+  // Con un contratto che finisce arrivano insieme: allora niente trattini, che sono di una sola.
+  const pagate = conMensilita ? mensilitaPagate(anno, mese, settings) : [];
+  const nome = [...new Set(pagate.map((p) => (p.kind === 'tredicesima' ? '13ª' : '14ª')))].join(' e ');
+  const ratei = pagate.length === 1 ? rateiMensilita(pagate[0].kind, pagate[0].competenza, settings, oggi) : null;
   const inCorso = ratei?.mesi.find((m) => m.stato === 'in corso');
   const restano = ratei?.mesi.filter((m) => m.stato === 'in corso' || m.stato === 'da maturare').length ?? 0;
   const primoMaturato = ratei?.mesi.find((m) => m.stato === 'maturato');
@@ -55,13 +57,13 @@ export default function SoldiMese({ lordo, senzaMensilita, extraMese, anno, mese
             <span>+ <b>{nome} {formatCurrency(extraMese)}</b> in questa busta</span>
             <span>in tutto <b>{formatCurrency(lordo)}</b></span>
           </div>
-          <div className="soldi-ratei" aria-hidden="true">
+          {ratei && <div className="soldi-ratei" aria-hidden="true">
             {ratei.mesi.map((m) => (
               <span key={`${m.anno}-${m.mese}`} className={`soldi-rateo soldi-rateo--${m.stato.replace(' ', '-')}`}
                 title={`${MONTH_NAMES[m.mese]} ${m.anno}: ${m.stato}`} />
             ))}
-          </div>
-          <div className="soldi-mensilita-nota">{riga}</div>
+          </div>}
+          <div className="soldi-mensilita-nota">{riga || 'i dodicesimi maturati, con l\'ultima busta'}</div>
         </div>
       )}
     </div>

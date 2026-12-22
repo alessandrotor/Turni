@@ -16,6 +16,8 @@ import { PagheFisse, VociFisse, TrattenuteFisse } from './SezioniVoci';
 import { OrarioLavoro, SezioneMaggiorazioni } from './SezioniLavoro';
 import { PagaOraria, SezioneContratto, SezioneMensilita, TurniDaImmagine } from './SezioniContratto';
 import { SezioneAssenze, SezioneReddito, SezioneTfr, SezioneAddizionali } from './SezioniFisco';
+import { DaQuando, orePerModulo, oreDaModulo } from './OreNelTempo';
+import { cambiaOre } from '../utils/ore-nel-tempo';
 import Icona from './Icona';
 import PermessiRol from './PermessiRol';
 import useOggi from '../hooks/useOggi';
@@ -59,6 +61,8 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
     meseTredicesima: Number(settings.meseTredicesima) === 10 ? '10' : '11',
     hasQuattordicesima: !!settings.hasQuattordicesima,
     hireDate: settings.hireDate || '',
+    contractEndDate: settings.contractEndDate || '',
+    previousWeeklyHours: orePerModulo(settings.previousWeeklyHours),
     workerName: settings.workerName || '',
     ccnl: settings.ccnl || '',
     aziendaDipendenti: settings.aziendaDipendenti || FASCIA_DEFAULT,
@@ -96,6 +100,16 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
     ...formPrevidenza(settings),
   });
   const [saved, setSaved] = useState(false);
+  const [cambioOre, setCambioOre] = useState(/** @type {null | { prima: number, dopo: number, fino: string }} */ (null));
+  // «Da sempre»: la riga appena aggiunta si toglie, dal modulo e dai dati salvati.
+  const oreDaSempre = () => {
+    const righe = form.previousWeeklyHours.filter((r) => r.until !== cambioOre.fino);
+    const tolto = { ...JSON.parse(ultimoSalvato.current), previousWeeklyHours: righe };
+    onSave({ previousWeeklyHours: oreDaModulo(righe) });
+    ultimoSalvato.current = JSON.stringify(tolto);
+    setForm((f) => ({ ...f, previousWeeklyHours: righe }));
+    setCambioOre(null);
+  };
   // Il timer del messaggio "Salvato!" va annullato allo smontaggio: cambiando
   // vista entro 2 secondi si aggiornerebbe lo stato di un componente sparito.
   const savedTimer = useRef(null);
@@ -178,7 +192,20 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
       : currentMonthValue();
     const priorIncomeDate = newMontante > 0 ? `${month}-01` : '';
 
+    // Ore settimanali cambiate: i mesi chiusi restano con le ore di prima, e lo si chiede DOPO
+    // aver salvato (utils/ore-nel-tempo.js).
+    const ore = parseNum(form.expectedWeeklyHours);
+    const turniSegnati = Object.values(datiInMemoria?.turni || {});
+    const { storia, chiedere } = form.onCall
+      ? { storia: oreDaModulo(form.previousWeeklyHours), chiedere: null }
+      : cambiaOre({ prima: Number(settings.expectedWeeklyHours) || 0, dopo: ore, storia: oreDaModulo(form.previousWeeklyHours), turni: turniSegnati, oggi, id: genId() });
+    setCambioOre(chiedere ? { prima: Number(settings.expectedWeeklyHours), dopo: ore, fino: chiedere } : null);
+    const salvato = { ...form, previousWeeklyHours: orePerModulo(storia) };
+    setForm(salvato);
+
     onSave({
+      previousWeeklyHours: storia,
+      contractEndDate: form.contractEndDate,
       hourlyRate: parseNum(form.hourlyRate),
       expectedWeeklyHours: parseNum(form.expectedWeeklyHours),
       fullTimeWeeklyHours: parseNum(form.fullTimeWeeklyHours),
@@ -228,7 +255,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
       malattiaPct: parseNum(form.malattiaPct),
       ...salvaPrevidenza(form),
     });
-    ultimoSalvato.current = JSON.stringify(form);
+    ultimoSalvato.current = JSON.stringify(salvato);
     setSaved(true);
     clearTimeout(savedTimer.current);
     savedTimer.current = setTimeout(() => setSaved(false), 2000);
@@ -334,7 +361,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
         <h2 className="settings-gruppo">Il tuo contratto</h2>
         <PagaOraria form={form} set={set} setCheck={setCheck} hourlyRate={hourlyRate} weeklyHours={weeklyHours} weeklyPay={weeklyPay} monthlyPay={monthlyPay} ccnlPreset={ccnlPreset} />
 
-        <OrarioLavoro form={form} set={set} setCheck={setCheck} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fullTimeWeeklyHours={fullTimeWeeklyHours} settings={settings} turni={Object.values(datiInMemoria?.turni || {})} onCorreggiTurni={onCorreggiTurni} />
+        <OrarioLavoro form={form} set={set} setCheck={setCheck} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fullTimeWeeklyHours={fullTimeWeeklyHours} settings={settings} turni={Object.values(datiInMemoria?.turni || {})} onCorreggiTurni={onCorreggiTurni} onOrePrecedenti={(righe) => { setForm((f) => ({ ...f, previousWeeklyHours: righe })); setSaved(false); }} />
         <SezioneContratto form={form} set={set} setForm={setForm} setSaved={setSaved} ccnlPreset={ccnlPreset} contributiLegge={contributiLegge} fmtPct={fmtPct} />
         <SezioneMaggiorazioni form={form} set={set} setForm={setForm} controllaMagg={controllaMagg} avvisoMagg={avvisoMagg} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fasciaCcnl={fasciaCcnl} fasciaDiversaDalCcnl={fasciaDiversaDalCcnl} fullTimeWeeklyHours={fullTimeWeeklyHours} haStraordinari={haStraordinari} settings={settings} setSaved={setSaved} />
         <SezioneMensilita form={form} set={set} setCheck={setCheck} />
@@ -361,6 +388,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
         <TurniDaImmagine form={form} set={set} />
 
         <div className="settings-footer">
+          <DaQuando cambio={cambioOre} onDaSempre={oreDaSempre} onVaBene={() => setCambioOre(null)} />
           <button type="submit" className="btn btn-primary btn--full">
             {saved ? 'Salvato' : 'Salva impostazioni'}
           </button>

@@ -53,7 +53,8 @@ export function isMensilizzato(settings = {}) {
 // Ore contrattuali di un mese: quelle che in busta stanno alla voce
 // "Retribuzione" e che restano identiche mese dopo mese.
 export function monthlyContractHours(settings = {}) {
-  const weeklyHours = Math.max(0, Number(settings.expectedWeeklyHours) || 0);
+  // `oreDelPeriodo`: le ore che valevano allora, se il contratto è cambiato (contratto-nel-tempo.js).
+  const weeklyHours = Math.max(0, Number(settings.oreDelPeriodo ?? settings.expectedWeeklyHours) || 0);
   return weeklyHours * monthlyHoursFactor(settings);
 }
 

@@ -8,6 +8,7 @@ import { progressiviDellAnno } from '../motore/conguaglio';
 import { capienzaProgressiva, simulaTi } from '../motore/capienza';
 import { conFisco, statoFisco } from '../motore/fisco/index.js';
 import { nettoDelMeseConPremio } from '../motore/premio-risultato';
+import { impostazioniDelMese, giorniDelMese } from '../motore/contratto-nel-tempo';
 
 // Netto stimato del mese (beta), calcolato PARTENDO DAL MESE come una busta. Estratto da
 // CalendarView. Trattenute (contributi + IRPEF + addizionali) e bonus (trattamento integrativo +
@@ -16,10 +17,11 @@ import { nettoDelMeseConPremio } from '../motore/premio-risultato';
 // Riceve gli aggregati già pronti (pay del mese, reddito annuo) e restituisce i valori derivati
 // usati dal riepilogo.
 export default function useMonthlyNet({
-  year, month, settings, pay, annualGross, annualExtras = 0, coperto = null, daysInMonth, allShifts = [], payMap,
+  year, month, settings, pay, annualGross, annualExtras = 0, coperto = null, allShifts = [], payMap,
   tiSimulato = null,
 }) {
   const oggi = useOggi();
+  const daysInMonth = giorniDelMese(year, month, settings); // fino alla fine del contratto
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
   const fixedMonthlyTotal = (Array.isArray(settings.fixedMonthlyItems) ? settings.fixedMonthlyItems : [])
     .reduce((s, v) => s + (Number(v.amount) || 0), 0);
@@ -63,7 +65,7 @@ export default function useMonthlyNet({
   // Statistiche passa dalla stessa funzione: vedi `nettoDelMeseConPremio`.
   const netMonth = useMemo(
     () => (ENABLE_NET_CALC ? nettoDelMeseConPremio({ lordo: monthGross, extraMese: extraThisMonth, premioMese },
-      settings, daysInMonth, year, capienzaProgressiva(monthGross - premioMese, settings, progressivo)) : null),
+      impostazioniDelMese(year, month, settings), daysInMonth, year, capienzaProgressiva(monthGross - premioMese, settings, progressivo)) : null),
     [monthGross, extraThisMonth, premioMese, settings, daysInMonth, year, progressivo],
   );
   // UNA SIMULAZIONE del tratt. integrativo, per il solo riquadro del netto: `tiSimulato`

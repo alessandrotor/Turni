@@ -9,7 +9,7 @@
 // deve durare finché non c'è di nuovo qualcosa di nuovo da perdere; e fra gli
 // avvisi in alto deve stare dietro a chi non si recupera.
 
-import { turniScoperti, ricordareBackup, SOGLIA_BACKUP } from '../src/utils/promemoria-backup.js';
+import { turniScoperti, ricordareBackup, SOGLIA_BACKUP, fotografiaBackup, modificheScoperte } from '../src/utils/promemoria-backup.js';
 import { chiParlaInAlto } from '../src/utils/installazione.js';
 
 let falliti = 0;
@@ -24,6 +24,18 @@ esito(turniScoperti(id(30), null) === 30, 'senza backup: tutti');
 esito(turniScoperti(id(30), { id: id(25) }) === 5, 'dopo un backup: solo quelli aggiunti dopo');
 esito(turniScoperti(id(30), { id: id(40) }) === 0, 'turni cancellati dopo il backup: non contano');
 esito(turniScoperti(id(10), { id: 'rotto' }) === 10, 'un backup registrato male: come se non ci fosse', 'meglio parlare che tacere');
+
+console.log('\nTurni corretti e impostazioni cambiate\n');
+const T = { a: { id: 'a', date: '2026-12-01', startTime: '10:00', endTime: '14:00', note: '' }, b: { id: 'b', date: '2026-12-02', startTime: '10:00', endTime: '14:00' } };
+const I = { hourlyRate: 9, ccnl: 'turismo' };
+const F = JSON.parse(JSON.stringify(fotografiaBackup({ turni: T, impostazioni: I }, '2026-12-03')));
+const quanto = (turni, impostazioni, f = F) => modificheScoperte({ turni, impostazioni }, f);
+esito(quanto(T, I).totale === 0, 'appena fatto il backup: niente da salvare');
+esito(quanto({ ...T, a: { ...T.a, endTime: '15:00' } }, I).corretti === 1, 'un turno corretto conta');
+esito(quanto(T, { ...I, hourlyRate: 10 }).impostazioni === 1, 'un\'impostazione cambiata conta');
+esito(quanto(T, { hourlyRate: 9 }).impostazioni === 1, 'e anche una tolta');
+esito(quanto({ ...T, a: { endTime: '14:00', startTime: '10:00', date: '2026-12-01', id: 'a' } }, { ...I, nuova: '', altra: [] }).totale === 0, 'ordine dei campi e valori vuoti non contano', 'un aggiornamento dell\'app non è una modifica');
+esito(quanto(T, { hourlyRate: 1 }, { id: ['a'] }).totale === 1, 'un backup di prima, senza impronte: solo i turni nuovi');
 
 console.log('\nQuando parlare\n');
 esito(!ricordareBackup({ scoperti: 0 }), 'app vuota: niente', 'all\'apertura non si chiede niente');

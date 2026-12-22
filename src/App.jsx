@@ -51,7 +51,7 @@ const DEFAULT_SETTINGS = {
   patronSaintDate: '',           // santo patrono locale, formato 'MM-DD'
   priorTaxableIncome: 0,
   priorIncomeDate: '',       // data (ISO) in cui è stato impostato il montante (confine turni)
-  previousRates: [],
+  previousRates: [], previousWeeklyHours: [], contractEndDate: '', // motore/contratto-nel-tempo.js
   // Beta netto: aliquote addizionali IRPEF (%)
   addRegionalePct: 1.23,
   addComunalePct: 0,
@@ -253,7 +253,7 @@ export default function App() {
   const promemoria = promemoriaHaDaDire({
     settings, turni: allShifts.length, chiuso: promemoriaChiuso,
   });
-  const backup = usePromemoriaBackup(shifts, view); // turni che non stanno in nessun backup
+  const backup = usePromemoriaBackup(shifts, storedSettings, view); // cosa non sta in nessun backup
 
   const monthShifts = useMemo(() => {
     const y = currentMonth.getFullYear();

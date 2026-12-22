@@ -11,11 +11,12 @@
 // deve dare comunque. Si dice quale mese è stimato così (`fonte`).
 // → check-mese-per-mese.mjs
 
-import { lordoDelMese, monthlyBaseGross, detrazioneLavoro, redditoComplessivo } from './net.js';
+import { lordoDelMese, detrazioneLavoro, redditoComplessivo } from './net.js';
 import { calcTotalPay } from './pay.js';
 import { capienzaProgressiva } from './capienza.js';
 import { nettoDelMeseConPremio } from './premio-risultato.js';
 import { fiscoDi } from './fisco/index.js';
+import { impostazioniDelMese, giorniDelMese, mensileDelMese, quotaInForza } from './contratto-nel-tempo.js';
 import { parseDate, richiediOggi } from './date.js';
 
 /**
@@ -26,7 +27,7 @@ import { parseDate, richiediOggi } from './date.js';
  * @returns {Array<null | { mese: number, lordo: number, fonte: 'turni'|'contratto',
  *   finora: number, moltiplicatore: number, stimaLorda: number, stima: number,
  *   sopra: boolean, detrazioneAnnua: number, giorni: number, detrazione: number, ti: number }>}
- *   null per i mesi prima dell'assunzione. `stima` è il reddito (lordo meno
+ *   null per i mesi prima dell'assunzione o dopo la fine del contratto. `stima` è il reddito (lordo meno
  *   contributi) su cui si misurano i 15.000.
  */
 export function detrazioneMesePerMese({
@@ -40,7 +41,6 @@ export function detrazioneMesePerMese({
   const assunto = /^\d{4}-\d{2}-\d{2}$/.test(String(s.hireDate || '')) ? parseDate(s.hireDate) : null;
   const primoMese = assunto && assunto.getFullYear() === anno ? assunto.getMonth()
     : assunto && assunto.getFullYear() > anno ? 12 : 0;
-  const base = monthlyBaseGross(s);
 
   let progressivo = 0;
   let mesiPagati = 0;
@@ -52,14 +52,16 @@ export function detrazioneMesePerMese({
       return d.getFullYear() === anno && d.getMonth() === m;
     });
     const paga = turni.length ? (calcTotalPay(turni, s, allShifts, payMap)?.total || 0) : 0;
+    if (paga === 0 && quotaInForza(anno, m, s) === 0) { esito.push(null); continue; } // contratto finito
+    const base = mensileDelMese(anno, m, s);
     // Almeno la paga da contratto, che il datore deve dare comunque: un mese
     // senza turni, o con pochi segnati (aprile 2026: 3 turni, 136 €), la vale.
     const fonte = paga >= base && paga > 0 ? 'turni' : 'contratto';
     const effettiva = Math.max(paga, base);
     const { lordo, extraMese, premioMese } = lordoDelMese(effettiva, anno, m, s);
-    const giorni = new Date(anno, m + 1, 0).getDate();
+    const giorni = giorniDelMese(anno, m, s);
     const prog = { lordo: progressivo, mesi: mesiPagati, mese: m, anno };
-    const netto = nettoDelMeseConPremio({ lordo, extraMese, premioMese }, s, giorni, anno,
+    const netto = nettoDelMeseConPremio({ lordo, extraMese, premioMese }, impostazioniDelMese(anno, m, s), giorni, anno,
       capienzaProgressiva(lordo - premioMese, s, prog));
     const stimaLorda = netto.esitoTi?.lordoPresunto ?? lordo * 12;
     const stima = netto.esitoTi?.proiezione ?? Math.round(redditoComplessivo(stimaLorda, s));

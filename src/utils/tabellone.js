@@ -319,7 +319,9 @@ export function turniDaTestoCella(testo) {
   const turni = [];
   for (const riga of String(testo || '').split('\n')) {
     const ore = [...riga.matchAll(/(\d{1,2}):?(\d{2})/g)]
-      .filter((m) => Number(m[1]) < 24 && Number(m[2]) < 60).map((m) => `${m[1].padStart(2, '0')}:${m[2]}`);
+      .filter((m) => Number(m[1]) < 24 && Number(m[2]) < 60)
+      // Su un tabellone «:50» è mezz'ora scritta in decimali (16,50), non un minuto: vale :30.
+      .map((m) => `${m[1].padStart(2, '0')}:${m[2] === '50' ? '30' : m[2]}`);
     if (ore.length >= 2 && ore[1] > ore[0] && durataPlausibile(ore[0], ore[1])) turni.push(`${ore[0]}-${ore[1]}`);
   }
   return turni;

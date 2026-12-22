@@ -18,12 +18,15 @@ import { isHoliday } from './holidays.js';
 import { isAssenza, tipoTurno, TIPO } from './assenze.js';
 import { getRateForDate } from './pay.js';
 
+const delMese = (mensile, m) => (typeof mensile === 'function' ? mensile(m) : mensile);
+
 /**
  * Euro di ore ordinarie già segnate dal mese di `oggi` in poi, ciascun mese al
  * massimo una mensilità.
  * @param {Array} turni quelli contati nel maturato (dopo il montante)
  * @param {object|null} mappa uscita di `computePayByShift`
- * @param {number} anno @param {Date} oggi @param {number} mensile
+ * @param {number} anno @param {Date} oggi
+ * @param {number|((mese: number) => number)} mensile uguale ogni mese, o mese per mese (contratto-nel-tempo.js)
  * @param {any} [settings] per riconoscere il festivo lavorato del mensilizzato
  * @returns {number|null} null senza mappa: chi chiama torna alla regola a giorni
  */
@@ -50,7 +53,7 @@ export function giaCoperto(turni, mappa, anno, oggi, mensile, settings = null) {
       ? (v.malattiaMinutes || 0) * getRateForDate(s.date, settings || {}) / 60
       : (v.base || 0) - (v.overtimeBase || 0) - (v.straordinarioBase || 0);
   }
-  return perMese.reduce((t, e) => t + Math.min(mensile, Math.max(0, e)), 0);
+  return perMese.reduce((t, e, m) => t + Math.min(delMese(mensile, m), Math.max(0, e)), 0);
 }
 
 /**
@@ -59,6 +62,7 @@ export function giaCoperto(turni, mappa, anno, oggi, mensile, settings = null) {
  * @returns {number}
  */
 export function restoDaContratto(anno, oggi, mensile, coperto) {
-  const mesi = anno < oggi.getFullYear() ? 0 : anno > oggi.getFullYear() ? 12 : 12 - oggi.getMonth();
-  return Math.max(0, mesi * mensile - coperto);
+  let tutto = 0;
+  for (let m = anno < oggi.getFullYear() ? 12 : anno > oggi.getFullYear() ? 0 : oggi.getMonth(); m < 12; m += 1) tutto += delMese(mensile, m);
+  return Math.max(0, tutto - coperto);
 }

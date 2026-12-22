@@ -14,6 +14,7 @@ import { tipoTurno, TIPO, isAssenza } from './assenze.js';
 import { isHoliday } from './holidays.js';
 import { isMensilizzato } from './ccnl.js';
 import { formatDate } from './date.js';
+import { oreSettimanaliAl } from './contratto-nel-tempo.js';
 
 /** Quanto vale in lordo un'ora in più: la paga con la maggiorazione dei supplementari. */
 export function lordoOraInPiu(settings = {}) {
@@ -117,7 +118,10 @@ export function oreAncora(turni, settings, oggi, margine) {
   const sett = Number(settings.expectedWeeklyHours) || 0;
   if (!(sett > 0) || settings.onCall || !isMensilizzato(settings)) return null;
   const anno = oggi.getFullYear();
-  const fine = `${anno}-12-31`;
+  const ultimo = `${anno}-12-31`;
+  // Se il contratto finisce prima, lo spazio si ferma lì.
+  const scade = String(settings.contractEndDate || '');
+  const fine = scade && scade < ultimo ? scade : ultimo;
   const nonRiempie = (t) => tipoTurno(t) === TIPO.FESTIVITA || (!isAssenza(t) && isHoliday(t.date, settings));
   let spazio = 0;
   let lunedi = new Date(anno, oggi.getMonth(), oggi.getDate() - ((oggi.getDay() + 6) % 7));
@@ -126,7 +130,7 @@ export function oreAncora(turni, settings, oggi, margine) {
     const al = formatDate(new Date(lunedi.getFullYear(), lunedi.getMonth(), lunedi.getDate() + 6));
     let minuti = 0;
     for (const t of turni) if (t.date >= dal && t.date <= al && !nonRiempie(t)) minuti += calcShiftMinutes(t);
-    spazio += Math.max(0, sett * 60 - minuti);
+    spazio += Math.max(0, oreSettimanaliAl(dal, settings) * 60 - minuti);
     lunedi = new Date(lunedi.getFullYear(), lunedi.getMonth(), lunedi.getDate() + 7);
   }
   const mese = formatDate(oggi).slice(0, 7);

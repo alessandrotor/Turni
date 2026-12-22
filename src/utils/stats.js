@@ -10,6 +10,7 @@ import { lordoDelMese } from '../motore/net.js';
 import { progressiviDellAnno } from '../motore/conguaglio.js';
 import { capienzaProgressiva } from '../motore/capienza.js';
 import { nettoDelMeseConPremio } from '../motore/premio-risultato.js';
+import { impostazioniDelMese, giorniDelMese } from '../motore/contratto-nel-tempo.js';
 
 // Raggruppa per MESE DI CALENDARIO, non di paga (vista d'insieme dell'anno): su un CCNL
 // mensilizzato il totale ore di un mese può differire da Calendario, che conta sul mese
@@ -58,7 +59,7 @@ export function monthlyBreakdown(year, allShifts, settings = {}, payByShift = nu
     const { lordo } = mese;
     const gross = pay ? lordo : 0;
     const net = (enableNetCalc && pay && gross > 0)
-      ? nettoDelMeseConPremio(mese, settings, getDaysInMonth(year, m), year,
+      ? nettoDelMeseConPremio(mese, impostazioniDelMese(year, m, settings), giorniDelMese(year, m, settings), year,
         capienzaProgressiva(gross - mese.premioMese, settings, progressivi[m])).net
       : 0;
 

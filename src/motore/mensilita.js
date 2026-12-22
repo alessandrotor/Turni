@@ -19,10 +19,6 @@ export function meseMensilita(kind, settings = {}) {
   return EXTRA_MONTHS[kind];
 }
 
-/** Il nome del mese della mensilità, per le etichette. */
-export const nomeMeseMensilita = (kind, settings) =>
-  ({ 5: 'giugno', 10: 'novembre', 11: 'dicembre' })[meseMensilita(kind, settings)];
-
 /** @param {string} [iso] data di assunzione 'YYYY-MM-DD' @returns {{y:number,m:number,d:number}|null} */
 export function dataAssunzione(iso) {
   const raw = String(iso || '');
@@ -30,13 +26,25 @@ export function dataAssunzione(iso) {
   return { y: Number(raw.slice(0, 4)), m: Number(raw.slice(5, 7)) - 1, d: Number(raw.slice(8, 10)) };
 }
 
+/** L'ultimo giorno del contratto (`contractEndDate`), o null se continua. */
+export const dataFine = (settings) => dataAssunzione(settings?.contractEndDate);
+
 // Un mese matura il rateo solo se in forza per almeno 15 giorni (regola CCNL).
-export function monthAccrues(year, monthIndex, hire) {
-  if (!hire) return true;
-  if (year < hire.y || (year === hire.y && monthIndex < hire.m)) return false;
-  if (year > hire.y || monthIndex > hire.m) return true;
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  return daysInMonth - hire.d + 1 >= 15;
+export function monthAccrues(year, monthIndex, hire, fine = null) {
+  const mese = year * 12 + monthIndex;
+  let primo = 1;
+  let ultimo = new Date(year, monthIndex + 1, 0).getDate();
+  if (hire) {
+    const h = hire.y * 12 + hire.m;
+    if (mese < h) return false;
+    if (mese === h) primo = hire.d;
+  }
+  if (fine) {
+    const f = fine.y * 12 + fine.m;
+    if (mese > f) return false;
+    if (mese === f) ultimo = Math.min(ultimo, fine.d);
+  }
+  return ultimo - primo + 1 >= 15;
 }
 
 /**
@@ -64,7 +72,7 @@ export function rateiMensilita(kind, anno, settings, oggi) {
     const a = inizioAnno + Math.floor((inizioMese + i) / 12);
     const m = (inizioMese + i) % 12;
     let stato;
-    if (!monthAccrues(a, m, hire)) stato = 'non matura';
+    if (!monthAccrues(a, m, hire, dataFine(settings))) stato = 'non matura';
     else if (a < o.y || (a === o.y && m < o.m)) stato = 'maturato';
     else if (a === o.y && m === o.m) {
       const primo = hire && hire.y === a && hire.m === m ? hire.d : 1;

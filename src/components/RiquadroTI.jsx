@@ -170,6 +170,7 @@ export default function RiquadroTI({ anno = null,
   const salto = useSaltoStima(anno, bonus.income, annualGross, settings);
   // Le due righe della busta di dicembre, dal motore (`righeDiDicembre`).
   const righe = righeDiDicembre(conguaglio?.centrale);
+  const fineQuestAnno = anno != null && String(settings?.contractEndDate || '').slice(0, 4) === String(anno);
   const dicembre = posizione === POSIZIONE.OLTRE && rischio.causa !== CAUSA.RINUNCIATO && righe != null;
   // Il bonus preso si può copiare dalle buste solo per i mesi del montante.
   const daCopiare = conguaglio && conguaglio.tiMontanteNoto == null && conguaglio.meseMontante >= 0;
@@ -261,6 +262,12 @@ export default function RiquadroTI({ anno = null,
         </span>
       </div>
 
+      {fineQuestAnno && (
+        <p className="bonus-strip-note" style={{ margin: '.3rem 0' }}>
+          Contratto fino al {settings.contractEndDate.split('-').reverse().map(Number).join('/')}: la previsione si ferma lì, e il
+          conguaglio arriva con l'ultima busta, non a dicembre.
+        </p>
+      )}
       {linea && (
         <p className="bonus-strip-note" style={{ margin: '.3rem 0' }}>
           La stima è a pochi euro dalla soglia, meno di quanto può spostare una busta: da che parte
@@ -332,7 +339,7 @@ export default function RiquadroTI({ anno = null,
           sotto={inOre ? `e con ${scalino.orePari} ore in più da oggi torni in pari` : margineInOre(costo.larghezzaBuca, settings) > 0 ? `e bastano ~${margineInOre(costo.larghezzaBuca, settings)} ore in più per recuperarli` : null} />
       )}
       {cong && !dicembre && (
-        <Riga icona="dicembre" colore={cong.colore} titolo={cong.titolo} sotto={SOTTO_CONGUAGLIO[conguaglio.direzione] ?? SOTTO_CONGUAGLIO.incerta}
+        <Riga icona="dicembre" colore={cong.colore} titolo={cong.titolo} sotto={(SOTTO_CONGUAGLIO[conguaglio.direzione] ?? SOTTO_CONGUAGLIO.incerta).replace('a dicembre', fineQuestAnno ? 'nell\'ultima busta' : 'a dicembre')}
           valore={cong.valore} onClick={onApriConguaglio} />
       )}
       {/* Vicino alla soglia il conguaglio dipende dal tratt. integrativo già preso, e

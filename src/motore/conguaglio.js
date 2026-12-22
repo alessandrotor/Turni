@@ -11,7 +11,8 @@
 // (`stimaConguaglio`) e si fa variare solo come erano i mesi del montante (uguali o
 // alterni), che muove bonus e IRPEF insieme. La 14ª sta nel suo mese, non spalmata.
 // Il bonus accreditato finora (`tiFinora`) è lo stesso del riquadro del bonus.
-// Altri datori, detrazioni non da lavoro e fine del contratto non si stimano: si scrivono.
+// Altri datori e detrazioni non da lavoro non si stimano: si scrivono. La fine del
+// contratto sì, se la data è nelle impostazioni (contratto-nel-tempo.js).
 //
 // Modulo puro, senza React e senza browser.
 
@@ -22,7 +23,9 @@ import {
   lordoDelMese, calcNetAnnual, monthlyBaseGross,
   modoTrattamentoIntegrativo
 } from './net.js';
-import { getDaysInMonth, parseDate, richiediOggi } from './date.js';
+import { parseDate, richiediOggi } from './date.js';
+import { dataFine } from './mensilita.js';
+import { impostazioniDelMese, giorniDelMese, mensileDelMese, quotaInForza } from './contratto-nel-tempo.js';
 import { conFisco, fiscoDi } from './fisco/index.js';
 
 /** @typedef {import('./impostazioni.js').Impostazioni} Impostazioni */
@@ -55,7 +58,7 @@ export function saldoConguaglio(mesi, impostazioni = {}, { tiMontanteNoto = null
     // dall'IRPEF dell'anno e dal reddito su cui si misura la capienza.
     const premio = Number(m.premio) || 0;
     const cap = capienzaProgressiva(m.lordo - premio, settings, { lordo: lordoAnno, mesi: conLordo, mese: i, anno });
-    const n = nettoDelMeseConPremio({ lordo: m.lordo, extraMese: m.extra || 0, premioMese: premio }, settings, m.giorni, anno, cap);
+    const n = nettoDelMeseConPremio({ lordo: m.lordo, extraMese: m.extra || 0, premioMese: premio }, impostazioniDelMese(anno, i, settings), m.giorni, anno, cap);
     conLordo += 1;
     irpefMesi[i] = n.irpefNetta;
     sopraMesi[i] = !n.esitoTi.spetta;
@@ -170,14 +173,15 @@ export function mesiDellAnno({
   for (let m = Math.max(inizio.mese, cutoffIdx + 1); m < Math.min(meseOggi, 12); m += 1) passati.push(pagaDi(m));
   const conTurni = passati.filter((p) => p > 0);
   const media = conTurni.length ? conTurni.reduce((s, p) => s + p, 0) / conTurni.length : monthlyBaseGross(settings);
-  const futuro = scenario === 'media' ? media : monthlyBaseGross(settings);
+  const futuro = (m) => (scenario === 'media' ? media * quotaInForza(anno, m, settings) : mensileDelMese(anno, m, settings));
+  const fine = dataFine(settings);
 
   let mesiVuoti = 0;
   const mesi = [];
   for (let m = 0; m < 12; m += 1) {
-    const giorniMese = getDaysInMonth(anno, m);
     if (m < inizio.mese) { mesi.push({ lordo: 0, extra: 0, giorni: 0 }); continue; }
-    const giorni = m === inizio.mese ? giorniMese - inizio.giorno + 1 : giorniMese;
+    const ultimo = giorniDelMese(anno, m, settings);
+    const giorni = Math.max(1, m === inizio.mese ? ultimo - inizio.giorno + 1 : ultimo);
     if (m <= cutoffIdx) {
       // Alterni: +20% e −20% a coppie, e l'ultimo mese dispari pareggia la
       // somma. Il montante resta esatto: cambia solo come si distribuisce.
@@ -190,7 +194,9 @@ export function mesiDellAnno({
       continue;
     }
     const paga = pagaDi(m);
-    const effettiva = m < meseOggi ? paga : Math.max(paga, futuro);
+    // Finito il contratto non c'è più una busta (né voci fisse), salvo turni segnati lo stesso.
+    if (fine && paga === 0 && quotaInForza(anno, m, settings) === 0) { mesi.push({ lordo: 0, extra: 0, giorni: 0 }); continue; }
+    const effettiva = m < meseOggi ? paga : Math.max(paga, futuro(m));
     if (m < meseOggi && paga === 0) mesiVuoti += 1;
     const { lordo, extraMese, premioMese } = lordoDelMese(effettiva, anno, m, settings);
     mesi.push({ lordo, extra: extraMese, premio: premioMese, giorni: lordo > 0 ? giorni : 0 });

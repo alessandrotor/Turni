@@ -18,6 +18,7 @@ import { calcShiftMinutes, isSunday } from './pay.js';
 import { isHoliday } from './holidays.js';
 import { tipoTurno, TIPO } from './assenze.js';
 import { parseDate, getWeekStart, formatDate } from './date.js';
+import { impostazioniAl } from './contratto-nel-tempo.js';
 import { isMensilizzato, monthlyContractHours } from './ccnl.js';
 
 /** @typedef {import('./impostazioni.js').Impostazioni} Impostazioni */
@@ -55,9 +56,12 @@ export const ORIGINI = {
  *   totale: number,
  *   settimane: Array<Settimana>,
  *   monte: {pagate: number, monte: number}|null,
+ *   oreSettimana: number,
  * }}
  */
 export function flussoOre(turni, byShift, settings = {}, tutti = turni) {
+  // Il mese dei turni, con le ore del contratto di allora (contratto-nel-tempo.js).
+  const allora = turni.length ? impostazioniAl(turni[0].date, settings) : settings;
   const fascia1 = settings.onCall ? 'Straordinario' : 'Supplementare';
   const voci = {
     retribuzione: { nome: 'Retribuzione', minuti: 0, euro: 0 },
@@ -159,6 +163,7 @@ export function flussoOre(turni, byShift, settings = {}, tutti = turni) {
     settimane: [...settimane.values()].sort((a, b) => a.inizio.localeCompare(b.inizio)),
     // Il monte ore del mensilizzato: quante ore ordinarie paga la busta sul totale.
     monte: !settings.onCall && isMensilizzato(settings)
-      ? { pagate: voci.retribuzione.minuti, monte: monthlyContractHours(settings) * 60 } : null,
+      ? { pagate: voci.retribuzione.minuti, monte: monthlyContractHours(allora) * 60 } : null,
+    oreSettimana: Number(allora.oreDelPeriodo ?? settings.expectedWeeklyHours) || 0,
   };
 }

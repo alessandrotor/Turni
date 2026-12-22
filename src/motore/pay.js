@@ -4,6 +4,7 @@ import { isHoliday, isFestivitaNazionale } from './holidays.js';
 import { isMensilizzato, monthlyContractHours } from './ccnl.js';
 import { isAssenza, tipoTurno, percentualeAssenza, giorniEventoMalattia, TIPO } from './assenze.js';
 import { giorniDiRiposo } from './periodo-assenza.js';
+import { impostazioniAl, impostazioniDelMese, oreSettimanaliAl } from './contratto-nel-tempo.js';
 import { minutiNotturniPagati, pctNotturnoAggiuntiva, straordinarioNotturno } from './notturno.js';
 
 // UNA SOLA STRADA PER LA PAGA: `computePayByShift` → `calcTotalPay`. Un secondo
@@ -79,7 +80,7 @@ export function isSunday(dateStr) {
 const DIVISORE_GIORNALIERO = 26;
 export function festivitaDomenica(shift, settings) {
   if (tipoTurno(shift) !== TIPO.FESTIVITA || !isSunday(shift.date) || !isFestivitaNazionale(shift.date)) return 0;
-  return getRateForDate(shift.date, settings) * monthlyContractHours(settings) / DIVISORE_GIORNALIERO;
+  return getRateForDate(shift.date, settings) * monthlyContractHours(impostazioniAl(shift.date, settings)) / DIVISORE_GIORNALIERO;
 }
 
 // Maggiorazioni di un turno, DISTINTE per tipo (percentuali): domenicale,
@@ -149,7 +150,7 @@ function assenzePrima(a, b) {
 // `presunto` di cosa-cambia.js riempie il mese, non la settimana.
 // `conFestivo`: il festivo lavorato RIEMPIE la settimana (resta pagato come festivo,
 // non diventa supplementare). Solo per la soglia, vedi `payMapPerSoglia`.
-function supplementarePerSettimana(allShifts, settings, sogliaMin, straordinario, conFestivo = false) {
+function supplementarePerSettimana(allShifts, settings, straordinario, conFestivo = false) {
   const settimane = new Map();
   for (const s of allShifts) {
     if (s.presunto || tipoTurno(s) === TIPO.FESTIVITA) continue;
@@ -159,7 +160,9 @@ function supplementarePerSettimana(allShifts, settings, sogliaMin, straordinario
     settimane.get(k).push(s);
   }
   const esito = new Map();
-  for (const turni of settimane.values()) {
+  for (const [lunedi, turni] of settimane) {
+    // Le ore del contratto in vigore il lunedì: una settimana a cavallo di un cambio resta una.
+    const sogliaMin = oreSettimanaliAl(lunedi, settings) * 60;
     turni.sort(assenzePrima);
     let cumulo = 0;
     for (const s of turni) {
@@ -215,21 +218,20 @@ export function computePayByShift(allShifts, settings, { oggi = null, festivoNel
   const extraPct = (extraPctRaw === '' || extraPctRaw == null) ? otPct : (Number(extraPctRaw) || 0);
   const onCall = !!settings?.onCall;
   const mensile = !onCall && isMensilizzato(settings);
-  const thresholdMin = onCall
-    ? (Number(settings?.dailyOvertimeThreshold) || 0) * 60
-    : mensile
-      ? monthlyContractHours(settings) * 60
-      : (Number(settings?.expectedWeeklyHours) || 0) * 60;
+  // La soglia di un gruppo, con le ore del contratto di ALLORA (contratto-nel-tempo.js).
+  const sogliaDi = (chiave) => 60 * (onCall ? Number(settings?.dailyOvertimeThreshold) || 0
+    : mensile ? monthlyContractHours(impostazioniDelMese(Number(chiave.slice(0, 4)), Number(chiave.slice(5, 7)) - 1, settings))
+      : oreSettimanaliAl(chiave, settings));
+  const haSoglia = (Number(onCall ? settings?.dailyOvertimeThreshold : settings?.expectedWeeklyHours) || 0) > 0;
   // Lo STRAORDINARIO è sempre a settimana, oltre le 40 ore.
   // → check-straordinario-settimanale.mjs
   const fullTimeThresholdMin = onCall ? 0 : (Number(settings?.fullTimeWeeklyHours) || 0) * 60;
-  const applyOvertime = thresholdMin > 0 && otPct > 0;
+  const applyOvertime = haSoglia && otPct > 0;
   const applyExtra = !onCall && fullTimeThresholdMin > 0 && extraPct > 0;
   const straordinarioSett = mensile && applyExtra
     ? straordinarioPerSettimana(allShifts, settings, fullTimeThresholdMin) : null;
   const supplementareSett = mensile && applyOvertime
-    ? supplementarePerSettimana(allShifts, settings, (Number(settings?.expectedWeeklyHours) || 0) * 60, straordinarioSett,
-      festivoNellaSettimana)
+    ? supplementarePerSettimana(allShifts, settings, straordinarioSett, festivoNellaSettimana)
     : null;
 
   // La carenza si conta per EVENTO di malattia: va ricavata da tutti i turni.
@@ -260,6 +262,7 @@ export function computePayByShift(allShifts, settings, { oggi = null, festivoNel
     // la soglia del monte ore, e in ordine cronologico le ferie di fine mese non
     // la riempivano (si perdevano ore supplementari). → docs/note-motore-pay.md
     groupShifts.sort(assenzePrima);
+    const thresholdMin = sogliaDi(chiave);
     const quota = supplementareSett
       ? quotaOrdinaria(groupShifts, settings, thresholdMin, supplementareSett, straordinarioSett, meseOggi != null && chiave >= meseOggi) : 1;
     let cumMin = 0;

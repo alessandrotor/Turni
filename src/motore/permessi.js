@@ -13,10 +13,9 @@
 import { getCcnl } from './ccnl.js';
 import { tipoTurno, TIPO } from './assenze.js';
 import { calcShiftMinutes } from './pay.js';
+import { giorniDelMese, impostazioniDelMese, quotaInForza } from './contratto-nel-tempo.js';
 
 /** @typedef {import('./impostazioni.js').Impostazioni} Impostazioni */
-
-const giorniNelMese = (anno, mese) => new Date(anno, mese, 0).getDate();
 
 /** Le regole dei permessi del contratto, o null se il contratto non ne ha. */
 export function regolePermessi(settings = {}) {
@@ -42,17 +41,19 @@ export function maturatoPermessi(anno, finoAMese, settings = {}) {
   const regole = regolePermessi(settings);
   if (!regole) return null;
   const tempoPieno = Number(settings.fullTimeWeeklyHours) || 40;
-  const ore = Number(settings.expectedWeeklyHours);
-  const quota = ore > 0 ? Math.min(1, ore / tempoPieno) : 1;
   const assunzione = settings.hireDate || '';
   const [ha, hm, hg] = assunzione ? assunzione.split('-').map(Number) : [0, 0, 0];
   let totale = 0;
   for (let m = 1; m <= finoAMese; m++) {
-    let giorni = giorniNelMese(anno, m);
+    if (quotaInForza(anno, m - 1, settings) === 0) continue; // contratto finito
+    const delMese = impostazioniDelMese(anno, m - 1, settings);
+    const ore = Number(delMese.oreDelPeriodo ?? settings.expectedWeeklyHours);
+    const quota = ore > 0 ? Math.min(1, ore / tempoPieno) : 1;
+    let giorni = giorniDelMese(anno, m - 1, settings);
     if (assunzione) {
       const prima = ha * 12 + hm, questo = anno * 12 + m;
       if (questo < prima) continue;
-      if (questo === prima) giorni = giorniNelMese(anno, m) - hg + 1;
+      if (questo === prima) giorni -= hg - 1;
     }
     if (giorni < 15) continue;
     // Mesi di anzianità COMPIUTI all'inizio di questo mese: il 25° mese ne ha 24.

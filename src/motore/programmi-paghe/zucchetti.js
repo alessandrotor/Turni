@@ -2,8 +2,9 @@
 // CCNL Turismo, 2026). Le regole qui sotto sono sue, non della legge: un altro
 // programma paghe può fare diversamente, e allora ha il suo file accanto.
 
-import { meseMensilita } from '../mensilita.js';
-import { monthlyBaseGross, extraMonthAccrual } from '../net.js';
+import { meseMensilita, dataFine } from '../mensilita.js';
+import { monthlyBaseGross } from '../net.js';
+import { mensilitaPagate } from '../contratto-nel-tempo.js';
 
 /**
  * Il LORDO PRESUNTO dell'anno, su cui il datore decide ogni mese trattamento integrativo e
@@ -17,6 +18,9 @@ import { monthlyBaseGross, extraMonthAccrual } from '../net.js';
 function lordoPresuntoAnno(lordoMese, settings = {}, progressivo = null) {
   const mese = progressivo?.mese;
   if (!Number.isInteger(mese) || mese < 0 || mese > 11) return null;
+  // Nell'ultimo mese del contratto (e dopo) non c'è altro da presumere: l'anno è quello pagato.
+  const fine = dataFine(settings);
+  if (fine && progressivo.anno * 12 + mese >= fine.y * 12 + fine.m) return (Number(progressivo.lordo) || 0) + (Number(lordoMese) || 0);
   const meseTredicesima = meseMensilita('tredicesima', settings);
   const daPagare = settings.hasTredicesima && mese < meseTredicesima ? 1 : 0;
   // La 13ª pagata PRIMA di dicembre (a novembre, `meseTredicesima`) sta nel
@@ -28,8 +32,9 @@ function lordoPresuntoAnno(lordoMese, settings = {}, progressivo = null) {
   // → check-tredicesima-novembre.mjs
   const lordo = Number(lordoMese) || 0;
   const tredicesima = settings.hasTredicesima && mese === meseTredicesima && meseTredicesima < 11
-    ? Math.min(lordo, monthlyBaseGross(settings) * (Number.isInteger(progressivo.anno)
-      ? extraMonthAccrual('tredicesima', progressivo.anno, settings) : 1))
+    ? Math.min(lordo, Number.isInteger(progressivo.anno)
+      ? mensilitaPagate(progressivo.anno, mese, settings).filter((p) => p.kind === 'tredicesima').reduce((t, p) => t + p.importo, 0)
+      : monthlyBaseGross(settings))
     : 0;
   return (Number(progressivo.lordo) || 0) + (lordo - tredicesima) * (12 - mese + daPagare) + tredicesima;
 }

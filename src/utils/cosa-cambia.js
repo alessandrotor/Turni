@@ -13,7 +13,7 @@ import { capienzaProgressiva } from '../motore/capienza.js';
 import { nettoDelMeseConPremio } from '../motore/premio-risultato.js';
 import { calcBonusMargin, BONUS_STATUS } from '../motore/bonus.js';
 import { costoSoglia } from '../motore/restituzione.js';
-import { getDaysInMonth } from './dates.js';
+import { impostazioniDelMese, giorniDelMese } from '../motore/contratto-nel-tempo.js';
 
 // IL MESE IN CORSO SALE COI TURNI, come la barra del calendario: stesso motore, stessa data
 // (`oggi`). → check-cosa-cambia.mjs, check-mese-in-corso.mjs
@@ -96,7 +96,8 @@ export function calcolaCosaCambia({
 
   // 4-5. Lordo e netto del mese, prima e dopo, come li mostra il calendario.
   const rateAvailable = hasAnyRate(settings);
-  const daysInMonth = getDaysInMonth(year, month);
+  const delMese = impostazioniDelMese(year, month, settings); // le ore del contratto di allora
+  const daysInMonth = giorniDelMese(year, month, settings);
   const mapPrima = rateAvailable ? computePayByShift(shiftsBefore, settings, { oggi }) : null;
   const mapDopo = rateAvailable ? computePayByShift(shiftsAfter, settings, { oggi }) : null;
   const conti = () => {
@@ -107,7 +108,7 @@ export function calcolaCosaCambia({
     const prima = lordoDelMese(pagaPrima?.total, year, month, settings);
     const dopo = lordoDelMese(pagaDopo?.total, year, month, settings);
     const prog = progressiviDellAnno({ anno: year, allShifts: shiftsBefore, settings, payMap: mapPrima, oggi })[month];
-    const netto = (l) => nettoDelMeseConPremio(l, settings, daysInMonth, year, capienzaProgressiva(l.lordo - l.premioMese, settings, prog));
+    const netto = (l) => nettoDelMeseConPremio(l, delMese, daysInMonth, year, capienzaProgressiva(l.lordo - l.premioMese, settings, prog));
     return { pagaPrima, pagaDopo, nettoPrima: netto(prima), nettoDopo: netto(dopo) };
   };
   const scelto = rateAvailable ? conti() : null;
@@ -177,7 +178,7 @@ export function calcolaCosaCambia({
     // Più ore e nemmeno un euro: il mese ha già il monte ore pieno e la busta non ne paga di più.
     // Un «+0 €» senza il perché sembra un guasto.
     testoMonte: deltaMinuti > 0 && Math.abs(deltaLordo) < 0.005 && isMensilizzato(settings) && !settings.onCall
-      ? `${new Date(year, month, 1).toLocaleDateString('it-IT', { month: 'long' }).replace(/^./, (c) => c.toUpperCase())} ha già le ${(Math.round(monthlyContractHours(settings) * 10) / 10).toLocaleString('it-IT')} h ordinarie che la busta paga: fino a ${settings.expectedWeeklyHours} h a settimana questo turno non aggiunge euro.`
+      ? `${new Date(year, month, 1).toLocaleDateString('it-IT', { month: 'long' }).replace(/^./, (c) => c.toUpperCase())} ha già le ${(Math.round(monthlyContractHours(delMese) * 10) / 10).toLocaleString('it-IT')} h ordinarie che la busta paga: fino a ${delMese.oreDelPeriodo ?? settings.expectedWeeklyHours} h a settimana questo turno non aggiunge euro.`
       : null,
     sogliaLorda,
     costoMax,
