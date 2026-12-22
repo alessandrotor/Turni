@@ -1058,7 +1058,7 @@ export default function CalendarView({
       {contiBonusAperti && (
         <PopupSoglia
           erogato={rischio.erogato || tiFinora} alTuoLordo={alTuoLordo} proiezione={proiezione}
-          costo={costo} tabellaSoglia={tabellaSoglia} posizione={posizione} mancaPareggio={mancaPareggio}
+          costo={costo} tabellaSoglia={tabellaSoglia} posizione={posizione} mancaPareggio={mancaPareggio} conguaglio={conguaglio}
           onChiudi={() => setContiBonusAperti(false)}
         />
       )}

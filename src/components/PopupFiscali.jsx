@@ -5,8 +5,8 @@
 
 import { useRef } from 'react';
 import useModalDismiss from '../hooks/useModalDismiss';
-import { numeroIt, euroCella } from '../utils/formato';
-import { tiMontanteNoto, irpefMontanteNota } from '../motore/conguaglio';
+import { numeroIt, euroCella, saldoConSegno } from '../utils/formato';
+import { tiMontanteNoto, irpefMontanteNota, righeDiDicembre } from '../motore/conguaglio';
 import { SOGLIA_RATEIZZAZIONE, POSIZIONE } from '../motore/restituzione';
 import GraficoMesi from './GraficoMesi';
 
@@ -146,8 +146,12 @@ export function PopupConguaglio({
 // I CONTI DELLA SOGLIA, per chi tocca «perché?». «Meno tasse e altre voci» non si scompone in
 // detrazione e indennità 207/2024: basta la somma, che esce dal motore (`costoSoglia`).
 export function PopupSoglia({
-  erogato, alTuoLordo, proiezione, costo, tabellaSoglia, posizione, mancaPareggio, onChiudi,
+  erogato, alTuoLordo, proiezione, costo, tabellaSoglia, posizione, mancaPareggio, onChiudi, conguaglio = null,
 }) {
+  // OLTRE LA SOGLIA UN CONTO SOLO, quello della busta di dicembre (22/12/2026, chi mantiene il
+  // progetto: «non possiamo avere tre indicazioni diverse»). Il confronto sull'anno, «ci
+  // guadagni +33 €», accanto a «−34 €» nel riquadro sembrava un'altra cifra per la stessa cosa.
+  const dicembre = alTuoLordo ? righeDiDicembre(conguaglio?.centrale) : null;
   return (
     <Finestra titolo="Come funziona il tratt. integrativo" onChiudi={onChiudi}>
       <p className="form-hint">
@@ -166,39 +170,49 @@ export function PopupSoglia({
           perdi niente» nello stesso popup si contraddicevano, perché
           il primo era il caso peggiore e il secondo era lui.
           L'intestazione dice RISPETTO A COSA. */}
-      <div className="net-group-label">
-        {alTuoLordo
-          ? `A ${euroCella(proiezione)}, rispetto a fermarti a ${euroCella(costo.tetto)}`
-          : 'Se superassi i 15.000 di poco, in un anno'}
-      </div>
-      <div className="conti-bonus-righe">
-        <div className="bonus-cifre">
-          <span>Tratt. integrativo perso</span>
-          <strong>{euroCella(tabellaSoglia.bonus)}</strong>
+      {dicembre ? (<>
+        <div className="net-group-label">Nella busta di dicembre, di questo passo</div>
+        <div className="conti-bonus-righe">
+          <div className="bonus-cifre"><span>Tratt. integrativo ripreso</span><strong>−{euroCella(dicembre.ripreso)}</strong></div>
+          <div className="bonus-cifre"><span>Tasse trattenute in più, rese</span><strong>+{euroCella(dicembre.reso)}</strong></div>
+          <div className="bonus-cifre bonus-cifre--totale"><span><strong>Saldo</strong></span><strong>{saldoConSegno(conguaglio)}</strong></div>
         </div>
-        <div className="bonus-cifre">
-          <span title={`detrazione ${numeroIt(tabellaSoglia.detrazioneSopra)} invece di ${numeroIt(tabellaSoglia.detrazioneSotto)}`}>
-            Meno IRPEF (detrazione {numeroIt(tabellaSoglia.detrazioneSopra)})</span>
-          <strong>+{euroCella(tabellaSoglia.tasse)}</strong>
+        <p className="form-hint">Dopo dicembre, col 730, può cambiare ancora: l'app non lo può sapere.</p>
+      </>) : (<>
+        <div className="net-group-label">
+          {alTuoLordo
+            ? `A ${euroCella(proiezione)}, rispetto a fermarti a ${euroCella(costo.tetto)}`
+            : 'Se superassi i 15.000 di poco, in un anno'}
         </div>
-        {/* Il nome che la voce ha IN BUSTA («Indennit L.207/24» sui
-            cedolini letti): «sconto sui contributi» spiegava cos'è ma
-            non si poteva cercare sul cedolino, che è ciò che uno fa. */}
-        <div className="bonus-cifre">
-          <span>Indennità L. 207/24, che cala</span>
-          <strong>{euroCella(tabellaSoglia.indennita)}</strong>
-        </div>
-        {alTuoLordo && (
+        <div className="conti-bonus-righe">
           <div className="bonus-cifre">
-            <span>Lavoro in più, netto di contributi</span>
-            <strong>+{euroCella(tabellaSoglia.lavoro)}</strong>
+            <span>Tratt. integrativo perso</span>
+            <strong>{euroCella(tabellaSoglia.bonus)}</strong>
           </div>
-        )}
-        <div className="bonus-cifre bonus-cifre--totale">
-          <span><strong>{tabellaSoglia.totale >= 0 ? 'Ci guadagni' : 'Ci perdi'}</strong></span>
-          <strong>{tabellaSoglia.totale > 0 ? '+' : ''}{euroCella(tabellaSoglia.totale)}</strong>
+          <div className="bonus-cifre">
+            <span title={`detrazione ${numeroIt(tabellaSoglia.detrazioneSopra)} invece di ${numeroIt(tabellaSoglia.detrazioneSotto)}`}>
+              Meno IRPEF (detrazione {numeroIt(tabellaSoglia.detrazioneSopra)})</span>
+            <strong>+{euroCella(tabellaSoglia.tasse)}</strong>
+          </div>
+          {/* Il nome che la voce ha IN BUSTA («Indennit L.207/24» sui
+              cedolini letti): «sconto sui contributi» spiegava cos'è ma
+              non si poteva cercare sul cedolino, che è ciò che uno fa. */}
+          <div className="bonus-cifre">
+            <span>Indennità L. 207/24, che cala</span>
+            <strong>{euroCella(tabellaSoglia.indennita)}</strong>
+          </div>
+          {alTuoLordo && (
+            <div className="bonus-cifre">
+              <span>Lavoro in più, netto di contributi</span>
+              <strong>+{euroCella(tabellaSoglia.lavoro)}</strong>
+            </div>
+          )}
+          <div className="bonus-cifre bonus-cifre--totale">
+            <span><strong>{tabellaSoglia.totale >= 0 ? 'Ci guadagni' : 'Ci perdi'}</strong></span>
+            <strong>{tabellaSoglia.totale > 0 ? '+' : ''}{euroCella(tabellaSoglia.totale)}</strong>
+          </div>
         </div>
-      </div>
+      </>)}
       {/* LA FASCIA MORTA, non la curva: la domanda vera è «mi conviene
           lavorare di più?». Solo a chi può ancora finirci dentro o ci
           sta; a chi è oltre la tabella sopra ha già risposto. */}
