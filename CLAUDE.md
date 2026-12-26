@@ -408,6 +408,11 @@ quanto costa scoprire a dicembre che non spettava.
   sull'anno e «a dicembre», la differenza. «Conto finale» si leggeva come
   quello che si paga a fine anno, che invece è la terza colonna.
   → `check-conguaglio.mjs`
+  **In cima, cosa si vedrà in busta** (`BustaDicembre.jsx`, 26/12/2026, chiesto
+  da chi mantiene il progetto: «sintesi e visivo»): una casella per voce col segno
+  della busta, «In più a dicembre» e, se il tratt. integrativo ripreso supera i
+  60 €, le otto rate (DL 3/2020 art. 1 c. 3) mese per mese fino al saldo.
+  La tabella sta chiusa sotto. `rateDellaTrattenuta()`, → `check-restituzione.mjs`
 
 Tre cose che il modello NON sa, e che vanno scritte accanto alla cifra e non in
 un disclaimer generico: quanto è stato accreditato davvero (lo dice il cedolino,

@@ -9,7 +9,7 @@ import { TIPO, ETICHETTA, tipoTurno } from '../motore/assenze';
 import Icona from './Icona';
 import { isMensilizzato } from '../motore/ccnl';
 import { calcBonusMargin, BONUS_STATUS } from '../motore/bonus'; import { scalinoInOre } from '../motore/scalino-ore';
-import { rischioRestituzione, quotaPotenziale, dataDiRiferimento, costoSoglia, posizioneRispettoSoglia, mancaAlPareggio, POSIZIONE, confrontoConSoglia } from '../motore/restituzione';
+import { rischioRestituzione, quotaPotenziale, dataDiRiferimento, costoSoglia, posizioneRispettoSoglia, mancaAlPareggio, POSIZIONE, confrontoConSoglia, sullaLinea } from '../motore/restituzione';
 import { festivitaSenzaTurno, giornateFestive } from '../utils/festivita-non-lavorate';
 import AvvisoContratto from './AvvisoContratto'; import AvvisoFisco from './AvvisoFisco'; import CiPerdo from './CiPerdo'; import PermessiRol from './PermessiRol'; import BarraSelezione from './BarraSelezione'; import useSelezioneGiorni from '../hooks/useSelezioneGiorni'; import useScorrimento from '../hooks/useScorrimento'; // import CopiaSettimana from './CopiaSettimana'; — sospesa, vedi il file
 import { ENABLE_MESE_PAGA } from '../config/features';
@@ -1049,9 +1049,9 @@ export default function CalendarView({
       )}
       {conguaglioAperto && conguaglio && (
         <PopupConguaglio
-          conguaglio={conguaglio} forchettaScritta={forchettaScritta} perchéConguaglio={perchéConguaglio}
+          conguaglio={conguaglio} perchéConguaglio={perchéConguaglio}
           settings={settings} busteBozza={busteBozza} setBusteBozza={setBusteBozza}
-          salvaBuste={salvaBuste} finoA={finoA}
+          salvaBuste={salvaBuste} finoA={finoA} linea={sullaLinea(proiezione, settings, costo)}
           onChiudi={() => setConguaglioAperto(false)}
         />
       )}

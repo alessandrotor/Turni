@@ -24,7 +24,7 @@
 //    tutto insieme.
 
 import {
-  rischioRestituzione, giorniTrascorsi, quotaPotenziale, dataDiRiferimento, SOGLIA_RATEIZZAZIONE, CAUSA,
+  rischioRestituzione, giorniTrascorsi, quotaPotenziale, dataDiRiferimento, SOGLIA_RATEIZZAZIONE, CAUSA, rateDellaTrattenuta,
 } from '../restituzione.js';
 import { TAX_2026, taxableToGross, patchTiSospeso } from '../net.js';
 
@@ -143,6 +143,12 @@ const dFeb = new Date(Date.UTC(2026, 0, 1, 12));
 dFeb.setUTCDate(60);
 const grande = rischioRestituzione({ settings: BASE, proiezioneAnnua: 40000, oggi: dFeb });
 verifica('197 € sì', grande.rateizzabile, true, `${grande.daRestituire} € > ${SOGLIA_RATEIZZAZIONE}`);
+
+// Come si vede in busta: fino a 60 € tutto a dicembre, oltre otto rate uguali
+// (DL 3/2020 art. 1 c. 3), la prima nella busta del conguaglio.
+verifica('60 € in una volta', rateDellaTrattenuta(60).rate, 1, '60 ≤ 60');
+verifica('496 € in 8 rate da 62', rateDellaTrattenuta(496).rata, 62, '496 / 8');
+verifica('un credito non si rateizza', rateDellaTrattenuta(-200).rata, 0, 'niente da riprendere');
 
 // ── 6. La fascia 15.000–28.000, che è quella che inganna ───────────────────
 // Qui il TI non è né tutto né niente: dipende dalla capienza, cioè da quanto

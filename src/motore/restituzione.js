@@ -20,6 +20,22 @@ import { lordoPerReddito } from './soglia-lorda.js';
  */
 export const SOGLIA_RATEIZZAZIONE = 60;
 
+/** In quante rate: otto, a partire dalla busta del conguaglio (DL 3/2020 art. 1 c. 3). */
+export const RATE_RESTITUZIONE = 8;
+
+/**
+ * Come la busta riprende il tratt. integrativo: fino a 60 € tutto a dicembre,
+ * oltre in otto rate uguali, la prima a dicembre e le altre nelle buste dopo.
+ * Prende la trattenuta in positivo; zero o un credito non si rateizzano.
+ * → check-restituzione.mjs
+ * @returns {{rate: number, rata: number}}
+ */
+export function rateDellaTrattenuta(trattenuta) {
+  const t = Math.max(0, Number(trattenuta) || 0);
+  const rate = t > SOGLIA_RATEIZZAZIONE ? RATE_RESTITUZIONE : 1;
+  return { rate, rata: t / rate };
+}
+
 export const CAUSA = {
   NESSUNA: 'nessuna',
   RINUNCIATO: 'rinunciato',

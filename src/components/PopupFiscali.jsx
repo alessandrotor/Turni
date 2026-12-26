@@ -6,8 +6,9 @@
 import { useRef } from 'react';
 import useModalDismiss from '../hooks/useModalDismiss';
 import { numeroIt, euroCella, saldoConSegno } from '../utils/formato';
+import BustaDicembre from './BustaDicembre';
 import { tiMontanteNoto, irpefMontanteNota, righeDiDicembre } from '../motore/conguaglio';
-import { SOGLIA_RATEIZZAZIONE, POSIZIONE } from '../motore/restituzione';
+import { POSIZIONE } from '../motore/restituzione';
 import GraficoMesi from './GraficoMesi';
 
 // La cornice comune: velo, Esc, fuoco dentro, «Ho capito». Ognuno dei tre la
@@ -64,14 +65,12 @@ export function PopupMese({
 // il meccanismo all'indicativo, la cifra come forchetta, quello che
 // l'app non sa accanto. Una frase per riga: deve stare in uno schermo.
 export function PopupConguaglio({
-  conguaglio, forchettaScritta, perchéConguaglio, settings, busteBozza, setBusteBozza, salvaBuste, finoA, onChiudi,
+  conguaglio, perchéConguaglio, settings, busteBozza, setBusteBozza, salvaBuste, finoA, onChiudi, linea = false,
 }) {
   return (
     <Finestra titolo="Il conguaglio di dicembre" onChiudi={onChiudi}>
-      <p className="form-hint">
-        A dicembre il datore ricalcola sull&apos;anno e sistema la differenza
-        con le buste, non è una perdita. Di questo passo: <strong>{forchettaScritta}</strong>.
-      </p>
+      <BustaDicembre conguaglio={conguaglio} linea={linea} />
+      <details><summary className="form-hint" style={{ cursor: 'pointer' }}>Come si arriva a queste cifre</summary>
       {/* LE DUE COLONNE da cui nasce ogni voce. «IRPEF −317 €» da solo
           non si capiva: di cosa è la differenza? Qui si legge. Le
           intestazioni ripetono le parole della frase sopra: «conto
@@ -103,10 +102,7 @@ export function PopupConguaglio({
           </tr>
         </tbody>
       </table>
-      {perchéConguaglio && <p className="form-hint">{perchéConguaglio}</p>}
-      {conguaglio.centrale.voci.trattamentoIntegrativo > SOGLIA_RATEIZZAZIONE && (
-        <p className="form-hint">La trattenuta del tratt. integrativo, oltre i 60 €, si paga a rate.</p>
-      )}
+      <p className="form-hint">A dicembre il datore ricalcola sull&apos;anno e sistema la differenza con le buste: non è una perdita. {perchéConguaglio}</p>
       {/* LE CIFRE VERE, dove il modello non può saperle: i mesi del
           montante li conosce solo come totale. Facoltative, dentro il
           popup e mai altrove — chi non le scrive ha la stima. Stanno
@@ -132,6 +128,7 @@ export function PopupConguaglio({
           </span>
         </label>
       ))}</div>}
+      </details>
       <p className="form-hint">
         {conguaglio.meseMontante < 0
           ? 'Non sappiamo quanto ti hanno accreditato davvero, altri redditi, figli e spese.'
