@@ -307,8 +307,11 @@ quanto costa scoprire a dicembre che non spettava.
   l'ANNO, non la busta** (chi mantiene il progetto: «quello che interessa è se a fine
   anno si è guadagnato o perso»): rosso il costo della soglia, verde le ore in più, e
   il saldo rispetto a fermarsi alla soglia (`confrontoConSoglia`). Il conguaglio di
-  dicembre sta in una riga sotto e in cima al «perché?»: prima i tasselli dicevano
-  −30–40 € e il «perché?» «ci guadagni +33 €», due risposte alla stessa domanda.
+  dicembre sta in una riga sotto e nella sua finestra, e SOLO lì: dal 26/12/2026 il
+  «perché?» ha il solo confronto sull'anno, e una perdita si scrive «Fermandoti,
+  avresti avuto 118 € in più», non «Ci perdi −118 €», che si leggeva come una
+  trattenuta in busta. Prima i tasselli dicevano −30–40 € e il «perché?» «ci
+  guadagni +33 €», due risposte alla stessa domanda.
   **Vicino alla soglia, o dentro la buca, la risposta sono le ORE** (dicembre
   2026, `ScalinoOre.jsx`): al posto di «ancora ~N ore» e della barra, due
   tasselli («~6 h in più, e tieni il tratt. integrativo», «24 h in tutto da oggi,

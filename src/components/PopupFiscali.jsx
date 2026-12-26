@@ -171,17 +171,9 @@ export function PopupSoglia({
           perdi niente» nello stesso popup si contraddicevano, perché
           il primo era il caso peggiore e il secondo era lui.
           L'intestazione dice RISPETTO A COSA. */}
-      {dicembre && (<>
-        <div className="net-group-label">Nella busta di dicembre, di questo passo</div>
-        <div className="conti-bonus-righe">
-          <div className="bonus-cifre"><span>Tratt. integrativo ripreso</span><strong>−{euroCella(dicembre.ripreso)}</strong></div>
-          <div className="bonus-cifre"><span>Tasse trattenute in più, rese</span><strong>+{euroCella(dicembre.reso)}</strong></div>
-          <div className="bonus-cifre bonus-cifre--totale"><span><strong>Saldo</strong></span><strong>{saldoConSegno(conguaglio)}</strong></div>
-        </div>
-      </>)}
       <>
         <div className="net-group-label">
-          {dicembre ? `Ma sull'anno intero, a ${euroCella(proiezione)} invece di fermarti a ${euroCella(costo.tetto)}`
+          {dicembre ? `Sull'anno intero, a ${euroCella(proiezione)} invece di fermarti a ${euroCella(costo.tetto)}`
             : alTuoLordo
             ? `A ${euroCella(proiezione)}, rispetto a fermarti a ${euroCella(costo.tetto)}`
             : 'Se superassi i 15.000 di poco, in un anno'}
@@ -210,14 +202,21 @@ export function PopupSoglia({
             </div>
           )}
           <div className="bonus-cifre bonus-cifre--totale">
-            <span><strong>{tabellaSoglia.totale >= 0 ? 'Ci guadagni' : 'Ci perdi'}</strong></span>
-            <strong>{tabellaSoglia.totale > 0 ? '+' : ''}{euroCella(tabellaSoglia.totale)}</strong>
+            {/* Un «Ci perdi −118 €» si leggeva come una trattenuta in busta (26/12/2026, chi
+                mantiene il progetto): è quanto si sarebbe avuto fermandosi, e si dice così. */}
+            {tabellaSoglia.totale >= 0 ? (<>
+              <span><strong>Ci guadagni</strong></span>
+              <strong>{tabellaSoglia.totale > 0 ? '+' : ''}{euroCella(tabellaSoglia.totale)}</strong>
+            </>) : (<>
+              <span><strong>Fermandoti, avresti avuto</strong></span>
+              <strong>{euroCella(-tabellaSoglia.totale)} in più</strong>
+            </>)}
           </div>
         </div>
         {dicembre && (
           <p className="form-hint">
-            Le ore in più si pagano con la paga, come voci normali della busta; il saldo di dicembre
-            sistema solo tratt. integrativo e tasse già passati per le buste dell'anno.
+            Non è il conguaglio: quello, cioè cosa trovi nella busta di dicembre, sta
+            nella sua finestra.
           </p>
         )}
       </>
