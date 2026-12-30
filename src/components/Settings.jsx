@@ -62,6 +62,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
     hasQuattordicesima: !!settings.hasQuattordicesima,
     hireDate: settings.hireDate || '',
     contractEndDate: settings.contractEndDate || '',
+    tempoDeterminato: !!settings.tempoDeterminato,
     previousWeeklyHours: orePerModulo(settings.previousWeeklyHours),
     workerName: settings.workerName || '',
     ccnl: settings.ccnl || '',
@@ -206,6 +207,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
     onSave({
       previousWeeklyHours: storia,
       contractEndDate: form.contractEndDate,
+      tempoDeterminato: !!form.contractEndDate && form.tempoDeterminato,
       hourlyRate: parseNum(form.hourlyRate),
       expectedWeeklyHours: parseNum(form.expectedWeeklyHours),
       fullTimeWeeklyHours: parseNum(form.fullTimeWeeklyHours),
@@ -362,7 +364,7 @@ export default function Settings({ settings, onSave, datiInMemoria = null, onCor
         <PagaOraria form={form} set={set} setCheck={setCheck} hourlyRate={hourlyRate} weeklyHours={weeklyHours} weeklyPay={weeklyPay} monthlyPay={monthlyPay} ccnlPreset={ccnlPreset} />
 
         <OrarioLavoro form={form} set={set} setCheck={setCheck} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fullTimeWeeklyHours={fullTimeWeeklyHours} settings={settings} turni={Object.values(datiInMemoria?.turni || {})} onCorreggiTurni={onCorreggiTurni} onOrePrecedenti={(righe) => { setForm((f) => ({ ...f, previousWeeklyHours: righe })); setSaved(false); }} />
-        <SezioneContratto form={form} set={set} setForm={setForm} setSaved={setSaved} ccnlPreset={ccnlPreset} contributiLegge={contributiLegge} fmtPct={fmtPct} />
+        <SezioneContratto form={form} set={set} setCheck={setCheck} setForm={setForm} setSaved={setSaved} ccnlPreset={ccnlPreset} contributiLegge={contributiLegge} fmtPct={fmtPct} />
         <SezioneMaggiorazioni form={form} set={set} setForm={setForm} controllaMagg={controllaMagg} avvisoMagg={avvisoMagg} ccnlPreset={ccnlPreset} weeklyHours={weeklyHours} mensilizzato={mensilizzato} oreMensili={oreMensili} fasciaCcnl={fasciaCcnl} fasciaDiversaDalCcnl={fasciaDiversaDalCcnl} fullTimeWeeklyHours={fullTimeWeeklyHours} haStraordinari={haStraordinari} settings={settings} setSaved={setSaved} />
         <SezioneMensilita form={form} set={set} setCheck={setCheck} />
         <SezioneAssenze form={form} set={set} weeklyHours={weeklyHours} oreAssenzaCalcolate={oreAssenzaCalcolate} settings={settings} permessi={permessi} />

@@ -57,6 +57,23 @@ esito(settimaneDelMese(2026, 1, [], null).length === 5, 'febbraio 2026, che comi
 esito(settimaneDelMese(2027, 1, [], null).length === 4, 'febbraio 2027, che comincia di lunedì: quattro righe',
   `${settimaneDelMese(2027, 1, [], null).length}`);
 
+// Supplementare allo 0% («non mi spettano»): i minuti oltre il contratto e il
+// monte ore si contano lo stesso, cambia solo la maggiorazione. Senza, il
+// monte ore spariva e tutte le ore erano pagate come ordinarie.
+const settimana = [];
+for (let d = 2; d <= 7; d += 1) settimana.push(turno(`z${d}`, `2026-11-0${d}`, '08:00', '16:00'));
+const baseSett = { ...S, periodoConteggio: 'calendario', fullTimeWeeklyHours: 0 };
+const aZero = computePayByShift(settimana, { ...baseSett, overtimeSurchargePct: 0 });
+const aTrenta = computePayByShift(settimana, { ...baseSett, overtimeSurchargePct: 30 });
+const somma = (m, k) => Object.values(m).reduce((s, v) => s + v[k], 0);
+esito(somma(aZero, 'overtimeMinutes') === 24 * 60,
+  'supplementare allo 0%: 24 h oltre le 24 del contratto, contate lo stesso',
+  `${somma(aZero, 'overtimeMinutes') / 60} h`);
+esito(Math.abs(somma(aZero, 'base') - somma(aTrenta, 'base')) < 0.005
+  && somma(aZero, 'surchargeOvertime') === 0 && somma(aTrenta, 'surchargeOvertime') > 0,
+  'stessa base con 0% e 30%: cambia solo la maggiorazione',
+  `${somma(aZero, 'base').toFixed(2)} € di base in entrambi`);
+
 console.log();
 if (falliti) { console.error(`${falliti} casi non tornano.`); process.exit(1); }
 console.log('Le ore delle settimane tornano.');

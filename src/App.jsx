@@ -51,7 +51,7 @@ const DEFAULT_SETTINGS = {
   patronSaintDate: '',           // santo patrono locale, formato 'MM-DD'
   priorTaxableIncome: 0,
   priorIncomeDate: '',       // data (ISO) in cui è stato impostato il montante (confine turni)
-  previousRates: [], previousWeeklyHours: [], contractEndDate: '', // motore/contratto-nel-tempo.js
+  previousRates: [], previousWeeklyHours: [], contractEndDate: '', tempoDeterminato: false, // motore/contratto-nel-tempo.js
   // Beta netto: aliquote addizionali IRPEF (%)
   addRegionalePct: 1.23,
   addComunalePct: 0,

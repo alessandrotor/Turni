@@ -48,6 +48,7 @@ export function saldoConguaglio(mesi, impostazioni = {}, { tiMontanteNoto = null
   if (!Number.isInteger(anno)) throw new TypeError('saldoConguaglio: serve l\'anno');
   const settings = conFisco(impostazioni, anno);
   let cuneo = 0, lordoAnno = 0, giorni = 0, conLordo = 0;
+  const inizio = mesi.findIndex((m) => m.lordo > 0); // senza data di assunzione: capienza.js
   const irpefMesi = [];
   const sopraMesi = [];
   const tiMesi = mesi.map((m, i) => {
@@ -57,7 +58,7 @@ export function saldoConguaglio(mesi, impostazioni = {}, { tiMontanteNoto = null
     // Il premio di risultato è tassato a parte (premio-risultato.js): fuori
     // dall'IRPEF dell'anno e dal reddito su cui si misura la capienza.
     const premio = Number(m.premio) || 0;
-    const cap = capienzaProgressiva(m.lordo - premio, settings, { lordo: lordoAnno, mesi: conLordo, mese: i, anno });
+    const cap = capienzaProgressiva(m.lordo - premio, settings, { lordo: lordoAnno, mesi: conLordo, mese: i, anno, inizio });
     const n = nettoDelMeseConPremio({ lordo: m.lordo, extraMese: m.extra || 0, premioMese: premio }, impostazioniDelMese(anno, i, settings), m.giorni, anno, cap);
     conLordo += 1;
     irpefMesi[i] = n.irpefNetta;
@@ -205,14 +206,16 @@ export function mesiDellAnno({
   // `projectAnnualIncome`) i mesi che restano si scalano finché l'anno fa quella
   // cifra. I mesi passati non si toccano.
   if (Number.isFinite(totaleAnno) && totaleAnno > 0) {
+    // Il premio di risultato sta fuori dal totale (projectAnnualIncome lo
+    // esclude): non si scala e non schiaccia la parte ordinaria dei mesi.
     const futuri = mesi.map((m, i) => (i >= meseOggi && m.lordo > 0 ? i : -1)).filter((i) => i >= 0);
-    const fermo = mesi.reduce((t, m, i) => t + (futuri.includes(i) ? m.extra : m.lordo), 0);
-    const mobile = futuri.reduce((t, i) => t + mesi[i].lordo - mesi[i].extra, 0);
+    const fermo = mesi.reduce((t, m, i) => t + (futuri.includes(i) ? m.extra : m.lordo - (m.premio || 0)), 0);
+    const mobile = futuri.reduce((t, i) => t + mesi[i].lordo - mesi[i].extra - (mesi[i].premio || 0), 0);
     if (mobile > 0) {
       const k = Math.max(0, totaleAnno - fermo) / mobile;
       futuri.forEach((i) => {
         const m = mesi[i];
-        mesi[i] = { ...m, lordo: m.extra + (m.lordo - m.extra) * k };
+        mesi[i] = { ...m, lordo: m.extra + (m.premio || 0) + (m.lordo - m.extra - (m.premio || 0)) * k };
       });
     }
   }
@@ -227,9 +230,13 @@ export function mesiDellAnno({
  */
 export function progressiviDellAnno(args) {
   let lordo = 0, mesi = 0;
-  return mesiDellAnno(args).mesi.map((m, mese) => {
-    const p = { lordo, mesi, mese, anno: args.anno };
-    if (m.lordo > 0) { lordo += m.lordo; mesi += 1; }
+  const tutti = mesiDellAnno(args).mesi;
+  const inizio = tutti.findIndex((m) => m.lordo > 0);
+  return tutti.map((m, mese) => {
+    const p = { lordo, mesi, mese, anno: args.anno, inizio };
+    // Senza il premio di risultato: non è reddito, e la capienza lo esclude già
+    // dal mese (saldoConguaglio). Dentro, gonfiava il progressivo e la soglia.
+    if (m.lordo > 0) { lordo += m.lordo - (m.premio || 0); mesi += 1; }
     return p;
   });
 }

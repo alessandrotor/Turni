@@ -26,6 +26,8 @@ export default {
   DETR_LAV_BONUS_65_MIN: 25000,  // +65 € tra 25.000 e 35.000
   DETR_LAV_BONUS_65_MAX: 35000,
   DETR_LAV_BONUS_65: 65,
+  DETR_LAV_MINIMA: 690,          // minimo fino a 15.000 €, non rapportato ai giorni
+  DETR_LAV_MINIMA_DETERMINATO: 1380, // minimo a tempo determinato, idem
 
   // Trattamento integrativo (ex bonus Renzi)
   TI_SOGLIA_PIENO: 15000,

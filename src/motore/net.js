@@ -105,58 +105,12 @@ export function calcContributi(gross, settings = {}, ebBase = 0, mesi = 1) {
   return { totale: round2(totale), deducibili: round2(deducibili), fringeImponibile, righe };
 }
 
-export function detrazioneLavoro(reddito, T = FISCO_ULTIMO) {
-  let d = 0;
-  if (reddito <= 15000) {
-    d = T.DETR_LAV_FISSA;
-  } else if (reddito <= 28000) {
-    d = T.DETR_LAV_BASE_2 + T.DETR_LAV_EXTRA_2 * ((28000 - reddito) / T.DETR_LAV_RANGE_2);
-  } else if (reddito <= 50000) {
-    d = T.DETR_LAV_BASE_3 * ((50000 - reddito) / T.DETR_LAV_RANGE_3);
-  }
-  if (d < 0) d = 0;
-  // Maggiorazione fissa di 65 € tra 25.000 e 35.000
-  if (reddito >= T.DETR_LAV_BONUS_65_MIN && reddito <= T.DETR_LAV_BONUS_65_MAX) {
-    d += T.DETR_LAV_BONUS_65;
-  }
-  return d;
-}
-
-// Ulteriore detrazione "cuneo" per redditi 20.000–40.000
-function detrazioneCuneo(reddito, T = FISCO_ULTIMO) {
-  if (reddito <= T.CUNEO_DETR_SOGLIA_MIN) return 0;
-  if (reddito <= T.CUNEO_DETR_SOGLIA_PIENO) return T.CUNEO_DETR_IMPORTO;
-  if (reddito <= T.CUNEO_DETR_SOGLIA_MAX) {
-    return T.CUNEO_DETR_IMPORTO
-      * ((T.CUNEO_DETR_SOGLIA_MAX - reddito) / (T.CUNEO_DETR_SOGLIA_MAX - T.CUNEO_DETR_SOGLIA_PIENO));
-  }
-  return 0;
-}
-
-// Percentuale della somma "cuneo" (L. 207/2024) spettante a un dato reddito.
-// 0 sopra i 20.000 €.
-export function cuneoPercent(redditoComplessivo, redditoLavoro = redditoComplessivo, T = FISCO_ULTIMO) {
-  if (redditoComplessivo > T.CUNEO_SOGLIA_SOMMA) return 0;
-  if (redditoLavoro <= T.CUNEO_PCT_1_SOGLIA) return T.CUNEO_PCT_1;
-  if (redditoLavoro <= T.CUNEO_PCT_2_SOGLIA) return T.CUNEO_PCT_2;
-  return T.CUNEO_PCT_3;
-}
-
-// Somma "cuneo" non tassata per redditi <= 20.000 (% sul reddito da lavoro)
-function bonusCuneo(redditoComplessivo, redditoLavoro, T = FISCO_ULTIMO) {
-  return redditoLavoro * cuneoPercent(redditoComplessivo, redditoLavoro, T);
-}
-
-// Trattamento integrativo: la capienza si confronta con la detrazione da lavoro
-// meno 75 €; l'indennità L. 207/2024 resta fuori dal metro. → docs/note-motore-net.md
-export function trattamentoIntegrativo(reddito, irpef, detLavoro, T = FISCO_ULTIMO) {
-  if (reddito > T.TI_SOGLIA_MAX) return 0;
-  if (reddito <= T.TI_SOGLIA_PIENO) {
-    return irpef > detLavoro - T.TI_CAPIENZA_SCONTO ? T.TI_MASSIMO : 0;
-  }
-  const diff = detLavoro - irpef;
-  return Math.min(T.TI_MASSIMO, Math.max(0, diff));
-}
+// Detrazioni, cuneo e TI vivono in detrazioni.js; qui restano riesportati
+// perché il resto del motore li importa da net.js.
+export {
+  detrazioneLavoroParti, detrazioneLavoro, cuneoPercent, trattamentoIntegrativo,
+} from './detrazioni.js';
+import { detrazioneLavoroParti, detrazioneLavoro, detrazioneCuneo, cuneoPercent, bonusCuneo, trattamentoIntegrativo } from './detrazioni.js';
 
 // Aliquota contributiva DEDUCIBILE totale (IVS + minori del CCNL, senza Ente Bilaterale).
 export function deductibleContribRate(settings = {}) {
@@ -411,9 +365,14 @@ export function projectAnnualIncome(
   const mesiPerAnnualizzare = year === now.getFullYear()
     ? Math.max(1, Math.min(mesiInForza, now.getMonth() + now.getDate() / giorniMese)) : Math.max(1, mesiInForza);
   const notaAnnualizzato = `${fmtMesi(mesiPerAnnualizzare)} × ${fmtNum(mesiInForza)} ⁄ ${fmtNum(mesiPerAnnualizzare)}`;
-  const bonusYearAll = Object.entries(bonusMap)
+  const bonusSegnati = Object.entries(bonusMap)
     .filter(([k]) => k.slice(0, 4) === String(year) && Number(k.slice(5, 7)) > mesiNelMontante)
     .reduce((s, [, v]) => s + resolveBonusEntry(v), 0);
+  // Il premio di risultato non è reddito complessivo (premio-risultato.js): con
+  // il flag acceso i bonus segnati restano fuori da proiezione e soglia, come
+  // già dal mese e dal conguaglio. Sommarli qui faceva dire «superi i 15.000,
+  // restituisci» a chi il trattamento integrativo lo tiene.
+  const bonusYearAll = settings.bonusPremioRisultato ? 0 : bonusSegnati;
 
   // 13ª/14ª sono una tantum: si annualizza solo la parte ricorrente e si
   // riaggiungono per intero.
@@ -433,6 +392,9 @@ export function projectAnnualIncome(
   const conVociFisse = () => {
     aggiungi(mesiNelMontante ? `Voci fisse × ${mesiVoci} mesi dopo il montante` : `Voci fisse mensili × ${mesiVoci}`, fixedAnnual);
     aggiungi('Bonus segnati nell\'anno', bonusYearAll);
+    if (settings.bonusPremioRisultato && bonusSegnati > 0) {
+      voci.push({ label: 'Premio di risultato segnato: fuori dal reddito', valore: 0, nota: 'tassato a parte, non conta per la soglia' });
+    }
   };
 
   if ((settings.tiProjectionMode || 'stimato') === 'ytd') {
@@ -543,7 +505,13 @@ export function calcNetAnnual(grossAnnual, settings = {}, { giorni = 365, deduzi
 
   const baseIrpef = Math.max(0, imponibile - Math.max(0, Number(deduzioni) || 0)), lorda = irpefLorda(baseIrpef, T); // deduzioni art. 10: solo l'imposta
   const quota = Math.min(1, Math.max(0, Number(giorni) || 0) / 365);
-  const detLav = detrazioneLavoro(imponibile, T) * quota;
+  // Rapporto parziale: quota di fascia rapportata ai giorni, minimo e 65 €
+  // interi (art. 13 TUIR). Il minimo a tempo determinato vale solo se
+  // l'impostazione lo dice: senza, il minimo ordinario.
+  const parti = detrazioneLavoroParti(imponibile, T);
+  const minima = quota > 0
+    ? (settings.tempoDeterminato ? parti.minimaDeterminato : parti.minima) : 0;
+  const detLav = Math.max(parti.rapportabile * quota, minima) + parti.maggiorazione65;
   const detCuneo = detrazioneCuneo(imponibile, T) * quota;
   const detrTotali = detLav + detCuneo;
 
@@ -557,11 +525,13 @@ export function calcNetAnnual(grossAnnual, settings = {}, { giorni = 365, deduzi
   const addRegionale = addDovute ? baseIrpef * aliqReg : 0;
   const addComunale = addDovute ? baseIrpef * aliqCom : 0;
 
-  // Capienza con la detrazione dei giorni lavorati; sotto i 15.000 il TI è
-  // rapportato al periodo.
-  const tiPieno = trattamentoIntegrativo(imponibile, lorda, detLav, T);
+  // Capienza con la detrazione dei giorni lavorati e lo sconto di 75 €
+  // rapportato allo stesso periodo; sotto i 15.000 il TI è rapportato.
+  const tiPieno = trattamentoIntegrativo(imponibile, lorda, detLav, T, quota);
   const ti = imponibile <= T.TI_SOGLIA_PIENO ? tiPieno * quota : tiPieno;
-  const cuneo = bonusCuneo(imponibile, imponibile, T);
+  // La fascia dell'indennità si sceglie sul reddito rapportato all'anno
+  // intero (L. 207/2024 art. 1 c. 5), la percentuale sul reddito vero.
+  const cuneo = bonusCuneo(imponibile, imponibile, T, quota > 0 ? imponibile / quota : imponibile);
 
   const net = gross - contributi - irpefNetta - addRegionale - addComunale + ti + cuneo;
 
@@ -677,8 +647,12 @@ export function calcNetMonthly(monthGross, annualGrossRef, settings = {}, monthD
   const trattamentoIntegrativo = esitoTi.spetta && !esitoTi.senzaCapienza
     ? programmaPaghe(settings).quota((ann.trattamentoIntegrativo || T.TI_MASSIMO) * dayFraction) : 0;
   // L'indennità L. 207/2024 è la percentuale di fascia sull'imponibile DEL MESE,
-  // non una quota annua spalmata sui giorni.
-  const cuneoPct = cuneoPercent(ann.imponibile, ann.imponibile, T);
+  // non una quota annua spalmata sui giorni. La fascia si sceglie sul reddito
+  // presunto rapportato all'intero anno (L. 207/2024 art. 1 c. 5): in un
+  // rapporto parziale il presunto è quello dei soli mesi in forza, e senza
+  // rapportarlo la percentuale usciva più generosa del dovuto a conguaglio.
+  const quotaRapporto = capienza?.quotaRapporto > 0 ? Math.min(1, capienza.quotaRapporto) : 1;
+  const cuneoPct = cuneoPercent(ann.imponibile, ann.imponibile / quotaRapporto, T);
   const bonusCuneo = programmaPaghe(settings).quota(imponibile * cuneoPct);
   const bonus = round2(trattamentoIntegrativo + bonusCuneo);
 

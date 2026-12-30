@@ -11,8 +11,9 @@
 // un'indennità nell'imponibile normale (agosto 2026). Per questo il default è
 // spento, e il primo controllo dice che spento non cambia niente.
 
-import { nettoDelMese, lordoDelMese } from '../net.js';
+import { nettoDelMese, lordoDelMese, projectAnnualIncome } from '../net.js';
 import { nettoDelMeseConPremio, aliquotaPremio } from '../premio-risultato.js';
+import { progressiviDellAnno, mesiDellAnno } from '../conguaglio.js';
 
 let falliti = 0;
 const esito = (ok, etichetta, dettaglio = '') => {
@@ -48,6 +49,38 @@ esito(n.net > ordinario.net, 'conviene rispetto all\'IRPEF', `${n.net} contro ${
 console.log('\nLa soglia dei 1.250 € si misura senza il premio\n');
 const alto = nettoDelMeseConPremio({ lordo: 1300, extraMese: 0, premioMese: 120 }, P, 30, 2026);
 esito(alto.esitoTi.spetta && alto.trattamentoIntegrativo > 0, '1.300 € con 120 di premio: 1.180 × 12 sotto i 15.000');
+
+console.log('\nFuori anche da proiezione, progressivi e conguaglio\n');
+// Premio spuntato tutti i mesi: 120 × 12 = 1.440 €. Col flag acceso la
+// proiezione dell'anno (la soglia dei 15.000) non li conta; spento sì, come
+// un'indennità normale. Prima li contava in entrambi i casi e il riquadro
+// diceva «superi i 15.000, restituisci» mentre il conguaglio li escludeva.
+const bonusAnno = Object.fromEntries(Array.from({ length: 12 },
+  (_, m) => [`2026-${String(m + 1).padStart(2, '0')}`, true]));
+const A = { ...S, monthlyBonus: bonusAnno, hasTredicesima: false, hasQuattordicesima: false };
+const oggi = new Date(2026, 11, 30);
+const proiezioneSpento = projectAnnualIncome(16000, 0, A, 2026, { oggi }).value;
+const proiezioneAcceso = projectAnnualIncome(16000, 0, { ...A, bonusPremioRisultato: true }, 2026, { oggi }).value;
+esito(vicino(proiezioneSpento - proiezioneAcceso, 1440, 0.5),
+  'proiezione: col flag acceso i 1.440 € di premio escono dal reddito',
+  `${proiezioneAcceso.toFixed(2)} contro ${proiezioneSpento.toFixed(2)}`);
+// Il progressivo prima di giugno: cinque mesi di premio segnato, niente
+// turni. Il lordo che alimenta la capienza non deve contenerli.
+const prog = progressiviDellAnno({
+  anno: 2026, allShifts: [], settings: { ...A, bonusPremioRisultato: true }, oggi: new Date(2026, 5, 15),
+});
+esito(prog[5].lordo === 0, 'progressivo: il premio non gonfia il lordo dei mesi passati',
+  `${prog[5].lordo} €`);
+// La scalatura sul totale della proiezione: il premio dei mesi futuri resta
+// intero e non schiaccia la parte ordinaria.
+const { mesi } = mesiDellAnno({
+  anno: 2026, allShifts: [], settings: { ...A, bonusPremioRisultato: true },
+  oggi: new Date(2026, 5, 15), totaleAnno: proiezioneAcceso,
+});
+const annoSenzaPremio = mesi.reduce((t, m) => t + m.lordo - (m.premio || 0), 0);
+esito(vicino(annoSenzaPremio, proiezioneAcceso, 1),
+  'conguaglio scalato sulla proiezione: l\'anno senza premio fa la proiezione',
+  `${annoSenzaPremio.toFixed(2)} contro ${proiezioneAcceso.toFixed(2)}`);
 
 console.log('\nL\'aliquota dell\'anno\n');
 esito(aliquotaPremio(2026) === 0.01 && aliquotaPremio(2027) === 0.01, '1% nel 2026 e nel 2027');

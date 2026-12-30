@@ -90,7 +90,7 @@ export function PagaOraria({ form, set, setCheck, hourlyRate, weeklyHours, weekl
   );
 }
 
-export function SezioneContratto({ form, set, setForm, setSaved, ccnlPreset, contributiLegge, fmtPct }) {
+export function SezioneContratto({ form, set, setCheck, setForm, setSaved, ccnlPreset, contributiLegge, fmtPct }) {
   return (
     <details className="settings-section settings-section--beta">
       <summary className="settings-section-title"><Icona nome="contratto" /> Contratto (beta) <ValoreSezione testo={riassuntoContratto(form, ccnlPreset.label || ccnlPreset.nome)} /></summary>
@@ -126,6 +126,18 @@ export function SezioneContratto({ form, set, setForm, setSaved, ccnlPreset, con
           Da lì in poi non prevedo più paga, 13ª, 14ª e detrazioni. Se te lo rinnovano, sposta la data.
           TFR e ferie non godute non sono compresi.
         </p>
+        {form.contractEndDate && (
+          <>
+            <label className="check-row">
+              <input type="checkbox" checked={form.tempoDeterminato} onChange={setCheck('tempoDeterminato')} />
+              <span>È un contratto a tempo determinato</span>
+            </label>
+            <p className="form-hint">
+              Cambia il conguaglio: la detrazione minima è 1.380 € invece di 690. È la regola di legge,
+              non ancora controllata su una busta.
+            </p>
+          </>
+        )}
       </div>
 
       {ccnlPreset.ammortizzatori && (

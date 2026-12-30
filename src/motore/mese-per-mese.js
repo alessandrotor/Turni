@@ -80,7 +80,8 @@ export function detrazioneMesePerMese({
       detrazione: netto.detrazioniApplicate || 0,
       ti: netto.trattamentoIntegrativo || 0,
     });
-    if (lordo > 0) { progressivo += lordo; mesiPagati += 1; }
+    // Progressivo senza il premio di risultato, come in conguaglio.js.
+    if (lordo > 0) { progressivo += lordo - premioMese; mesiPagati += 1; }
   }
   return esito;
 }

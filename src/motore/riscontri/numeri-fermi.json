@@ -33,7 +33,8 @@
     "cap": {
      "capiente": true,
      "media": null,
-     "lordoPresunto": 17749.31
+     "lordoPresunto": 17749.31,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1365.33,
@@ -133,7 +134,8 @@
     "cap": {
      "capiente": true,
      "media": 1266.94,
-     "lordoPresunto": 15387.86
+     "lordoPresunto": 15387.86,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1168.54,
@@ -233,7 +235,8 @@
     "cap": {
      "capiente": true,
      "media": 1284.56,
-     "lordoPresunto": 17051.85
+     "lordoPresunto": 17051.85,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1319.82,
@@ -333,7 +336,8 @@
     "cap": {
      "capiente": true,
      "media": 1241.77,
-     "lordoPresunto": 14987.66
+     "lordoPresunto": 14987.66,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1113.4,
@@ -433,7 +437,8 @@
     "cap": {
      "capiente": true,
      "media": 1247.85,
-     "lordoPresunto": 16416.68
+     "lordoPresunto": 16416.68,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1272.18,
@@ -533,7 +538,8 @@
     "cap": {
      "capiente": true,
      "media": 1329.43,
-     "lordoPresunto": 20138
+     "lordoPresunto": 20138,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1737.34,
@@ -633,7 +639,8 @@
     "cap": {
      "capiente": true,
      "media": 1335.09,
-     "lordoPresunto": 17559.73
+     "lordoPresunto": 17559.73,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1369.02,
@@ -733,7 +740,8 @@
     "cap": {
      "capiente": true,
      "media": 1317.94,
-     "lordoPresunto": 16532.77
+     "lordoPresunto": 16532.77,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1197.86,
@@ -833,7 +841,8 @@
     "cap": {
      "capiente": true,
      "media": 1334.05,
-     "lordoPresunto": 17858.11
+     "lordoPresunto": 17858.11,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1462.93,
@@ -933,7 +942,8 @@
     "cap": {
      "capiente": true,
      "media": 1340.18,
-     "lordoPresunto": 17587.82
+     "lordoPresunto": 17587.82,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1395.35,
@@ -1033,7 +1043,8 @@
     "cap": {
      "capiente": true,
      "media": 1335.48,
-     "lordoPresunto": 17267.38
+     "lordoPresunto": 17267.38,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1288.54,
@@ -1133,7 +1144,8 @@
     "cap": {
      "capiente": true,
      "media": 1414.15,
-     "lordoPresunto": 16969.78
+     "lordoPresunto": 16969.78,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2279.48,
@@ -1607,7 +1619,8 @@
     "cap": {
      "capiente": true,
      "media": null,
-     "lordoPresunto": 14547.88
+     "lordoPresunto": 14547.88,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1119.07,
@@ -1707,7 +1720,8 @@
     "cap": {
      "capiente": true,
      "media": 1094.32,
-     "lordoPresunto": 13935.62
+     "lordoPresunto": 13935.62,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1067.91,
@@ -1807,7 +1821,8 @@
     "cap": {
      "capiente": true,
      "media": 1201.83,
-     "lordoPresunto": 17245.85
+     "lordoPresunto": 17245.85,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1364.04,
@@ -1907,7 +1922,8 @@
     "cap": {
      "capiente": true,
      "media": 1180.4,
-     "lordoPresunto": 16956.45
+     "lordoPresunto": 16956.45,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1359.43,
@@ -2007,7 +2023,8 @@
     "cap": {
      "capiente": true,
      "media": 1201.51,
-     "lordoPresunto": 18204.84
+     "lordoPresunto": 18204.84,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1524.66,
@@ -2107,7 +2124,8 @@
     "cap": {
      "capiente": true,
      "media": 1212.21,
-     "lordoPresunto": 18960.54
+     "lordoPresunto": 18960.54,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1669.61,
@@ -2207,7 +2225,8 @@
     "cap": {
      "capiente": true,
      "media": 1207.4,
-     "lordoPresunto": 15962.65
+     "lordoPresunto": 15962.65,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1251.81,
@@ -2307,7 +2326,8 @@
     "cap": {
      "capiente": true,
      "media": 1210.76,
-     "lordoPresunto": 15857.56
+     "lordoPresunto": 15857.56,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1234.29,
@@ -2407,7 +2427,8 @@
     "cap": {
      "capiente": true,
      "media": 1220.7,
-     "lordoPresunto": 16187.11
+     "lordoPresunto": 16187.11,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1300.2,
@@ -2507,7 +2528,8 @@
     "cap": {
      "capiente": true,
      "media": 1219.04,
-     "lordoPresunto": 15802.72
+     "lordoPresunto": 15802.72,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1204.1,
@@ -2607,7 +2629,8 @@
     "cap": {
      "capiente": true,
      "media": 1228.51,
-     "lordoPresunto": 16160.15
+     "lordoPresunto": 16160.15,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1323.25,
@@ -2707,7 +2730,8 @@
     "cap": {
      "capiente": true,
      "media": 1310.23,
-     "lordoPresunto": 15722.75
+     "lordoPresunto": 15722.75,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2209.1,
@@ -3180,7 +3204,8 @@
     "cap": {
      "capiente": true,
      "media": null,
-     "lordoPresunto": 27557.79
+     "lordoPresunto": 27557.79,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2119.83,
@@ -3286,7 +3311,8 @@
     "cap": {
      "capiente": true,
      "media": 1992.01,
-     "lordoPresunto": 24490.05
+     "lordoPresunto": 24490.05,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1864.19,
@@ -3392,7 +3418,8 @@
     "cap": {
      "capiente": true,
      "media": 1875.11,
-     "lordoPresunto": 22038.48
+     "lordoPresunto": 22038.48,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1641.32,
@@ -3498,7 +3525,8 @@
     "cap": {
      "capiente": true,
      "media": 1844.38,
-     "lordoPresunto": 23147.13
+     "lordoPresunto": 23147.13,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1752.18,
@@ -3604,7 +3632,8 @@
     "cap": {
      "capiente": true,
      "media": 1930.53,
-     "lordoPresunto": 27853.91
+     "lordoPresunto": 27853.91,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2275.15,
@@ -3710,7 +3739,8 @@
     "cap": {
      "capiente": true,
      "media": 2310.78,
-     "lordoPresunto": 43348.79
+     "lordoPresunto": 43348.79,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 4212.02,
@@ -3816,7 +3846,8 @@
     "cap": {
      "capiente": true,
      "media": 2281.91,
-     "lordoPresunto": 28625.69
+     "lordoPresunto": 28625.69,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2108.71,
@@ -3922,7 +3953,8 @@
     "cap": {
      "capiente": true,
      "media": 2234.69,
-     "lordoPresunto": 27397.91
+     "lordoPresunto": 27397.91,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1904.08,
@@ -4028,7 +4060,8 @@
     "cap": {
      "capiente": true,
      "media": 2181.55,
-     "lordoPresunto": 26659.75
+     "lordoPresunto": 26659.75,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1756.46,
@@ -4134,7 +4167,8 @@
     "cap": {
      "capiente": true,
      "media": 2211.83,
-     "lordoPresunto": 29095.08
+     "lordoPresunto": 29095.08,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2325.6,
@@ -4240,7 +4274,8 @@
     "cap": {
      "capiente": true,
      "media": 2224.58,
-     "lordoPresunto": 29174.6
+     "lordoPresunto": 29174.6,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 2352.11,
@@ -4346,7 +4381,8 @@
     "cap": {
      "capiente": true,
      "media": 2368.25,
-     "lordoPresunto": 28419.06
+     "lordoPresunto": 28419.06,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 3948.68,
@@ -4830,7 +4866,8 @@
     "cap": {
      "capiente": true,
      "media": null,
-     "lordoPresunto": 12107.4
+     "lordoPresunto": 12107.4,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1008.95,
@@ -4909,7 +4946,8 @@
     "cap": {
      "capiente": true,
      "media": 861.26,
-     "lordoPresunto": 8858.28
+     "lordoPresunto": 8858.28,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 713.58,
@@ -4988,7 +5026,8 @@
     "cap": {
      "capiente": true,
      "media": 848.23,
-     "lordoPresunto": 9944.15
+     "lordoPresunto": 9944.15,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 822.16,
@@ -5067,7 +5106,8 @@
     "cap": {
      "capiente": true,
      "media": 890.16,
-     "lordoPresunto": 11688.35
+     "lordoPresunto": 11688.35,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1015.96,
@@ -5146,7 +5186,8 @@
     "cap": {
      "capiente": true,
      "media": 864.03,
-     "lordoPresunto": 9636.45
+     "lordoPresunto": 9636.45,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 959.48,
@@ -5224,8 +5265,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 893.18,
-     "lordoPresunto": 10392.78
+     "media": 859.85,
+     "lordoPresunto": 10192.78,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 838.95,
@@ -5249,10 +5291,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 9438,
-      "lordoPresunto": 10393,
-      "motivo": "reddito presunto dell'anno 9438 €, sotto i 15.000",
-      "media": 893.18,
+      "proiezione": 9256,
+      "lordoPresunto": 10193,
+      "motivo": "reddito presunto dell'anno 9256 €, sotto i 15.000",
+      "media": 859.85,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -5303,8 +5345,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 888.42,
-     "lordoPresunto": 10518.36
+     "media": 859.85,
+     "lordoPresunto": 10318.36,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 859.88,
@@ -5328,10 +5371,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 9552,
-      "lordoPresunto": 10518,
-      "motivo": "reddito presunto dell'anno 9552 €, sotto i 15.000",
-      "media": 888.42,
+      "proiezione": 9370,
+      "lordoPresunto": 10318,
+      "motivo": "reddito presunto dell'anno 9370 €, sotto i 15.000",
+      "media": 859.85,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -5382,8 +5425,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 909.56,
-     "lordoPresunto": 11506.49
+     "media": 884.56,
+     "lordoPresunto": 11306.49,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1057.51,
@@ -5407,10 +5451,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 10449,
-      "lordoPresunto": 11506,
-      "motivo": "reddito presunto dell'anno 10449 €, sotto i 15.000",
-      "media": 909.56,
+      "proiezione": 10267,
+      "lordoPresunto": 11306,
+      "motivo": "reddito presunto dell'anno 10267 €, sotto i 15.000",
+      "media": 884.56,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -5461,8 +5505,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 914.5,
-     "lordoPresunto": 11092.54
+     "media": 892.28,
+     "lordoPresunto": 10892.54,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 954.02,
@@ -5486,10 +5531,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 10073,
-      "lordoPresunto": 11093,
-      "motivo": "reddito presunto dell'anno 10073 €, sotto i 15.000",
-      "media": 914.5,
+      "proiezione": 9891,
+      "lordoPresunto": 10893,
+      "motivo": "reddito presunto dell'anno 9891 €, sotto i 15.000",
+      "media": 892.28,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -5540,8 +5585,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 895.63,
-     "lordoPresunto": 10407.86
+     "media": 875.63,
+     "lordoPresunto": 10207.86,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 725.79,
@@ -5565,10 +5611,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 9451,
-      "lordoPresunto": 10408,
-      "motivo": "reddito presunto dell'anno 9451 €, sotto i 15.000",
-      "media": 895.63,
+      "proiezione": 9270,
+      "lordoPresunto": 10208,
+      "motivo": "reddito presunto dell'anno 9270 €, sotto i 15.000",
+      "media": 875.63,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -5619,8 +5665,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 908.78,
-     "lordoPresunto": 11026.06
+     "media": 890.6,
+     "lordoPresunto": 10826.06,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1229.46,
@@ -5644,10 +5691,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 10013,
-      "lordoPresunto": 11026,
-      "motivo": "reddito presunto dell'anno 10013 €, sotto i 15.000",
-      "media": 908.78,
+      "proiezione": 9831,
+      "lordoPresunto": 10826,
+      "motivo": "reddito presunto dell'anno 9831 €, sotto i 15.000",
+      "media": 890.6,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -5698,8 +5745,9 @@
     },
     "cap": {
      "capiente": true,
-     "media": 925.33,
-     "lordoPresunto": 11103.98
+     "media": 892,
+     "lordoPresunto": 10703.98,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 907.38,
@@ -5723,10 +5771,10 @@
      "esitoTi": {
       "spetta": true,
       "presunto": true,
-      "proiezione": 10084,
-      "lordoPresunto": 11104,
-      "motivo": "reddito presunto dell'anno 10084 €, sotto i 15.000",
-      "media": 925.33,
+      "proiezione": 9720,
+      "lordoPresunto": 10704,
+      "motivo": "reddito presunto dell'anno 9720 €, sotto i 15.000",
+      "media": 892,
       "senzaCapienza": false
      },
      "tfrLordo": 0,
@@ -6124,7 +6172,8 @@
     "cap": {
      "capiente": true,
      "media": null,
-     "lordoPresunto": 18801
+     "lordoPresunto": 18801,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1566.75,
@@ -6200,7 +6249,8 @@
     "cap": {
      "capiente": true,
      "media": 1523.25,
-     "lordoPresunto": 17844
+     "lordoPresunto": 17844,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1479.75,
@@ -6276,7 +6326,8 @@
     "cap": {
      "capiente": true,
      "media": 1427.21,
-     "lordoPresunto": 15397.75
+     "lordoPresunto": 15397.75,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1235.13,
@@ -6352,7 +6403,8 @@
     "cap": {
      "capiente": true,
      "media": 1470.91,
-     "lordoPresunto": 18699.63
+     "lordoPresunto": 18699.63,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1602,
@@ -6428,7 +6480,8 @@
     "cap": {
      "capiente": true,
      "media": 1495.3,
-     "lordoPresunto": 18626.63
+     "lordoPresunto": 18626.63,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1592.88,
@@ -6504,7 +6557,8 @@
     "cap": {
      "capiente": true,
      "media": 1477.65,
-     "lordoPresunto": 17202.13
+     "lordoPresunto": 17202.13,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1389.38,
@@ -6580,7 +6634,8 @@
     "cap": {
      "capiente": true,
      "media": 1461.3,
-     "lordoPresunto": 17045.38
+     "lordoPresunto": 17045.38,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1363.25,
@@ -6656,7 +6711,8 @@
     "cap": {
      "capiente": true,
      "media": 1433.66,
-     "lordoPresunto": 16429.75
+     "lordoPresunto": 16429.75,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1240.13,
@@ -6732,7 +6788,8 @@
     "cap": {
      "capiente": true,
      "media": 1400.67,
-     "lordoPresunto": 16016.25
+     "lordoPresunto": 16016.25,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1136.75,
@@ -6808,7 +6865,8 @@
     "cap": {
      "capiente": true,
      "media": 1402.9,
-     "lordoPresunto": 16875
+     "lordoPresunto": 16875,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1423,
@@ -6884,7 +6942,8 @@
     "cap": {
      "capiente": true,
      "media": 1412.73,
-     "lordoPresunto": 17051
+     "lordoPresunto": 17051,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1511,
@@ -6960,7 +7019,8 @@
     "cap": {
      "capiente": true,
      "media": 1412.68,
-     "lordoPresunto": 16952.13
+     "lordoPresunto": 16952.13,
+     "quotaRapporto": 1
     },
     "netto": {
      "gross": 1412.13,

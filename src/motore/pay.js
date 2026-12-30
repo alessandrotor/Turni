@@ -230,7 +230,11 @@ export function computePayByShift(allShifts, settings, { oggi = null, festivoNel
   const applyExtra = !onCall && fullTimeThresholdMin > 0 && extraPct > 0;
   const straordinarioSett = mensile && applyExtra
     ? straordinarioPerSettimana(allShifts, settings, fullTimeThresholdMin) : null;
-  const supplementareSett = mensile && applyOvertime
+  // Sul mensilizzato i minuti supplementari e la quota del monte ore si contano
+  // anche con maggiorazione allo 0% (il valore di chi risponde «non mi
+  // spettano»): la percentuale decide quanto valgono in più, non se esistono.
+  // Senza, il monte ore spariva e tutte le ore erano pagate come ordinarie.
+  const supplementareSett = mensile && haSoglia
     ? supplementarePerSettimana(allShifts, settings, straordinarioSett, festivoNellaSettimana)
     : null;
 

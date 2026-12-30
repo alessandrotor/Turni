@@ -32,6 +32,7 @@ export const IMPOSTAZIONI = {
   dailyOvertimeThreshold: ['lavoratore', 'a chiamata: ore al giorno oltre cui c\'è la maggiorazione'],
   hireDate: ['lavoratore', 'data di assunzione, \'YYYY-MM-DD\': ratei di 13ª/14ª, giorni di detrazione'],
   contractEndDate: ['lavoratore', 'ultimo giorno del contratto, \'YYYY-MM-DD\'; vuoto = continua'],
+  tempoDeterminato: ['lavoratore', 'contratto a tempo determinato: detrazione minima 1.380 € invece di 690 (art. 13 TUIR)'],
   hasTredicesima: ['lavoratore', 'la 13ª spetta'],
   meseTredicesima: ['lavoratore', 'mese della 13ª (0-11): 10 = novembre; vuoto o altro = dicembre'],
   hasQuattordicesima: ['lavoratore', 'la 14ª spetta'],

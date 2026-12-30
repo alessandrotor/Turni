@@ -50,16 +50,21 @@ esito(picco.voci.trattamentoIntegrativo < 0, 'un mese sopra 1.250, anno sotto so
 
 // Assunto a luglio: il calcolo annuo misurava la capienza con la detrazione di
 // un anno intero, e inventava 500 € di bonus da restituire. IRPEF e bonus
-// devono tornare in pari. L'indennità L. 207/24 invece NO, ed è giusto: è una
-// percentuale che dipende dalla fascia di reddito dell'anno, e i 6.600 € veri
-// stanno in una fascia più generosa dei 13.200 che il datore vede ogni mese.
-const luglio = saldoConguaglio(anno([0, 0, 0, 0, 0, 0, 1100, 1100, 1100, 1100, 1100, 1100]), S, { anno: 2026 });
+// devono tornare in pari. Anche l'indennità L. 207/24: la percentuale si
+// sceglie sul reddito rapportato all'intero anno (art. 1 c. 5), mese per mese
+// come a conguaglio — i 6.600 € veri valgono i 13.200 rapportati, stessa
+// fascia 5,3% che il datore vede ogni mese. Prima il conguaglio la sceglieva
+// sul reddito vero (7,1%) e prometteva un credito che non esiste.
+// → src/motore/riscontri/check-rapporti-parziali.mjs
+const luglio = saldoConguaglio(anno([0, 0, 0, 0, 0, 0, 1100, 1100, 1100, 1100, 1100, 1100]),
+  { ...S, hireDate: '2026-07-01' }, { anno: 2026 });
 // Resta qualche euro: il calcolo annuo tassa la quota Ente Bilaterale del
 // datore (un fringe benefit) su dodici mesi anche per chi ne ha lavorati sei.
 // Noto, sotto la soglia «circa in pari»: tollerato, non nascosto.
 esito(Math.abs(luglio.voci.irpef + luglio.voci.trattamentoIntegrativo) < 5,
   'assunto a luglio → IRPEF e bonus in pari, niente di inventato', `${luglio.voci.irpef + luglio.voci.trattamentoIntegrativo} €`);
-esito(luglio.voci.indennita < 0, '  e l\'indennità L. 207/24 a credito: fascia dell\'anno più bassa', `${luglio.voci.indennita} €`);
+esito(Math.abs(luglio.voci.indennita) < 5,
+  '  e l\'indennità L. 207/24 in pari: fascia sul reddito rapportato all\'anno', `${luglio.voci.indennita} €`);
 
 // Il rapporto ai giorni sta nel MOTORE (`calcNetAnnual`, opzione `giorni`),
 // non qui: con l'anno intero il conto dev'essere identico a prima, a ogni
