@@ -26,3 +26,24 @@ export function turniSostituiti(esistenti, nuovi) {
   return (esistenti || []).filter(s => !idNuovi.has(s.id)
     && nuovi.some(n => n.date === s.date && siEscludono(n, s)));
 }
+
+/**
+ * Il turno già segnato che una giornata del PERIODO di assenza sostituisce, o null.
+ * Il permesso è a ore: il turno di lavoro di quel giorno resta. Le altre assenze
+ * già segnate le sostituisce ogni tipo, o le stesse ore si conterebbero due volte.
+ *
+ * @param {string} tipo il tipo di assenza del periodo
+ * @param {{ turnoEsistente?: any }} riga una riga di `proponiPeriodo`
+ */
+export function sostituitoNelPeriodo(tipo, { turnoEsistente } = {}) {
+  if (!turnoEsistente) return null;
+  return tipo === TIPO.PERMESSO && tipoTurno(turnoEsistente) === TIPO.LAVORO ? null : turnoEsistente;
+}
+
+/** Cosa succede al turno di quel giorno, detto accanto alla riga prima di salvare. */
+export function notaNelPeriodo(tipo, riga) {
+  const t = riga?.turnoEsistente;
+  if (!t) return '';
+  const orario = t.startTime ? `${t.startTime}–${t.endTime}` : 'turno';
+  return sostituitoNelPeriodo(tipo, riga) ? `sostituisce ${orario}` : `${orario} resta`;
+}

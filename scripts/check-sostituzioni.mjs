@@ -12,7 +12,8 @@
 // loro. Il permesso è a ore e convive con tutto. Quello che esce torna con
 // «Annulla» (`hooks/useAnnulla.js`), mai con una conferma prima.
 
-import { siEscludono, turniSostituiti } from '../src/utils/sostituzioni.js';
+import { readFileSync } from 'node:fs';
+import { siEscludono, turniSostituiti, sostituitoNelPeriodo, notaNelPeriodo } from '../src/utils/sostituzioni.js';
 import { TIPO } from '../src/motore/assenze.js';
 
 let falliti = 0;
@@ -59,6 +60,21 @@ verifica('la modifica non sostituisce sé stessa',
   ids(turniSostituiti(esistenti, [{ id: 'L1', date: '2026-11-12', type: TIPO.FERIE }])), ['L2']);
 verifica('un altro giorno non si tocca',
   ids(turniSostituiti(esistenti, [{ date: '2026-11-20', type: TIPO.FERIE }])), []);
+
+// Il PERIODO passava al salvataggio gli id di tutti i turni dei suoi giorni: due ore
+// di permesso da lunedì a mercoledì cancellavano tre turni (30/12/2026).
+console.log('\nUn periodo di assenza\n');
+const riga = (t) => ({ data: t.date, turnoEsistente: t });
+const turno = lavoro('L9', '2026-11-16');
+verifica('permesso: il turno di lavoro resta', sostituitoNelPeriodo(TIPO.PERMESSO, riga(turno)), null);
+verifica('  e accanto al giorno lo si legge', notaNelPeriodo(TIPO.PERMESSO, riga(turno)), `${turno.startTime}–${turno.endTime} resta`);
+verifica('ferie: il turno esce', sostituitoNelPeriodo(TIPO.FERIE, riga(turno))?.id, 'L9');
+verifica('malattia: il turno esce', sostituitoNelPeriodo(TIPO.MALATTIA, riga(turno))?.id, 'L9');
+verifica('permesso su un permesso già segnato: non si sommano',
+  sostituitoNelPeriodo(TIPO.PERMESSO, riga(assenza('P9', '2026-11-16', TIPO.PERMESSO)))?.id, 'P9');
+verifica('giorno vuoto: non esce niente', sostituitoNelPeriodo(TIPO.FERIE, { turnoEsistente: null }), null);
+verifica('il modulo decide da qui, non dagli id di tutti i turni',
+  /turnoEsistente\.id/.test(readFileSync(new URL('../src/components/ShiftForm.jsx', import.meta.url), 'utf8')), false);
 
 console.log(falliti ? `\n${falliti} casi non tornano.` : '\n✓ tutti i casi tornano.');
 process.exit(falliti ? 1 : 0);

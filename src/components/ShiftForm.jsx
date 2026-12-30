@@ -7,7 +7,7 @@ import Icona, { ICONA_TIPO } from './Icona';
 import { proponiOrari, sagomeFrequenti, ORARI_DEFAULT, MAX_SAGOME } from '../utils/orari-proposti';
 import { parseNum } from '../motore/pay'; import { isHoliday } from '../motore/holidays'; import { scattoOrari, arrotondaOrario } from '../utils/scatti';
 import { calcolaCosaCambia } from '../utils/cosa-cambia';
-import { bozzaDaSalvare } from '../utils/bozza';
+import { bozzaDaSalvare } from '../utils/bozza'; import { sostituitoNelPeriodo, notaNelPeriodo } from '../utils/sostituzioni';
 
 const TIPI = [TIPO.LAVORO, TIPO.FERIE, TIPO.PERMESSO, TIPO.MALATTIA, TIPO.FESTIVITA]; // «Festività» solo nei giorni festivi (3/12/2026)
 
@@ -185,7 +185,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
           durationMinutes: Math.max(0, Math.round(Number(r.minuti) || 0)),
           note: form.note.trim(),
         })),
-        scelte.filter(r => r.turnoEsistente).map(r => r.turnoEsistente.id),
+        scelte.map(r => sostituitoNelPeriodo(form.kind, r)?.id).filter(Boolean),
       );
       return;
     }
@@ -368,9 +368,7 @@ export default function ShiftForm({ modal, settings = {}, turni = [], onSave, on
                             onChange={(e) => cambiaRiga(r.data, { minuti: Math.round(parseNum(e.target.value) * 60) })}
                           />
                           <span className="periodo-giorno-nota">
-                            {r.turnoEsistente
-                              ? `sostituisce ${r.turnoEsistente.startTime ?? ''}${r.turnoEsistente.startTime ? '–' : ''}${r.turnoEsistente.endTime ?? 'turno'}`
-                              : (r.festivita ? 'festività' : r.riposo ? 'riposo' : '')}
+                            {notaNelPeriodo(form.kind, r) || (r.festivita ? 'festività' : r.riposo ? 'riposo' : '')}
                           </span>
                         </li>
                       );
